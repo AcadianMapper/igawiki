@@ -320,6 +320,7 @@ function viewFriendlies(y){
   return h+footer();
 }
 
+var DET={};
 var SERT={};
 function viewSeriesIndex(){
   var h='<h1 class="t">Friendly series</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>A friendly series is a set of three friendlies between two federations for a named trophy. The first leg is hosted by the first team, the second by the second team, and the decider is on neutral ground. There are '+EX.series.length+' series from 2026 to 2034: the original 24 trophies and eight newer ones.</p><table class="wt"><tr><th>Trophy</th><th>Year</th><th>Teams</th><th>Result</th><th>Winner</th></tr>';
@@ -649,10 +650,12 @@ function viewBorn(t){
 function viewTeam(t){
   var rk=RANK[t.name],h='<h1 class="t">'+esc(t.name)+' national gridiron federation</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var rows=[['Confederation',C(t.cur)+' ('+esc(cname(t.cur))+')'+(isNew(t)?'<br><small>unassigned until 2030</small>':t.cur!==t.confed?'<br><small>until 2030: '+C(t.confed)+'</small>':'')],['Status',esc(t.status)],['IGA ranking (start)',ord(rk)+' ('+t.rating+' points)'],['IGA ranking (after 2030)',ord(RANK2[t.name])+' ('+AFTER[t.name]+' points)']];
+  var dt=DET.teams&&DET.teams[t.name];
+  if(dt){rows.push(['Nickname',esc(dt.nick)]);rows.push(['Kit colours',swatch(dt.kitHex[0],dt.kit[0])+'<br>'+swatch(dt.kitHex[1],dt.kit[1])])}
   if(t.note)rows.push(['Notes',esc(t.note)]);
   if(t.gone)rows.push(['Succeeded by',t.into.map(function(n){return T(n)}).join('<br>')+'<br><small>from 2035</small>']);
   rows.push(['Affiliated to IGA',t.aff]);
-  if(DATA.coaches[t.name]){var cap=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];rows.push(['Head coach',esc(DATA.coaches[t.name])]);rows.push(['Captain',PL(cap.id)])}
+  if(DATA.coaches[t.name]){var cap=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];var dc=DET.coaches&&DET.coaches[t.name];rows.push(['Head coach',esc(DATA.coaches[t.name])+(dc?' <small>(since '+dc.since+')</small>':'')]);rows.push(['Captain',PL(cap.id)])}
   rows.push({h:'Competitions'});
   rows.push(['World Cup 2030',t.wc?esc(t.wc):'Did not qualify']);
   (function(){var a=wcApps(t.name);rows.push(['World Cup appearances',a.n+(a.ti?' ('+a.ti+' title'+(a.ti>1?'s':'')+')':'')])})();
@@ -670,7 +673,7 @@ function viewTeam(t){
   if(games.length)items.push(['wc','2030 World Cup']);
   if((REGT[t.name]||[]).length)items.push(['reg','Regional tournaments']);
   if(honours()[t.name])items.push(['ho','Honours']);
-  if(teamMatches(t.name).length)items.push(['mr','Match record']);
+  if(teamMatches(t.name).length){items.push(['rc','Records']);items.push(['mr','Match record'])}
   if((ANNT[t.name]||[]).length)items.push(['an','Annual friendly championships']);
   if((SERT[t.name]||[]).length)items.push(['se','Friendly series']);
   if((FRT[t.name]||[]).length)items.push(['fr','International friendlies']);
@@ -704,6 +707,7 @@ function viewTeam(t){
   if(HN){var hl=[].concat(HN.wc,HN.cup,HN.reg,HN.ann,HN.ser);h+='<h2 id="ho">Honours</h2><ul>'+hl.map(function(x){return '<li>'+esc(x)+' \u2013 champions</li>'}).join('')+'</ul>'}
   var tm=teamMatches(t.name);
   if(tm.length){var kinds={q:'Qualifying and playoff',c:'Confederation cups',r:'Regional tournaments',f:'Friendlies',s:'Friendly series',a:'Annual friendlies',w:'World Cup'},agg={};tm.forEach(function(m){var k=agg[m.k]||(agg[m.k]={P:0,W:0,L:0,PF:0,PA:0});var me=m.a===t.name,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;k.P++;k.PF+=pf;k.PA+=pa;if(pf>pa)k.W++;else k.L++});
+    var tr=teamRecord(t.name);h+='<h2 id="rc">Records</h2><table class="wt"><tr><th>Record</th><th>Detail</th></tr><tr><td class="l">Matches on record</td><td class="l">'+tr.n+' ('+tr.r.W+' won, '+tr.r.L+' lost; '+tr.r.PF+' points for, '+tr.r.PA+' against)</td></tr><tr><td class="l">Biggest win</td><td class="l">'+mline(tr.best,t.name)+'</td></tr><tr><td class="l">Biggest defeat</td><td class="l">'+mline(tr.worst,t.name)+'</td></tr><tr><td class="l">Most frequent opponent</td><td class="l">'+(tr.opp?T(tr.opp)+' ('+tr.oppn+' matches)':'–')+'</td></tr><tr><td class="l">Longest winning streak</td><td class="l">'+tr.streak+' matches</td></tr></table><p><small>Results cover the matches recorded in IGAwiki from 2026 onwards, including friendlies, regional tournaments and cups.</small></p>';
     h+='<h2 id="mr">Match record</h2><table class="wt"><tr><th>Competition type</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'+Object.keys(kinds).filter(function(k){return agg[k]}).map(function(k){var a=agg[k];return '<tr><td class="l">'+kinds[k]+'</td><td class="c">'+a.P+'</td><td class="c">'+a.W+'</td><td class="c">'+a.L+'</td><td class="c">'+a.PF+'</td><td class="c">'+a.PA+'</td></tr>'}).join('')+'</table><p><a href="#iga-h2h">Compare with another federation</a></p>'}
   var an=ANNT[t.name]||[];
   if(an.length){h+='<h2 id="an">Annual friendly championships</h2><table class="wt"><tr><th>Championship</th><th>Titles</th><th>Finishes by edition</th></tr>'+an.map(function(a){var pos=a.editions.map(function(e){return e.year+': '+ord(e.order.indexOf(t.name)+1)}).join('<br>'),ti=a.editions.filter(function(e){return e.champ===t.name}).length;return '<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+ti+'</td><td class="c">'+pos+'</td></tr>'}).join('')+'</table>'}
@@ -711,7 +715,7 @@ function viewTeam(t){
   if(se.length){h+='<h2 id="se">Friendly series</h2><table class="wt"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>'}
   if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between 2026 and 2034, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p><div class="scroll"><table class="wt"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){return '<tr><td>'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td></tr>'}).join('')+'</table></div>'}
   if(DATA.coaches[t.name]){
-    h+='<h2 id="sq">Squad</h2><p>Head coach: '+esc(DATA.coaches[t.name])+'. Key players at the 2030 World Cup:</p><table class="wt"><tr><th>No.</th><th>Player</th><th>Pos.</th><th>Age</th><th>Points</th><th>TD</th><th>FG</th></tr>'+DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}).map(function(p){return '<tr><td class="c">'+p.num+'</td><td class="l">'+PL(p.id)+'</td><td class="c">'+p.pos+'</td><td class="c">'+p.age+'</td><td class="c">'+p.pts+'</td><td class="c">'+p.td+'</td><td class="c">'+p.fg+'</td></tr>'}).join('')+'</table>';
+    var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null;h+='<h2 id="sq">Squad</h2><p>Head coach: '+esc(DATA.coaches[t.name])+(dc2?', aged '+dc2.age+', who took charge in '+dc2.since+'. Under '+esc(DATA.coaches[t.name].split(' ').pop())+' the team has won '+cr[0]+' and lost '+cr[1]+' of its recorded matches':'')+'. Key players at the 2030 World Cup:</p><table class="wt"><tr><th>No.</th><th>Player</th><th>Pos.</th><th>Age</th><th>Points</th><th>TD</th><th>FG</th></tr>'+DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}).map(function(p){return '<tr><td class="c">'+p.num+'</td><td class="l">'+PL(p.id)+'</td><td class="c">'+p.pos+'</td><td class="c">'+p.age+'</td><td class="c">'+p.pts+'</td><td class="c">'+p.td+'</td><td class="c">'+p.fg+'</td></tr>'}).join('')+'</table>';
   }
   return h+footer();
 }
@@ -836,23 +840,41 @@ function viewStadiums(){
   return h+'</table>'+footer();
 }
 function viewStadium(s){
+  var ds=DET.stadiums&&DET.stadiums[s.slug];
   var h='<h1 class="t">'+esc(s.name)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var gs=s.matches.map(function(i){return DATA.games[i]}),tot=gs.reduce(function(a,g){return a+g.att},0),hi=gs.slice().sort(function(a,b){return b.att-a.att})[0];
-  h+=box(esc(s.name),'',[['Location',esc(s.city)+', '+esc(DATA.host)],['Capacity',s.capacity.toLocaleString('en-US')],['Tenants','2030 IGA World Cup'],['Matches hosted',gs.length],['Total attendance',tot.toLocaleString('en-US')],['Highest attendance',hi.att.toLocaleString('en-US')]]);
-  h+='<p><b>'+esc(s.name)+'</b> in '+esc(s.city)+' is a stadium with a capacity of '+s.capacity.toLocaleString('en-US')+'. It hosted '+gs.length+' matches at the <a href="#iga-wc2030">2030 IGA World Cup</a>'+(gs.some(function(g){return g.stage==='Final'})?', including the final':'')+'.</p><h2>Matches</h2>'+matchTable(gs,true)+'<p><a href="#iga-stadiums">All stadiums</a></p>';
+  h+=box(esc(s.name),'',[['Location',esc(s.city)+', '+esc(DATA.host)],['Capacity',s.capacity.toLocaleString('en-US')],ds?['Opened',ds.opened]:null,ds?['Roof',esc(ds.roof)]:null,['Tenants','2030 IGA World Cup'],['Matches hosted',gs.length],['Total attendance',tot.toLocaleString('en-US')],['Highest attendance',hi.att.toLocaleString('en-US')]]);
+  h+='<p><b>'+esc(s.name)+'</b> in '+esc(s.city)+' is a '+(ds&&ds.roof!=='Open'?ds.roof.toLowerCase()+' ':'')+'stadium'+(ds?' that opened in '+ds.opened:'')+' with a capacity of '+s.capacity.toLocaleString('en-US')+'. It hosted '+gs.length+' matches at the <a href="#iga-wc2030">2030 IGA World Cup</a>'+(gs.some(function(g){return g.stage==='Final'})?', including the final':'')+'.</p><h2>Matches</h2>'+matchTable(gs,true)+'<p><a href="#iga-stadiums">All stadiums</a></p>';
   return h+footer();
 }
+
+function inch(cm){var i=Math.round(cm/2.54);return Math.floor(i/12)+"′"+(i%12)+"″"}
+function swatch(hex,name){return '<span style="display:inline-block;width:12px;height:12px;border:1px solid #888;background:'+hex+';vertical-align:-1px;margin-right:4px"></span>'+esc(name)}
+function teamRecord(n){
+  var L=teamMatches(n),r={W:0,L:0,PF:0,PA:0},best=null,worst=null,opp={},st=0,bs=0;
+  L.forEach(function(m){var me=m.a===n,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa,o=me?m.b:m.a;r.PF+=pf;r.PA+=pa;opp[o]=(opp[o]||0)+1;
+    if(pf>pa){r.W++;st++;if(st>bs)bs=st}else{r.L++;st=0}
+    var d=pf-pa;if(!best||d>best.d)best={d:d,m:m,me:me};if(!worst||d<worst.d)worst={d:d,m:m,me:me}});
+  var mo=null;for(var k in opp)if(!mo||opp[k]>opp[mo])mo=k;
+  return {n:L.length,r:r,best:best,worst:worst,opp:mo,oppn:mo?opp[mo]:0,streak:bs};
+}
+function mline(x,n){if(!x)return '–';var m=x.m,me=m.a===n,o=me?m.b:m.a,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;return T(o)+' '+pf+'–'+pa+' <small>('+esc(m.comp)+', '+fdate(m.d)+')</small>'}
+function coachRec(n,since){var w=0,l=0;teamMatches(n).forEach(function(m){if(m.d<since+'-01-01')return;var me=m.a===n,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;if(pf>pa)w++;else l++});return [w,l]}
 function viewMatch(i){
-  var g=DATA.games[i],plays=DATA.plays[i],ttl=g.a+' vs '+g.b;
+  var g=DATA.games[i],plays=DATA.plays[i],ttl=g.a+' vs '+g.b,dm=DET.games&&DET.games[i];
   var h='<h1 class="t">'+esc(g.a)+' vs '+esc(g.b)+' ('+esc(g.stage==='Group'?'Group '+g.group:g.stage)+')</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var pp=pgPts(i),best=null;for(var k in pp){if(best===null||pp[k]>pp[best])best=k}
-  h+=box('2030 IGA World Cup '+esc(g.stage==='Group'?'Group '+g.group:g.stage),'',[['Date',fdate(g.date)],['Stadium','<a href="#stadium-'+slugV(g.venue)+'">'+esc(g.venue)+'</a>'],['City',esc(g.city)],['Attendance',g.att.toLocaleString('en-US')],['Score',T(g.a)+' '+sc(g.pa,g.pb,g.ot)+' '+T(g.b)],best!==null?['Top scorer',PL(best)+' ('+pp[best]+' points)']:null]);
+  h+=box('2030 IGA World Cup '+esc(g.stage==='Group'?'Group '+g.group:g.stage),'',[['Date',fdate(g.date)],['Stadium','<a href="#stadium-'+slugV(g.venue)+'">'+esc(g.venue)+'</a>'],['City',esc(g.city)],['Attendance',g.att.toLocaleString('en-US')],['Score',T(g.a)+' '+sc(g.pa,g.pb,g.ot)+' '+T(g.b)],best!==null?['Top scorer',PL(best)+' ('+pp[best]+' points)']:null,dm?['Kick-off',dm.kick+' local']:null,dm?['Weather',esc(dm.cond)+(dm.cond==='Indoors'?' (roof closed)':', '+dm.temp+' °C')]:null,dm?['Referee',esc(dm.ref)]:null,dm?['Player of the match',PL(dm.potm)]:null]);
   var win=g.pa>g.pb?g.a:g.b,lose=g.pa>g.pb?g.b:g.a;
   h+='<p>The <b>'+esc(ttl)+'</b> match was played on '+fdate(g.date)+' at '+esc(g.venue)+' in '+esc(g.city)+' in front of '+g.att.toLocaleString('en-US')+' spectators. '+T(win)+' won '+Math.max(g.pa,g.pb)+'–'+Math.min(g.pa,g.pb)+(g.ot?' in overtime':'')+'.</p>';
+  if(dm){h+='<h2>Match report</h2><p>'+dm.recap.replace(/\{a\}/g,T(g.a)).replace(/\{b\}/g,T(g.b)).replace(/\{p(\d+)\}/g,function(_,n){return PL(+n)})+' '+PL(dm.potm)+' was named player of the match.</p>'}
   var cols=['1','2','3','4'].concat(g.ot?['OT']:[]).concat(['Total']);
   var otA=0,otB=0;if(g.ot){plays.forEach(function(p){if(p[0]===4){if(p[1]===0)otA+=p[2];else otB+=p[2]}})}
   var ra=g.qa.slice(),rb=g.qb.slice();if(g.ot){ra.push(otA);rb.push(otB)}
   h+='<h2>Scoring by quarter</h2><table class="wt"><tr><th>Team</th>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr><tr><td class="l">'+T(g.a)+'</td>'+ra.map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+g.pa+'</b></td></tr><tr><td class="l">'+T(g.b)+'</td>'+rb.map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+g.pb+'</b></td></tr></table>';
+  if(dm){var S=dm.stats,rowsT=[['Total yards','total'],['Passing yards','pass_'],['Rushing yards','rush'],['First downs','fd'],['Turnovers','to'],['Sacks taken','sacks'],['Time of possession','top']];
+    h+='<h2>Team statistics</h2><table class="wt"><tr><th>'+esc(g.a)+'</th><th>Statistic</th><th>'+esc(g.b)+'</th></tr>'+rowsT.map(function(r){return '<tr><td class="c">'+S.a[r[1]]+'</td><td class="c"><b>'+r[0]+'</b></td><td class="c">'+S.b[r[1]]+'</td></tr>'}).join('')+'<tr><td class="c">'+S.a.comp+'/'+S.a.att+'</td><td class="c"><b>Pass completions</b></td><td class="c">'+S.b.comp+'/'+S.b.att+'</td></tr><tr><td class="c">'+S.a.third[0]+'/'+S.a.third[1]+'</td><td class="c"><b>Third-down conversions</b></td><td class="c">'+S.b.third[0]+'/'+S.b.third[1]+'</td></tr><tr><td class="c">'+S.a.pen+'–'+S.a.penyd+'</td><td class="c"><b>Penalties–yards</b></td><td class="c">'+S.b.pen+'–'+S.b.penyd+'</td></tr></table>';
+    h+='<h2>Match officials</h2><table class="wt"><tr><th>Role</th><th>Official</th></tr><tr><td class="l">Referee</td><td class="l">'+esc(dm.ref)+' ('+T(dm.refnat)+')</td></tr><tr><td class="l">Umpire</td><td class="l">'+esc(dm.crew[0])+'</td></tr><tr><td class="l">Head linesman</td><td class="l">'+esc(dm.crew[1])+'</td></tr></table><p>The match was played in '+(dm.roof==='Open'?'an open-air stadium':'a stadium with a '+dm.roof.toLowerCase())+'. Kick-off was at '+dm.kick+' local time.</p>';}
   var a=0,b=0;
   h+='<h2>Scoring summary</h2>';
   if(!plays.length)h+='<p>No scoring.</p>';else{
@@ -866,10 +888,14 @@ function slugV(v){return DATA.stadiums.filter(function(s){return s.name===v})[0]
 function viewPlayer(id){
   var p=DATA.players[id],t=TEAM[p.team],posN={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',K:'kicker',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety'}[p.pos];
   var h='<h1 class="t">'+esc(p.name)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  var rows=[['Nationality',T(p.team)],['Position',posN],['Number',p.num],['Age',p.age+' (2030)'],{h:'2030 World Cup'},['Points',p.pts],['Touchdowns',p.td],['Field goals',p.fg]];
+  var dp=DET.players&&DET.players[id];
+  var rows=[['Nationality',T(p.team)],['Position',posN],['Number',p.num],['Age',p.age+' (2030)']];
+  if(dp){rows.push(['Born',fdate(dp.born)]);rows.push(['Height',(dp.ht/100).toFixed(2)+' m ('+inch(dp.ht)+')']);rows.push(['Weight',dp.wt+' kg']);rows.push({h:'International career'});rows.push(['Debut',dp.deb]);rows.push(['Caps',dp.caps]);rows.push(['Points',dp.cpts])}
+  rows.push({h:'2030 World Cup'});rows=rows.concat([,['Points',p.pts],['Touchdowns',p.td],['Field goals',p.fg]]);
   if(p.ptd)rows.push(['TD passes',p.ptd]);if(p.ds)rows.push(['Defensive scores',p.ds]);
   h+=box(esc(p.name),flagImg(t.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),rows);
   h+='<p><b>'+esc(p.name)+'</b> is a fictional '+posN+' who played for <a href="#'+t.slug+'">'+esc(p.team)+'</a> at the <a href="#iga-wc2030">2030 IGA World Cup</a>. '+(p.pts?'The player scored '+p.pts+' points in '+p.games.length+' matches':'The player did not score')+(p.td?', including '+p.td+' touchdowns':'')+(p.fg?(p.td?' and ':', including ')+p.fg+' field goals':'')+'.'+(DATA.awards.mvp.name===p.name&&DATA.awards.mvp.team===p.team?' The player was named most valuable player of the tournament.':'')+'</p>';
+  if(dp)h+='<h2>Career</h2><p>Born on '+fdate(dp.born)+', '+esc(p.name)+' stands '+(dp.ht/100).toFixed(2)+' m ('+inch(dp.ht)+') and weighs '+dp.wt+' kg. The '+posN+' made an international debut for '+T(p.team)+' in '+dp.deb+' and has won '+dp.caps+' caps, scoring '+dp.cpts+' points in total.</p>';
   if(p.games.length){h+='<h2>Scoring log</h2><table class="wt"><tr><th>Match</th><th>Round</th><th>Result</th><th>Points</th></tr>';
     p.games.forEach(function(gi){var g=DATA.games[gi],m=pgPts(gi);h+='<tr><td class="l"><a href="#match-'+gi+'">'+esc(g.a)+' vs '+esc(g.b)+'</a></td><td class="l">'+esc(g.stage==='Group'?'Group '+g.group:g.stage)+'</td><td class="c">'+sc(g.pa,g.pb,g.ot)+'</td><td class="c">'+(m[id]||0)+'</td></tr>'});h+='</table>'}
   return h+footer();
@@ -1142,8 +1168,8 @@ $('#q').addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
 $('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
-Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()})]).then(function(x){
-  DATA=x[0];FLAGS=x[1];EX=x[2];
+Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()})]).then(function(x){
+  DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];
   EX.friendlies.forEach(function(f){(FRT[f[1]]=FRT[f[1]]||[]).push({d:f[0],o:f[2],pf:f[3],pa:f[4],ot:f[5],home:true});(FRT[f[2]]=FRT[f[2]]||[]).push({d:f[0],o:f[1],pf:f[4],pa:f[3],ot:f[5],home:false})});
   EX.annual.forEach(function(a){a.teams.forEach(function(t){(ANNT[t]=ANNT[t]||[]).push(a)})});
   EX.series.forEach(function(r){[r.a,r.b].forEach(function(t){(SERT[t]=SERT[t]||[]).push(r)})});

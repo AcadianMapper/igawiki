@@ -1,0 +1,108 @@
+/* ---------------- router ---------------- */
+function route(){
+  var hsh=location.hash.slice(1)||'home',h='',title='IGAwiki';
+  if(hsh==='home')h=viewHome();
+  else if(hsh==='iga-members')h=viewMembers();
+  else if(/^iga-ranking(-\d{4})?$/.test(hsh)){var ry=hsh.match(/(\d{4})$/);h=viewRanking(ry?+ry[1]:2034)}
+  else if(hsh==='iga-wc2030')h=viewWC();
+  else if(hsh==='iga-wchist')h=viewWCHist();
+  else if(hsh==='iga-gov')h=viewGov();
+  else if(hsh==='iga-committees')h=viewCommittees();
+  else if(hsh==='iga-discipline')h=viewDiscipline();
+  else if(hsh==='iga-halloffame')h=viewHoF();
+  else if(/^gm-\w+-\d+$/.test(hsh)){var gmm=hsh.match(/^gm-(\w+)-(\d+)$/);h=viewGM(gmm[1],+gmm[2])}
+  else if(/^cup2032-\w+$/.test(hsh)&&EX.next.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8));
+  else if(hsh==='iga-wc2034')h=viewWC2034();
+  else if(hsh==='iga-wc2034-qual')h=viewWC2034Qual();
+  else if(/^wc-\d{4}$/.test(hsh))h=viewWCEd(+hsh.slice(3));
+  else if(hsh==='iga-wc2030-groups')h=viewWCGroups();
+  else if(hsh==='iga-wc2030-ko')h=viewWCKo();
+  else if(hsh==='iga-wc2030-awards')h=viewWCAwards();
+  else if(hsh==='iga-wc2030-qual')h=viewWCQual();
+  else if(hsh==='iga-champcup')h=viewChampCup();
+  else if(/^nl-\w+$/.test(hsh)&&EX.more[hsh.slice(3)])h=viewNL(hsh.slice(3));
+  else if(/^cc-\w+$/.test(hsh)&&EX.more[hsh.slice(3)]&&EX.more[hsh.slice(3)].challenge)h=viewChallenge(hsh.slice(3));
+  else if(/^sc-\w+$/.test(hsh)&&EX.more[hsh.slice(3)])h=viewSuper(hsh.slice(3));
+  else if(hsh==='iga-h2h')h=viewH2H();
+  else if(hsh==='iga-honours')h=viewHonours();
+  else if(hsh==='iga-timeline')h=viewTimeline();
+  else if(hsh==='iga-glossary')h=viewGlossary();
+  else if(hsh==='iga-annual')h=viewAnnIndex();
+  else if(/^ann-\d+$/.test(hsh)&&EX.annual.some(function(x){return x.id===+hsh.slice(4)}))h=viewAnn(+hsh.slice(4));
+  else if(hsh==='iga-series')h=viewSeriesIndex();
+  else if(/^series-\d+$/.test(hsh)&&EX.series.some(function(x){return x.id===+hsh.slice(7)}))h=viewSeries(+hsh.slice(7));
+  else if(hsh==='iga-regional')h=viewRegIndex();
+  else if(/^reg-\d+$/.test(hsh)&&EX.regional.some(function(x){return x.id===+hsh.slice(4)}))h=viewReg(+hsh.slice(4));
+  else if(hsh==='iga-friendlies')h=viewFriendlies();
+  else if(/^iga-friendlies-(19|20)\d\d$/.test(hsh))h=viewFriendlies(hsh.slice(15));
+  else if(hsh==='iga')h=viewIGA();
+  else if(hsh==='iga-rules')h=viewRules();
+  else if(hsh==='iga-cups')h=viewCups();
+  else if(hsh==='iga-stadiums')h=viewStadiums();
+  else if(hsh==='iga-players')h=viewPlayers();
+  else if(hsh==='iga-records')h=viewRecords();
+  else if(hsh.indexOf('stadium-')===0&&DATA.stadiums.some(function(x){return x.slug===hsh.slice(8)}))h=viewStadium(DATA.stadiums.filter(function(x){return x.slug===hsh.slice(8)})[0]);
+  else if(/^match-\d+$/.test(hsh)&&DATA.games[+hsh.slice(6)])h=viewMatch(+hsh.slice(6));
+  else if(/^pl-\d+$/.test(hsh)&&DATA.players[+hsh.slice(3)])h=viewPlayer(+hsh.slice(3));
+  else if(/^opl-\d+$/.test(hsh)&&PO.p[+hsh.slice(4)])h=viewOPlayer(+hsh.slice(4));
+  else if(/^wcaw-\d{4}$/.test(hsh)&&PO.aw[hsh.slice(5)])h=viewWCAw(+hsh.slice(5));
+  else if(/^wcgroup-[A-L]$/.test(hsh))h=viewWCGroup(hsh.slice(8));
+  else if(hsh==='iga-random'){var t=DATA.teams[Math.floor(Math.random()*DATA.teams.length)];location.hash=t.slug;return}
+  else if(hsh.indexOf('conf-')===0&&DATA.confeds[hsh.slice(5)])h=viewConf(hsh.slice(5));
+  else if(hsh.indexOf('cup-')===0&&DATA.cups[hsh.slice(4)])h=viewCup(hsh.slice(4));
+  else if(BYSLUG[hsh])h=BYSLUG[hsh].born?viewBorn(BYSLUG[hsh]):viewTeam(BYSLUG[hsh]);
+  else h='<h1 class="t">No article</h1><p>There is no page with this title. Try the search box or the <a href="#home">main page</a>.</p>';
+  $('#main').innerHTML=h;
+  chrome(hsh);
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[data-sc]');
+  if(a){e.preventDefault();var el=document.getElementById(a.getAttribute('data-sc'));if(el)el.scrollIntoView()}
+});
+function search(){
+  var v=$('#q').value.trim().toLowerCase(),s=$('#sug');
+  if(!v){s.style.display='none';return}
+  var r=DATA.teams.filter(function(t){return t.name.toLowerCase().indexOf(v)>=0}).slice(0,10);
+  var pl=DATA.players.filter(function(p){return p.name.toLowerCase().indexOf(v)>=0}).slice(0,6);
+  var pages=[['Annual friendly championships','iga-annual'],['IGA presidents and congresses','iga-gov'],['IGA committees','iga-committees'],['Disciplinary rulings','iga-discipline'],['IGA Hall of Fame','iga-halloffame'],['Friendly series','iga-series'],['Regional tournaments','iga-regional'],['International friendlies','iga-friendlies'],['About the IGA','iga'],['Laws of international play','iga-rules'],['2030 World Cup records','iga-records'],['World Cup stadiums','iga-stadiums'],['Confederation championships','iga-cups'],['2030 IGA World Cup','iga-wc2030'],['IGA ranking','iga-ranking'],['List of member federations','iga-members']].filter(function(p){return p[0].toLowerCase().indexOf(v)>=0});
+  EX.annual.forEach(function(a){if(a.name.toLowerCase().indexOf(v)>=0)pages.push([a.name,'ann-'+a.id])});
+  DATA.order.forEach(function(c){var M=EX.more[c];[[c+' Nations League','nl-'+c],[M.challenge&&M.challenge.name,'cc-'+c],[M.supercup.name,'sc-'+c]].forEach(function(x){if(x[0]&&x[0].toLowerCase().indexOf(v)>=0)pages.push([x[0],x[1]])})});
+  if('champions cup'.indexOf(v)>=0)pages.push(['IGA Champions Cup 2029','iga-champcup']);
+  EX.series.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'series-'+r.id])});
+  EX.regional.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'reg-'+r.id])});
+  DATA.stadiums.forEach(function(x){if(x.name.toLowerCase().indexOf(v)>=0||x.city.toLowerCase().indexOf(v)>=0)pages.push([x.name,'stadium-'+x.slug])});
+  ['UGOA','EAGU'].forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
+  DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c]);if(DATA.cups[c].name.toLowerCase().indexOf(v)>=0)pages.push([DATA.cups[c].name+' 2028','cup-'+c])});
+  s.innerHTML=pages.map(function(p){return '<a href="#'+p[1]+'">'+esc(p[0])+'</a>'}).join('')+r.map(function(t){return '<a href="#'+t.slug+'">'+flagImg(t.flag)+esc(t.name)+'</a>'}).join('')+pl.map(function(p){return '<a href="#pl-'+p.id+'">'+esc(p.name)+' <span style="color:var(--muted)">('+esc(p.team)+')</span></a>'}).join('')||'<a>No results</a>';
+  var q=$('#q').getBoundingClientRect();s.style.left=q.left+'px';s.style.top=(q.bottom+window.scrollY)+'px';s.style.display='block';
+}
+$('#q').addEventListener('input',search);
+$('#q').addEventListener('keydown',function(e){
+  var items=[].slice.call(document.querySelectorAll('#sug a[href]')),cur=items.findIndex(function(a){return a.classList.contains('act')});
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;if(cur>=0)items[cur].classList.remove('act');cur=e.key==='ArrowDown'?(cur+1)%items.length:(cur<=0?items.length-1:cur-1);items[cur].classList.add('act');items[cur].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Escape'){$('#sug').style.display='none'}
+  else if(e.key==='Enter'){var a=items[cur>=0?cur:0];if(a){location.hash=a.getAttribute('href').slice(1);$('#sug').style.display='none';$('#q').value='';$('#q').blur()}}
+});
+document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
+$('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
+Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()}),fetch('d/index.json').then(function(r){return r.json()}),fetch('d/home.json').then(function(r){return r.json()}),fetch('past.json').then(function(r){return r.json()}),fetch('players.json').then(function(r){return r.json()}),fetch('gov.json').then(function(r){return r.json()})]).then(function(x){
+  DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];DX.idx=x[4];DX.home=x[5];
+  (function(P){
+    EX.friendlies=P.friendlies.concat(EX.friendlies);
+    EX.regional=EX.regional.concat(P.regional).sort(function(a,b){return a.year-b.year||a.id-b.id});
+    EX.series=EX.series.concat(P.series).sort(function(a,b){return a.year-b.year||a.id-b.id});
+    EX.annual.forEach(function(a){a.editions=(P.annual[a.id]||[]).concat(a.editions)});
+  })(x[6]);
+  GOV=x[8];PO=x[7];PO.p.forEach(function(p,i){(OPT[p.t]=OPT[p.t]||[]).push(i);if(p.p30!==null)OPL30[p.p30]=i});
+  EX.friendlies.forEach(function(f){(FRT[f[1]]=FRT[f[1]]||[]).push({d:f[0],o:f[2],pf:f[3],pa:f[4],ot:f[5],home:true});(FRT[f[2]]=FRT[f[2]]||[]).push({d:f[0],o:f[1],pf:f[4],pa:f[3],ot:f[5],home:false})});
+  EX.annual.forEach(function(a){a.teams.forEach(function(t){(ANNT[t]=ANNT[t]||[]).push(a)})});
+  EX.series.forEach(function(r){[r.a,r.b].forEach(function(t){(SERT[t]=SERT[t]||[]).push(r)})});
+  EX.regional.forEach(function(r){r.teams.forEach(function(t){(REGT[t]=REGT[t]||[]).push(r)})});
+  DATA.teams.forEach(function(t){TEAM[t.name]=t;BYSLUG[t.slug]=t});DATA.games.forEach(function(g,i){g.i=i});
+  DATA.teams.slice().sort(function(a,b){return b.rating-a.rating}).forEach(function(t,i){RANK[t.name]=i+1});
+  buildAll();
+  EX.split.teams.forEach(function(n){DATA.teams.push(n);TEAM[n.name]=n;BYSLUG[n.slug]=n;var p=TEAM[n.born];p.gone=EX.split.year;(p.into=p.into||[]).push(n.name)});
+  $('#sideconf').innerHTML=DATA.corder.map(function(c){return '<a href="#conf-'+c+'"><span class="sw" style="background:'+ccol(c)+';width:10px;height:10px"></span>'+esc(c==='NONE'?'Unassigned':c)+'</a>'}).join('')+'<a href="#conf-UAFA" title="Until 2030">UAFA (old)</a>';
+  window.addEventListener('hashchange',route);route();
+}).catch(function(e){$('#main').innerHTML='<p>Could not load data: '+esc(e)+'</p>'});

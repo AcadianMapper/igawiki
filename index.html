@@ -54,6 +54,16 @@ table.wt td.l{text-align:left}table.wt td.c{text-align:center}table.wt td.r{text
 .note{border:1px solid var(--bd);background:var(--soft);padding:8px 12px;font-size:13px;margin:10px 0}
 .cols{columns:3 220px;column-gap:24px}.cols a{display:block}
 .scroll{overflow-x:auto}
+table.wt.res{width:100%;table-layout:fixed}
+table.wt.res td.r,table.wt.res td.l{width:41%}
+table.wt.res td.c{width:18%;white-space:nowrap}
+table.wt.std{width:100%}
+table.wt.std td.l{width:100%}
+.estrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;font-size:13px}
+.estrip b{margin-right:4px}
+.estrip a,.estrip span{border:1px solid var(--bd);background:var(--soft);padding:4px 10px;border-radius:2px}
+.estrip b{border:0;background:none;padding:0}
+.estrip span.on{background:var(--head);font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:0 18px}
 .bk{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;align-items:center}
 .bk .rd{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:230px;align-self:stretch}
@@ -169,7 +179,7 @@ function toc(items){
 }
 function standings(g,opts){
   opts=opts||{};
-  var h='<table class="wt"><tr><th>Pos</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>PD</th></tr>';
+  var h='<table class="wt std"><tr><th>Pos</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>PD</th></tr>';
   g.order.forEach(function(t,i){
     var s=g.S[t],pd=s.PF-s.PA,cls='';
     if(opts.adv&&opts.adv(t,i))cls=opts.adv(t,i);
@@ -178,7 +188,7 @@ function standings(g,opts){
   return h+'</table>';
 }
 function results(res){
-  return '<table class="wt">'+res.map(function(r){var w=r[2]>r[3];return '<tr><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(r[0])+'</td><td class="c">'+sc(r[2],r[3],r[4])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(r[1])+'</td></tr>'}).join('')+'</table>';
+  return '<table class="wt res">'+res.map(function(r){var w=r[2]>r[3];return '<tr><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(r[0])+'</td><td class="c">'+sc(r[2],r[3],r[4])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(r[1])+'</td></tr>'}).join('')+'</table>';
 }
 function matchTable(gs,withStage){
   var h='<div class="scroll"><table class="wt"><tr><th>Date</th>'+(withStage?'<th>Round</th>':'')+'<th>Team 1</th><th>Score</th><th>Team 2</th><th>By quarter</th><th>Venue</th><th>Attendance</th></tr>';
@@ -322,7 +332,7 @@ function viewSeries(id){
   r.matches.forEach(function(m){pa+=m.pa;pb+=m.pb});
   h+=box(esc(r.name)+' '+r.year,'',[['Teams',T(r.a)+' vs '+T(r.b)],['Year',r.year],['Matches',3],['Series result',r.wa+'\u2013'+r.wb],['Winner',T(r.winner)],['Total points',esc(r.a)+' '+pa+', '+esc(r.b)+' '+pb]]);
   h+='<p>The <b>'+esc(r.name)+' '+r.year+'</b> was a three-match friendly series between '+T(r.a)+' and '+T(r.b)+'. '+T(r.winner)+' won the series '+Math.max(r.wa,r.wb)+'\u2013'+Math.min(r.wa,r.wb)+'.</p>';
-  h+='<h2>Matches</h2><table class="wt"><tr><th>Game</th><th>Date</th><th>Venue</th><th>'+esc(r.a)+'</th><th>Score</th><th>'+esc(r.b)+'</th></tr>'+r.matches.map(function(m,i){var w=m.pa>m.pb;return '<tr><td class="c">'+(i+1)+'</td><td>'+fdate(m.date)+'</td><td class="c">'+(m.host?'Home of '+esc(m.host):'Neutral')+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(r.a)+'</td><td class="c">'+sc(m.pa,m.pb,m.ot)+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(r.b)+'</td></tr>'}).join('')+'</table>';
+  h+='<h2>Matches</h2><table class="wt"><tr><th>Game</th><th>Date</th><th>Venue</th><th>Result</th></tr>'+r.matches.map(function(m,i){var w=m.pa>m.pb;return '<tr><td class="c">'+(i+1)+'</td><td>'+fdate(m.date)+'</td><td class="c">'+(m.host?'Home of '+esc(m.host):'Neutral')+'</td><td class="c" style="white-space:nowrap"><span'+(w?' style="font-weight:700"':'')+'>'+T(r.a)+'</span> '+sc(m.pa,m.pb,m.ot)+' <span'+(w?'':' style="font-weight:700"')+'>'+T(r.b)+'</span></td></tr>'}).join('')+'</table>';
   return h+'<p><a href="#iga-series">All friendly series</a></p>'+footer();
 }
 
@@ -943,8 +953,32 @@ function crumbOf(hsh){
   }
   return H;
 }
+
+function famOf(hsh){
+  var m,L,r;
+  if(/^wc-\d{4}$/.test(hsh)||hsh==='iga-wc2030'||hsh==='iga-wc2034'){
+    L=EX.early.wc.map(function(w){return {k:'wc-'+w.year,l:String(w.year),n:w.year+' World Cup'}});
+    L.push({k:'iga-wc2030',l:'2030',n:'2030 World Cup'});L.push({k:'iga-wc2034',l:'2034',n:'2034 World Cup'});
+    return {title:'World Cups',list:L};
+  }
+  if(m=hsh.match(/^reg-(\d+)$/)){r=EX.regional.filter(function(x){return x.id===+m[1]})[0];
+    return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
+  if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];
+    return {title:r.name,list:EX.series.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'series-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
+  if(hsh==='iga-friendlies'||/^iga-friendlies-\d{4}$/.test(hsh)){
+    L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=2026;y<=2034;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
+    return {title:'Years',list:L};
+  }
+  return null;
+}
+function stripFor(hsh){
+  var F=famOf(hsh);if(!F||F.list.length<2)return '';
+  return '<div class="estrip"><b>'+esc(F.title)+':</b>'+F.list.map(function(x){return x.k===hsh?'<span class="on">'+esc(x.l)+'</span>':'<a href="#'+x.k+'">'+esc(x.l)+'</a>'}).join('')+'</div>';
+}
+
 function pagerFor(hsh){
   var m,list=null,key=null;
+  var F=famOf(hsh);if(F&&F.list.length>1){var fi=F.list.findIndex(function(x){return x.k===hsh});return pg(fi>0?[F.list[fi-1].k,F.list[fi-1].n]:null,fi<F.list.length-1?[F.list[fi+1].k,F.list[fi+1].n]:null)}
   if(m=hsh.match(/^match-(\d+)$/)){var i=+m[1];return pg(i>0?['match-'+(i-1),DATA.games[i-1].a+' vs '+DATA.games[i-1].b]:null,i<DATA.games.length-1?['match-'+(i+1),DATA.games[i+1].a+' vs '+DATA.games[i+1].b]:null)}
   if(m=hsh.match(/^reg-(\d+)$/)){var r=EX.regional,i2=r.findIndex(function(x){return x.id===+m[1]});return pg(i2>0?['reg-'+r[i2-1].id,r[i2-1].name]:null,i2<r.length-1?['reg-'+r[i2+1].id,r[i2+1].name]:null)}
   if(m=hsh.match(/^series-(\d+)$/)){var r3=EX.series,i3=r3.findIndex(function(x){return x.id===+m[1]});return pg(i3>0?['series-'+r3[i3-1].id,r3[i3-1].name]:null,i3<r3.length-1?['series-'+r3[i3+1].id,r3[i3+1].name]:null)}
@@ -1010,6 +1044,7 @@ function chrome(hsh){
   var cr=crumbOf(hsh);
   if(cr.length){main.insertAdjacentHTML('afterbegin','<div id="crumbs">'+cr.map(function(c,i){return (c[1]?'<a href="#'+c[1]+'">'+esc(c[0])+'</a>':'<span style="margin:0;color:var(--ink)">'+esc(c[0])+'</span>')+(i<cr.length-1?'<span>›</span>':'')}).join('')+'</div>')}
   if(BYSLUG[hsh]){var t=BYSLUG[hsh];var sub=main.querySelector('p.sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="hatnote">This article is about a national federation. For the confederation, see <a href="#conf-'+t.cur+'">'+esc(cname(t.cur))+'</a>.</div>')}
+  var sb=stripFor(hsh);if(sb){var sub2=main.querySelector('p.sub');if(sub2)sub2.insertAdjacentHTML('afterend',sb)}
   extra+=pagerFor(hsh);
   if(BYSLUG[hsh])extra+=confNavbox(BYSLUG[hsh].cur);
   if(hsh.indexOf('conf-')===0&&hsh!=='conf-NONE')extra+=confNavbox(hsh.slice(5));
@@ -1017,7 +1052,9 @@ function chrome(hsh){
   var f=main.querySelector('footer');
   if(f)f.insertAdjacentHTML('beforebegin',extra);else main.insertAdjacentHTML('beforeend',extra);
   var h1b=main.querySelector('h1.t');document.title=(h1b?h1b.textContent:'IGAwiki')+' – IGAwiki';
-  buildToc();sortable(main);spy();
+  buildToc();sortable(main);
+  main.querySelectorAll('table.wt').forEach(function(tb){if(tb.closest('.scroll'))return;var w=document.createElement('div');w.className='scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb)});
+  spy();
   document.querySelectorAll('#side a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+hsh)});
   $('#side').classList.remove('open');
 }

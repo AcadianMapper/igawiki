@@ -5,7 +5,7 @@ function nbx(title,rows,open){
 function igaNavbox(){
   return nbx('<a href="#iga">International Gridiron Association</a>',[
     ['About','<a href="#iga">About the IGA</a><a href="#iga-rules">Laws of play</a><a href="#iga-members">Federations</a><a href="#iga-ranking">Ranking</a>'],
-    ['Competitions','<a href="#iga-wc2030">World Cup</a><a href="#iga-cups">Confederation cups</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-series">Friendly series</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-friendlies">Friendlies</a>'],
+    ['Competitions','<a href="#iga-wc2030">World Cup</a><a href="#iga-cups">Confederation cups</a><a href="#iga-cross">Cross-confederation</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-series">Friendly series</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-friendlies">Friendlies</a>'],
     ['Confederations',DATA.corder.map(function(c){return '<a href="#conf-'+c+'">'+c+'</a>'}).join('')+'<a href="#conf-UAFA">UAFA (until 2030)</a>'],
     ['2030 World Cup','<a href="#iga-wc2030-groups">Groups</a><a href="#iga-wc2030-ko">Knockout</a><a href="#iga-wc2030-qual">Qualification</a><a href="#iga-wc2030-awards">Awards</a><a href="#iga-records">Records</a><a href="#iga-stadiums">Stadiums</a><a href="#iga-players">Players</a>']
   ],false);
@@ -25,6 +25,11 @@ function crumbOf(hsh){
   else if(hsh.indexOf('cup-')===0){A('Confederation cups','iga-cups');A(DATA.cups[hsh.slice(4)].name,null)}
   else if(m=hsh.match(/^(nl|cc|sc)-(\w+)$/)){A('Confederation cups','iga-cups');A(m[2],'conf-'+m[2]);A(m[1]==='nl'?m[2]+' Nations League':m[1]==='cc'?m[2]+' Challenge Cup':m[2]+' Super Cup',null)}
   else if(m=hsh.match(/^reg-(\d+)$/)){A('Regional tournaments','iga-regional');A(EX.regional.filter(function(x){return x.id===+m[1]})[0].name,null)}
+  else if(hsh==='iga-history'){A('History of the IGA',null)}
+  else if(m=hsh.match(/^year-(\d{4})$/)){A('History of the IGA','iga-history');A(m[1],null)}
+  else if(hsh==='iga-cross'){A('Cross-confederation tournaments',null)}
+  else if(m=hsh.match(/^(ic|gc)-(\d{4})$/)){A('Cross-confederation tournaments','iga-cross');A(m[2]+(m[1]==='ic'?' Intercontinental Cup':' Global Challenge'),null)}
+  else if(m=hsh.match(/^xc-(\d+)$/)){A('Cross-confederation tournaments','iga-cross');A(XC.pairs.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^series-(\d+)$/)){A('Friendly series','iga-series');A(EX.series.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^ann-(\d+)$/)){A('Annual friendlies','iga-annual');A(EX.annual.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^match-(\d+)$/)){var g=DATA.games[+m[1]];A('2030 World Cup','iga-wc2030');A(g.stage==='Group'?'Group '+g.group:g.stage,g.stage==='Group'?'wcgroup-'+g.group:'iga-wc2030-ko');A(g.a+' vs '+g.b,null)}
@@ -60,6 +65,9 @@ function famOf(hsh){
     if(EX.next.cups[cc])L.push({k:'cup2032-'+cc,l:'2032'});
     return {title:cupName(cc),list:L};
   }
+  if(/^year-\d{4}$/.test(hsh)){L=[];for(var yq=1997;yq<=2034;yq++)L.push({k:'year-'+yq,l:String(yq),n:yq+' in the IGA'});return {title:'Years',list:L}}
+  if(m=hsh.match(/^(ic|gc)-(\d{4})$/)){return {title:m[1]==='ic'?'Intercontinental Cup':'Global Challenge',list:XC[m[1]].map(function(e){return {k:m[1]+'-'+e.year,l:String(e.year),n:e.year+(m[1]==='ic'?' Intercontinental Cup':' Global Challenge')}})}}
+  if(m=hsh.match(/^xc-(\d+)$/)){return {title:'Champions\u2019 cups',list:XC.pairs.map(function(p){return {k:'xc-'+p.id,l:p.name,n:p.name}})}}
   if(m=hsh.match(/^reg-(\d+)$/)){r=EX.regional.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];
@@ -169,6 +177,8 @@ function chrome(hsh){
     else if(/^(reg|gm-reg)/.test(hsh))h2='iga-regional';
     else if(/^gm-fr/.test(hsh))h2='iga-friendlies';
     else if(/^gm-sr/.test(hsh))h2='iga-series';
+    else if(/^year-/.test(hsh))h2='iga-history';
+    else if(/^(ic|gc|xc)-|^gm-(ic|gc)\d/.test(hsh))h2='iga-cross';
     else if(/^series-/.test(hsh))h2='iga-series';
     else if(/^ann-/.test(hsh))h2='iga-annual';
     else if(/^(cup|gm-cup)/.test(hsh))h2='iga-cups';

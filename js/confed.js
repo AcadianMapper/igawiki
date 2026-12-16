@@ -304,7 +304,7 @@ function viewTeam(t){
     var seen={},uniq=star2.filter(function(p){if(seen[p.name])return false;seen[p.name]=1;return true});
     if(uniq.length)h+='<p>Players from this team in the statistical leaders: '+uniq.map(function(p){return esc(p.name)+' ('+p.pos+', '+p.pts+' points)'}).join(', ')+'.</p>';
   }
-  h+=(OPT[t.name]?pastStars(t.name):'');
+  h+=(OPT[t.name]?pastStars(t.name):'')+crossSection(t.name);
   if(t.cup&&t.cup!=='Did not enter'){
     var cu=DATA.cups[t.confed];
     h+='<h2 id="cup">Confederation championship</h2><p>At the <a href="#cup-'+t.confed+'">'+esc(cu.name)+' 2028</a> the team finished: <b>'+esc(t.cup.toLowerCase())+'</b>.</p>';

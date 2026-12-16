@@ -172,6 +172,8 @@ function compSpec(key){
   else if(m=key.match(/^cup(\d{4})([A-Z]+)$/)){var ce=(EX.early.cups[m[2]]||[]).filter(function(x){return x.year===+m[1]})[0];if(!ce)return null;addK(ce.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
   else if(m=key.match(/^fr(\d{4})$/)){EX.friendlies.filter(function(f){return f[0].slice(0,4)===m[1]}).forEach(function(f){G.push({st:'Friendly',r:[f[1],f[2],f[3],f[4],f[5]]})});title=m[1]+' international friendlies';link='iga-friendlies-'+m[1]}
   else if(m=key.match(/^sr(\d{4})$/)){EX.series.filter(function(s){return s.year===+m[1]}).forEach(function(s){s.matches.forEach(function(x,i){G.push({st:'Game '+(i+1),r:[s.a,s.b,x.pa,x.pb,x.ot],ti:s.name+' '+s.year,lk:'series-'+s.id})})});title=m[1]+' friendly series';link='iga-series'}
+  else if(m=key.match(/^ic(\d{4})$/)){var ice=icOf(+m[1]);if(!ice)return null;addK(ice.ko);title=m[1]+' Intercontinental Cup';link='ic-'+m[1]}
+  else if(m=key.match(/^gc(\d{4})$/)){var gce=gcOf(+m[1]);if(!gce)return null;addG(gce.groups);addK(gce.ko);title=m[1]+' Global Challenge';link='gc-'+m[1]}
   else if(m=key.match(/^qual2033(\w+)$/)){var q=EX.next.qual[m[1]];if(!q)return null;addG(q.groups);title='2033 '+m[1]+' World Cup qualifying';link='iga-wc2034-qual'}
   else if(m=key.match(/^reg(\d+)$/)){var r=EX.regional.filter(function(x){return x.id===+m[1]})[0];if(!r)return null;addG(r.groups);addK(r.ko);title=r.name+' '+r.year;link='reg-'+r.id}
   else return null;

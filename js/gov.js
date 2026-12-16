@@ -195,6 +195,10 @@ function newBox(hsh){
     FL.forEach(function(f){pts+=f[3]+f[4];var d=Math.abs(f[3]-f[4]);if(d>bm){bm=d;big=f}act[f[1]]=(act[f[1]]||0)+1;act[f[2]]=(act[f[2]]||0)+1});
     title=m[1]?'Friendlies '+m[1]:'International friendlies';rows=[['Matches',FL.length],['Total points',pts.toLocaleString('en-US')],['Points per match',(pts/FL.length).toFixed(1)],['Biggest win',T(big[3]>big[4]?big[1]:big[2])+' '+Math.max(big[3],big[4])+'–'+Math.min(big[3],big[4])+'<br><small>'+fdate(big[0])+'</small>'],['Most active',T(topOf(act,1)[0])+' ('+act[topOf(act,1)[0]]+')']];
   }
+  else if(hsh==='iga-cross'){
+    var icw={};XC.ic.forEach(function(e){icw[e.champ]=(icw[e.champ]||0)+1});var gcw={};XC.gc.forEach(function(e){gcw[e.champ]=(gcw[e.champ]||0)+1});
+    title='Cross-confederation tournaments';rows=[['Intercontinental Cup',XC.ic.length+' editions, since '+XC.ic[0].year],['Global Challenge',XC.gc.length+' editions, since '+XC.gc[0].year],['Champions\u2019 cups',XC.pairs.length+' trophies, '+XC.pairs.reduce(function(a,p){return a+p.eds.length},0)+' matches'],['Most Intercontinental titles',T(topOf(icw,1)[0])+' ('+icw[topOf(icw,1)[0]]+')'],['Most Global Challenge titles',T(topOf(gcw,1)[0])+' ('+gcw[topOf(gcw,1)[0]]+')']];
+  }
   else if(hsh==='iga-regional'){
     var nm2={};EX.regional.forEach(function(r){nm2[r.name]=1});var w={};EX.regional.forEach(function(r){w[r.champ]=(w[r.champ]||0)+1});
     title='Regional tournaments';rows=[['Tournaments',Object.keys(nm2).length],['Editions',EX.regional.length],['First edition',EX.regional[0].year],['Most titles',T(topOf(w,1)[0])+' ('+w[topOf(w,1)[0]]+')']];
@@ -256,6 +260,9 @@ function ctxNavbox(hsh){
   if(/^iga-friendlies(-\d{4})?$/.test(hsh)||/^gm-fr\d{4}-/.test(hsh)){
     var yy=[];for(var q=1998;q<=2034;q++)yy.push(A('iga-friendlies-'+q,q));
     out+=nbx(A('iga-friendlies','International friendlies'),[['By year',yy.join('')]],true);
+  }
+  if(/^(iga-cross|ic-\d{4}|gc-\d{4}|xc-\d+)$/.test(hsh)||/^gm-(ic|gc)\d/.test(hsh)){
+    out+=nbx(A('iga-cross','Cross-confederation tournaments'),[['Intercontinental Cup',XC.ic.map(function(e){return A('ic-'+e.year,e.year)}).join('')],['Global Challenge',XC.gc.map(function(e){return A('gc-'+e.year,e.year)}).join('')],['Champions\u2019 cups',XC.pairs.map(function(p){return A('xc-'+p.id,esc(p.name))}).join('')]],true);
   }
   if(/^(iga-gov|iga-committees|iga-discipline|iga-halloffame)$/.test(hsh)){
     out+=nbx(A('iga-gov','IGA governance'),[

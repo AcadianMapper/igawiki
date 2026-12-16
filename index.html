@@ -1373,7 +1373,7 @@ Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.
   DATA.teams.slice().sort(function(a,b){return b.rating-a.rating}).forEach(function(t,i){RANK[t.name]=i+1});
   buildAll();
   EX.split.teams.forEach(function(n){DATA.teams.push(n);TEAM[n.name]=n;BYSLUG[n.slug]=n;var p=TEAM[n.born];p.gone=EX.split.year;(p.into=p.into||[]).push(n.name)});
-  $('#sideconf').innerHTML=DATA.corder.map(function(c){return '<a href="#conf-'+c+'"><span class="sw" style="background:'+ccol(c)+';width:10px;height:10px"></span>'+esc(c==='NONE'?'Unassigned':c)+'</a>'}).join('')+'<a href="#conf-UAFA">UAFA (until 2030)</a>';
+  $('#sideconf').innerHTML=DATA.corder.map(function(c){return '<a href="#conf-'+c+'"><span class="sw" style="background:'+ccol(c)+';width:10px;height:10px"></span>'+esc(c==='NONE'?'Unassigned':c)+'</a>'}).join('')+'<a href="#conf-UAFA" title="Until 2030">UAFA (old)</a>';
   window.addEventListener('hashchange',route);route();
 }).catch(function(e){$('#main').innerHTML='<p>Could not load data: '+esc(e)+'</p>'});
 </script>

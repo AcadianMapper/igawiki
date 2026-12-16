@@ -66,7 +66,7 @@ table.wt td.sub{background:var(--head);font-weight:700;text-align:left}
 .fm span.fb{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;font-weight:700;color:#fff;border-radius:2px;font-size:12px}
 .fm .w{background:#2a8a3e}.fm .l{background:#c0392b}
 .fm b{margin-right:6px;font-size:13px}
-details.col{margin:6px 0;border:1px solid var(--bd);background:var(--soft)}
+details.col{overflow:hidden;margin:6px 0;border:1px solid var(--bd);background:var(--soft)}
 details.col>summary{cursor:pointer;padding:6px 10px;font-weight:700;font-size:13px;background:var(--head)}
 details.col>div{padding:2px 8px 6px}
 .pf{margin:6px 0}.pf button{font:12px inherit;padding:2px 9px;margin:0 3px 3px 0;border:1px solid var(--bd);background:var(--soft);color:var(--ink);cursor:pointer;border-radius:2px}
@@ -821,12 +821,10 @@ function viewTeam(t){
   h+='</p>';
   h+='<h2 id="hi">History</h2>'+teamHistory(t,tr0,HN0,wcRows(t.name))+formStrip(t.name);
   if(t.gone)h+='<p>From 2035 the federation is no longer a single member. It was divided into '+t.into.map(function(n){return T(n)}).join(', ')+', which are now separate members of the '+C(t.cur)+'. Everything on this page, including the 2032 and 2033 results, was achieved by the combined federation.</p>';
-  var items=[['hi','History'],['wr','World Cup record']];
+  var items=[['hi','History'],['wc','World Cup']];
   var q=t.confed!=='NONE'?qualInfo(t.name):null;
   var games=DATA.games.filter(function(g){return g.a===t.name||g.b===t.name});
   if(t.cup&&t.cup!=='Did not enter')items.push(['cup','Confederation championship']);
-  if(q||t.name===DATA.host)items.push(['qual','World Cup qualification']);
-  if(games.length)items.push(['wc','2030 World Cup']);
   if((REGT[t.name]||[]).length)items.push(['reg','Regional tournaments']);
   if(honours()[t.name])items.push(['ho','Honours']);
   if(teamMatches(t.name).length){items.push(['rc','Records']);items.push(['mr','Match record'])}
@@ -838,29 +836,28 @@ function viewTeam(t){
   h+=toc(items);
   var ids={};items.forEach(function(i){ids[i[0]]=1});
   function first(a){for(var i=0;i<a.length;i++)if(ids[a[i]])return a[i];return null}
-  var tabs=[['hi','History'],[first(['cup','qual','wc','reg']),'Competitions'],[first(['ho']),'Honours'],[first(['rc','mr']),'Records'],[first(['an','se','fr']),'Fixtures'],[first(['sq']),'Squad']].filter(function(x){return x[0]});
+  var tabs=[['hi','History'],[first(['wc','cup','reg']),'Competitions'],[first(['ho']),'Honours'],[first(['rc','mr']),'Records'],[first(['an','se','fr']),'Fixtures'],[first(['sq']),'Squad']].filter(function(x){return x[0]});
   h=h.replace('<h2 id="hi">','<div class="snav">'+tabs.map(function(x){return '<a href="#'+hsh_()+'" data-sc="'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div><h2 id="hi">');
-  h+='<h2 id="wr">World Cup record</h2>'+(function(){var rr=wcRows(t.name);return '<table class="wt full"><tr><th>Year</th><th>Host</th><th>Result</th></tr>'+rr.map(function(x){return '<tr><td class="c"><a href="#'+x.link+'">'+x.y+'</a></td><td class="l">'+T(x.host)+(x.host===t.name?' <small>(hosts)</small>':'')+'</td><td class="l"'+(x.res==='Champions'?' style="font-weight:700"':!x.res?' style="color:var(--muted)"':'')+'>'+(x.res?esc(x.res):'Did not qualify')+'</td></tr>'}).join('')+'</table>'})();
-  if(t.cup&&t.cup!=='Did not enter'){
-    var cu=DATA.cups[t.confed];
-    h+='<h2 id="cup">Confederation championship</h2><p>At the <a href="#cup-'+t.confed+'">'+esc(cu.name)+' 2028</a> the team finished: <b>'+esc(t.cup.toLowerCase())+'</b>.</p>';
-  }
+  h+='<h2 id="wc">World Cup</h2>'+(function(){var rr=wcRows(t.name);return '<table class="wt full"><tr><th>Year</th><th>Host</th><th>Result</th></tr>'+rr.map(function(x){return '<tr><td class="c"><a href="#'+x.link+'">'+x.y+'</a></td><td class="l">'+T(x.host)+(x.host===t.name?' <small>(hosts)</small>':'')+'</td><td class="l"'+(x.res==='Champions'?' style="font-weight:700"':!x.res?' style="color:var(--muted)"':'')+'>'+(x.res?esc(x.res):'Did not qualify')+'</td></tr>'}).join('')+'</table>'})();
   if(q||t.name===DATA.host){
-    h+='<h2 id="qual">World Cup qualification</h2>';
-    if(t.name===DATA.host&&!q)h+='<p>As hosts, the team qualified automatically.</p>';
+    var qb_='';
+    if(t.name===DATA.host&&!q)qb_='<p>As hosts, the team qualified automatically.</p>';
     else{
-      h+='<p>The team was drawn in qualifying group '+q.g.name+' and finished '+ord(q.pos)+' with a record of '+q.s.W+'–'+q.s.L+' ('+q.s.PF+' points for, '+q.s.PA+' against). '+(directQ(q.c).indexOf(t.name)>=0?'It qualified for the finals.':(q.q?'It reached the finals through the intercontinental playoff.':'It did not qualify.'))+'</p>';
-      h+=standings(q.g,{adv:function(x){return directQ(q.c).indexOf(x)>=0?'adv':''}});
+      qb_='<p>The team was drawn in qualifying group '+q.g.name+' and finished '+ord(q.pos)+' with a record of '+q.s.W+'\u2013'+q.s.L+' ('+q.s.PF+' points for, '+q.s.PA+' against). '+(directQ(q.c).indexOf(t.name)>=0?'It qualified for the finals.':(q.q?'It reached the finals through the intercontinental playoff.':'It did not qualify.'))+'</p>'+standings(q.g,{adv:function(x){return directQ(q.c).indexOf(x)>=0?'adv':''}});
     }
+    h+='<h3>2030 qualification</h3>'+collapse('Show qualifying group',qb_,false);
   }
   if(games.length){
-    h+='<h2 id="wc">2030 World Cup</h2>';
     var gr=DATA.groups.filter(function(g){return g.teams.indexOf(t.name)>=0})[0];
-    h+='<p>The team was drawn in <a href="#iga-wc2030-groups">Group '+gr.name+'</a>.</p>'+standings(gr,{adv:function(x,i){return i<2?'adv':''}});
+    h+='<h3>2030 finals</h3><p>The team was drawn in <a href="#iga-wc2030-groups">Group '+gr.name+'</a>.</p>'+standings(gr,{adv:function(x,i){return i<2?'adv':''}});
     h+=matchTable(games,true);
     var sq=DATA.awards,star2=[sq.topPts,sq.topTd,sq.topQb].reduce(function(a,b){return a.concat(b)},[]).filter(function(p){return p.team===t.name});
     var seen={},uniq=star2.filter(function(p){if(seen[p.name])return false;seen[p.name]=1;return true});
     if(uniq.length)h+='<p>Players from this team in the statistical leaders: '+uniq.map(function(p){return esc(p.name)+' ('+p.pos+', '+p.pts+' points)'}).join(', ')+'.</p>';
+  }
+  if(t.cup&&t.cup!=='Did not enter'){
+    var cu=DATA.cups[t.confed];
+    h+='<h2 id="cup">Confederation championship</h2><p>At the <a href="#cup-'+t.confed+'">'+esc(cu.name)+' 2028</a> the team finished: <b>'+esc(t.cup.toLowerCase())+'</b>.</p>';
   }
   var rg=REGT[t.name]||[],fr=FRT[t.name]||[];
   if(rg.length){h+='<h2 id="reg">Regional tournaments</h2><table class="wt full"><tr><th>Tournament</th><th>Year</th><th>Result</th></tr>'+rg.map(function(r){return '<tr><td class="l"><a href="#reg-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+esc(regFinish(r,t.name))+'</td></tr>'}).join('')+'</table>'}

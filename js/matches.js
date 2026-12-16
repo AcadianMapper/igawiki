@@ -170,6 +170,8 @@ function compSpec(key){
   if(m=key.match(/^wc(\d{4})$/)){var y=+m[1],w=y===2034?EX.next.wc:EX.early.wc.filter(function(x){return x.year===y})[0];if(!w)return null;addG(w.groups);addK(w.ko);G.push({st:'Third place',r:w.third});title=y+' IGA World Cup';link=y===2034?'iga-wc2034':'wc-'+y}
   else if(m=key.match(/^cup2032(\w+)$/)){var cu=EX.next.cups[m[1]];if(!cu)return null;addK(cu.ko);title='2032 '+cupName(m[1]);link='cup2032-'+m[1]}
   else if(m=key.match(/^cup(\d{4})([A-Z]+)$/)){var ce=(EX.early.cups[m[2]]||[]).filter(function(x){return x.year===+m[1]})[0];if(!ce)return null;addK(ce.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
+  else if(m=key.match(/^fr(\d{4})$/)){EX.friendlies.filter(function(f){return f[0].slice(0,4)===m[1]}).forEach(function(f){G.push({st:'Friendly',r:[f[1],f[2],f[3],f[4],f[5]]})});title=m[1]+' international friendlies';link='iga-friendlies-'+m[1]}
+  else if(m=key.match(/^sr(\d{4})$/)){EX.series.filter(function(s){return s.year===+m[1]}).forEach(function(s){s.matches.forEach(function(x,i){G.push({st:'Game '+(i+1),r:[s.a,s.b,x.pa,x.pb,x.ot],ti:s.name+' '+s.year,lk:'series-'+s.id})})});title=m[1]+' friendly series';link='iga-series'}
   else if(m=key.match(/^qual2033(\w+)$/)){var q=EX.next.qual[m[1]];if(!q)return null;addG(q.groups);title='2033 '+m[1]+' World Cup qualifying';link='iga-wc2034-qual'}
   else if(m=key.match(/^reg(\d+)$/)){var r=EX.regional.filter(function(x){return x.id===+m[1]})[0];if(!r)return null;addG(r.groups);addK(r.ko);title=r.name+' '+r.year;link='reg-'+r.id}
   else return null;
@@ -201,20 +203,20 @@ function gmRecap(a,b,qa,qb,ot,stg){
 function viewGM(key,n){
   var sp=compSpec(key),h;
   if(!sp||!sp.G[n])return '<h1 class="t">No article</h1>'+footer();
-  var e=sp.G[n],r=e.r,a=r[0],b=r[1],pa=r[2],pb=r[3],ot=r[4];
+  var e=sp.G[n],ttl=e.ti||sp.title,lnk=e.lk||sp.link,r=e.r,a=r[0],b=r[1],pa=r[2],pb=r[3],ot=r[4];
   h='<h1 class="t">'+esc(a)+' vs '+esc(b)+' ('+esc(e.st)+')</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   if(!DX.c[key]){loadComp(key,function(){if(location.hash.slice(1)==='gm-'+key+'-'+n)route()});return h+'<p>Loading match details…</p>'+footer()}
   var D=DX.c[key],g=D.g[n],v=D.v[g[1]],I=DX.idx,rf=I.refs[g[6]];
-  h+=box(esc(sp.title)+' '+esc(e.st),'',[['Competition','<a href="#'+sp.link+'">'+esc(sp.title)+'</a>'],['Stage',esc(e.st)],['Date',fdate(g[0])],['Stadium',esc(v.n)],['City',esc(v.c)],['Attendance',g[2].toLocaleString('en-US')],['Score',T(a)+' '+sc(pa,pb,ot)+' '+T(b)],['Kick-off',g[3]+' local'],['Weather',I.conds[g[4]]+(g[4]===6?'':', '+g[5]+' °C')],['Referee',esc(rf)+' ('+T(I.refc[g[6]])+')']]);
+  h+=box(esc(ttl)+' '+esc(e.st),'',[['Competition','<a href="#'+lnk+'">'+esc(ttl)+'</a>'],['Stage',esc(e.st)],['Date',fdate(g[0])],['Stadium',esc(v.n)],['City',esc(v.c)],['Attendance',g[2].toLocaleString('en-US')],['Score',T(a)+' '+sc(pa,pb,ot)+' '+T(b)],['Kick-off',g[3]+' local'],['Weather',I.conds[g[4]]+(g[4]===6?'':', '+g[5]+' °C')],['Referee',esc(rf)+' ('+T(I.refc[g[6]])+')']]);
   var win=pa>pb?a:b;
-  h+='<p>The <b>'+esc(a)+' vs '+esc(b)+'</b> match of the <a href="#'+sp.link+'">'+esc(sp.title)+'</a> ('+esc(e.st.toLowerCase())+') was played on '+fdate(g[0])+' at '+esc(v.n)+' in '+esc(v.c)+' in front of '+g[2].toLocaleString('en-US')+' spectators. '+T(win)+' won '+Math.max(pa,pb)+'–'+Math.min(pa,pb)+(ot?' in overtime':'')+'.</p>';
+  h+='<p>The <b>'+esc(a)+' vs '+esc(b)+'</b> match of the <a href="#'+lnk+'">'+esc(ttl)+'</a> ('+esc(e.st.toLowerCase())+') was played on '+fdate(g[0])+' at '+esc(v.n)+' in '+esc(v.c)+' in front of '+g[2].toLocaleString('en-US')+' spectators. '+T(win)+' won '+Math.max(pa,pb)+'–'+Math.min(pa,pb)+(ot?' in overtime':'')+'.</p>';
   h+='<h2>Match report</h2><p>'+gmRecap(a,b,g[7],g[8],ot,e.st)+'</p>';
   var cols=['1','2','3','4'].concat(ot?['OT']:[]).concat(['Total']);
   h+='<h2>Scoring by quarter</h2><table class="wt"><tr><th>Team</th>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr><tr><td class="l">'+T(a)+'</td>'+g[7].map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+pa+'</b></td></tr><tr><td class="l">'+T(b)+'</td>'+g[8].map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+pb+'</b></td></tr></table>';
   var A=g[9],B=g[10],R=[['Total yards',0],['Passing yards',1],['Rushing yards',2],['First downs',3],['Turnovers',4],['Sacks taken',5]];
   h+='<h2>Team statistics</h2><table class="wt"><tr><th>'+esc(a)+'</th><th>Statistic</th><th>'+esc(b)+'</th></tr>'+R.map(function(x){return '<tr><td class="c">'+A[x[1]]+'</td><td class="c"><b>'+x[0]+'</b></td><td class="c">'+B[x[1]]+'</td></tr>'}).join('')+'<tr><td class="c">'+mmss(A[12])+'</td><td class="c"><b>Time of possession</b></td><td class="c">'+mmss(B[12])+'</td></tr><tr><td class="c">'+A[11]+'/'+A[10]+'</td><td class="c"><b>Pass completions</b></td><td class="c">'+B[11]+'/'+B[10]+'</td></tr><tr><td class="c">'+A[8]+'/'+A[9]+'</td><td class="c"><b>Third-down conversions</b></td><td class="c">'+B[8]+'/'+B[9]+'</td></tr><tr><td class="c">'+A[6]+'–'+A[7]+'</td><td class="c"><b>Penalties–yards</b></td><td class="c">'+B[6]+'–'+B[7]+'</td></tr></table>';
   h+='<p><small>Player statistics are not recorded for this match.</small></p>';
-  return h+'<p><a href="#'+TEAM[a].slug+'">'+esc(a)+'</a> · <a href="#'+TEAM[b].slug+'">'+esc(b)+'</a> · <a href="#'+sp.link+'">'+esc(sp.title)+'</a></p>'+footer();
+  return h+'<p><a href="#'+TEAM[a].slug+'">'+esc(a)+'</a> · <a href="#'+TEAM[b].slug+'">'+esc(b)+'</a> · <a href="#'+lnk+'">'+esc(ttl)+'</a></p>'+footer();
 }
 
 function cupAwards(key,year,games,champ,runner){

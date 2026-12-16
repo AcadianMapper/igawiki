@@ -109,7 +109,7 @@ function viewFriendlies(y){
     var by={};EX.friendlies.forEach(function(f){var k=f[0].slice(0,4);by[k]=(by[k]||0)+1});
     return h+'<table class="wt"><tr><th>Year</th><th>Friendlies</th></tr>'+yrs.map(function(a){return '<tr><td class="c"><a href="#iga-friendlies-'+a+'">'+a+'</a></td><td class="c">'+(by[a]||0)+'</td></tr>'}).join('')+'</table>'+footer();
   }
-  h+='<div class="scroll"><table class="wt"><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th><th>Venue</th></tr>'+L.map(function(f){var w=f[3]>f[4],hv=DX.home[f[1]];return '<tr><td>'+fdate(f[0])+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(f[1])+'</td><td class="c">'+sc(f[3],f[4],f[5])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(f[2])+'</td><td class="l"><small>'+(hv?esc(hv.name)+', '+esc(hv.city):'')+'</small></td></tr>'}).join('')+'</table></div>';
+  h+='<div class="scroll"><table class="wt"><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th><th>Venue</th></tr>'+L.map(function(f){var w=f[3]>f[4],hv=DX.home[f[1]];return '<tr><td>'+fdate(f[0])+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(f[1])+'</td><td class="c"><a href="#gm-fr'+y+'-'+L.indexOf(f)+'">'+sc(f[3],f[4],f[5])+'</a></td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(f[2])+'</td><td class="l"><small>'+(hv?esc(hv.name)+', '+esc(hv.city):'')+'</small></td></tr>'}).join('')+'</table></div>';
   return h+footer();
 }
 
@@ -125,13 +125,18 @@ function viewSeriesIndex(){
     h+='<tr><td class="l"><b>'+esc(nm)+'</b></td><td class="l">'+T(a)+' vs '+T(b)+'</td><td class="l"><small>'+E.map(function(r){return '<a href="#series-'+r.id+'">'+r.year+'</a>'}).join(' · ')+'</small></td><td class="c">'+wa+'–'+(E.length-wa)+'</td><td class="l">'+T(last.winner)+' <small>('+last.year+')</small></td></tr>'});
   return h+'</table>'+footer();
 }
+function serLink(r,i,txt){
+  var y=r.year,k=0;
+  for(var j=0;j<EX.series.length;j++){var s=EX.series[j];if(s.year!==y)continue;if(s.id===r.id){k+=i;break}k+=s.matches.length}
+  return '<a href="#gm-sr'+y+'-'+k+'">'+txt+'</a>';
+}
 function viewSeries(id){
   var r=EX.series.filter(function(x){return x.id===id})[0],pa=0,pb=0;
   var h='<h1 class="t">'+esc(r.name)+' '+r.year+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   r.matches.forEach(function(m){pa+=m.pa;pb+=m.pb});
   h+=box(esc(r.name)+' '+r.year,'',[['Teams',T(r.a)+' vs '+T(r.b)],['Year',r.year],['Matches',3],['Series result',r.wa+'\u2013'+r.wb],['Winner',T(r.winner)],['Total points',esc(r.a)+' '+pa+', '+esc(r.b)+' '+pb]]);
   h+='<p>The <b>'+esc(r.name)+' '+r.year+'</b> was a three-match friendly series between '+T(r.a)+' and '+T(r.b)+'. '+T(r.winner)+' won the series '+Math.max(r.wa,r.wb)+'\u2013'+Math.min(r.wa,r.wb)+'.</p>';
-  h+='<h2>Matches</h2><table class="wt"><tr><th>Game</th><th>Date</th><th>Venue</th><th>Result</th></tr>'+r.matches.map(function(m,i){var w=m.pa>m.pb;return '<tr><td class="c">'+(i+1)+'</td><td>'+fdate(m.date)+'</td><td class="c">'+(m.host&&DX.home[m.host]?esc(DX.home[m.host].name)+'<br><small>'+esc(DX.home[m.host].city)+'</small>':m.host?'Home of '+esc(m.host):'Neutral')+'</td><td class="c" style="white-space:nowrap"><span'+(w?' style="font-weight:700"':'')+'>'+T(r.a)+'</span> '+sc(m.pa,m.pb,m.ot)+' <span'+(w?'':' style="font-weight:700"')+'>'+T(r.b)+'</span></td></tr>'}).join('')+'</table>';
+  h+='<h2>Matches</h2><table class="wt"><tr><th>Game</th><th>Date</th><th>Venue</th><th>Result</th></tr>'+r.matches.map(function(m,i){var w=m.pa>m.pb;return '<tr><td class="c">'+(i+1)+'</td><td>'+fdate(m.date)+'</td><td class="c">'+(m.host&&DX.home[m.host]?esc(DX.home[m.host].name)+'<br><small>'+esc(DX.home[m.host].city)+'</small>':m.host?'Home of '+esc(m.host):'Neutral')+'</td><td class="c" style="white-space:nowrap"><span'+(w?' style="font-weight:700"':'')+'>'+T(r.a)+'</span> '+serLink(r,i,sc(m.pa,m.pb,m.ot))+' <span'+(w?'':' style="font-weight:700"')+'>'+T(r.b)+'</span></td></tr>'}).join('')+'</table>';
   return h+'<p><a href="#iga-series">All friendly series</a></p>'+footer();
 }
 

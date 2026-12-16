@@ -156,6 +156,8 @@ function chrome(hsh){
     else if(/^wc-\d{4}$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)&&!/^gm-wc2034/.test(hsh))h2='iga-wchist';
     else if(/^gm-wc2034/.test(hsh))h2='iga-wc2034';
     else if(/^(reg|gm-reg)/.test(hsh))h2='iga-regional';
+    else if(/^gm-fr/.test(hsh))h2='iga-friendlies';
+    else if(/^gm-sr/.test(hsh))h2='iga-series';
     else if(/^series-/.test(hsh))h2='iga-series';
     else if(/^ann-/.test(hsh))h2='iga-annual';
     else if(/^(cup|gm-cup)/.test(hsh))h2='iga-cups';

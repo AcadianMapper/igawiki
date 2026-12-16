@@ -99,8 +99,22 @@ footer{margin-top:30px;border-top:1px solid var(--bd);padding-top:10px;color:var
 #wrap{max-width:1500px}
 #side{position:sticky;top:52px;align-self:flex-start;max-height:calc(100vh - 52px);overflow:auto}
 #side details{margin:6px 0}#side summary{cursor:pointer;font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;padding:4px 0;font-weight:700}
-#side details a{padding:2px 0 2px 6px}
-#side a.cur{font-weight:700;color:var(--ink)}
+#side{padding:12px 8px 16px 14px;font-size:13px;line-height:1.35}
+#side details{margin:0;border-bottom:1px solid var(--head)}
+#side summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:7px 4px;color:var(--ink);font-size:12px}
+#side summary::-webkit-details-marker{display:none}
+#side summary::after{content:'\25B8';color:var(--muted);font-size:11px;transition:transform .12s}
+#side details[open]>summary::after{transform:rotate(90deg)}
+#side details[open]{padding-bottom:6px}
+#side details a{padding:2px 0 2px 8px;border-left:2px solid transparent}
+#side details a.s2{padding-left:8px;font-size:12px;color:var(--muted)}
+#side .s3{display:flex;flex-wrap:wrap;gap:0 10px;padding:0 0 3px 8px;font-size:12px}
+#side .s3 a{display:inline;padding:0;border:0}
+#side a.cur{font-weight:700;color:var(--ink);border-left-color:var(--link);background:var(--head)}
+#side summary:hover{background:var(--soft)}
+#sideconf{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+#sideconf a{display:flex;align-items:center;white-space:nowrap}
+#sideconf .sw{flex:none}
 #main{max-width:1060px}
 #tocr{width:210px;flex:none;position:sticky;top:60px;align-self:flex-start;max-height:calc(100vh - 70px);overflow:auto;padding:16px 8px 16px 16px;font-size:13px;display:none}
 #tocr b{display:block;font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
@@ -146,12 +160,10 @@ table.wt th.asc:after{content:' ▲';font-size:9px}table.wt th.desc:after{conten
 <div id="top"><button class="menu" id="menu" aria-label="Menu">☰</button><a class="logo" href="#home">IGAwiki<small>The free gridiron encyclopedia</small></a><input id="q" type="search" placeholder="Search IGAwiki" autocomplete="off" aria-label="Search"><div id="sug"></div><div class="links"><a href="#iga">About</a><a href="#iga-rules">Laws</a><a href="#iga-random">Random</a></div></div>
 <div id="wrap">
 <nav id="side">
-<details open><summary>Navigation</summary><a href="#home">Main page</a><a href="#iga">About the IGA</a><a href="#iga-rules">Laws of play</a><a href="#iga-members">All federations</a><a href="#iga-ranking">IGA ranking</a><a href="#iga-random">Random article</a></details>
-<details open><summary>World Cup</summary><a href="#iga-wchist">History</a><a href="#iga-wc2034">2034 World Cup</a><a href="#iga-wc2034-qual">2034 qualifying</a><a href="#iga-wc2030">2030 overview</a><a href="#iga-wc2030-groups">Groups</a><a href="#iga-wc2030-ko">Knockout stage</a><a href="#iga-wc2030-awards">Awards</a><a href="#iga-wc2030-qual">Qualification</a><a href="#iga-records">Records and stats</a><a href="#iga-stadiums">Stadiums</a><a href="#iga-players">Players</a></details>
-<details open><summary>Other competitions</summary><a href="#iga-cups">Confederation cups</a><a href="#iga-champcup">Champions Cup</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-series">Friendly series</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-friendlies">Friendlies</a></details>
-<details open><summary>Tools</summary><a href="#iga-h2h">Head-to-head</a><a href="#iga-honours">Honours</a><a href="#iga-timeline">Timeline</a><a href="#iga-glossary">Glossary</a></details>
-<details open><summary>Confederations</summary><div id="sideconf"></div></details>
-<details><summary>2028 championships</summary><div id="sidecup"></div></details>
+<details name="sd" data-g="x"><summary>Explore</summary><a href="#home">Main page</a><a href="#iga">About the IGA</a><a href="#iga-rules">Laws of play</a><a href="#iga-members">Member federations</a><a href="#iga-ranking">IGA ranking</a><a href="#iga-h2h">Head-to-head</a><a href="#iga-honours">Honours</a><a href="#iga-timeline">Timeline</a><a href="#iga-glossary">Glossary</a><a href="#iga-random">Random article</a></details>
+<details name="sd" data-g="w"><summary>World Cup</summary><a href="#iga-wchist">History</a><a href="#iga-wc2034">2034 World Cup</a><a href="#iga-wc2034-qual" class="s2">2034 qualifying</a><a href="#iga-wc2030">2030 World Cup</a><div class="s3"><a href="#iga-wc2030-groups">Groups</a><a href="#iga-wc2030-ko">Knockout</a><a href="#iga-wc2030-awards">Awards</a><a href="#iga-wc2030-qual">Qualifying</a></div><a href="#iga-records">Records and stats</a><a href="#iga-stadiums">Stadiums</a><a href="#iga-players">Players</a></details>
+<details name="sd" data-g="c"><summary>Competitions</summary><a href="#iga-cups">Confederation cups</a><a href="#iga-champcup">Champions Cup</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-series">Friendly series</a><a href="#iga-friendlies">Friendlies</a></details>
+<details name="sd" data-g="f"><summary>Confederations</summary><div id="sideconf"></div></details>
 </nav>
 <main id="main"></main>
 <aside id="tocr"></aside>
@@ -1245,7 +1257,24 @@ function chrome(hsh){
   buildToc();sortable(main);
   main.querySelectorAll('table.wt').forEach(function(tb){if(tb.closest('.scroll'))return;var w=document.createElement('div');w.className='scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb)});
   spy();
-  document.querySelectorAll('#side a').forEach(function(a){a.classList.toggle('cur',a.getAttribute('href')==='#'+hsh)});
+  (function(){
+    var h2=hsh,m,t=BYSLUG[hsh];
+    if(t)h2='conf-'+t.cur;
+    else if(/^wc-\d{4}$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)&&!/^gm-wc2034/.test(hsh))h2='iga-wchist';
+    else if(/^gm-wc2034/.test(hsh))h2='iga-wc2034';
+    else if(/^(reg|gm-reg)/.test(hsh))h2='iga-regional';
+    else if(/^series-/.test(hsh))h2='iga-series';
+    else if(/^ann-/.test(hsh))h2='iga-annual';
+    else if(/^(cup|gm-cup)/.test(hsh))h2='iga-cups';
+    else if(/^gm-qual/.test(hsh))h2='iga-wc2034-qual';
+    else if(/^match-/.test(hsh))h2='iga-wc2030';
+    else if(/^pl-/.test(hsh))h2='iga-players';
+    else if(/^stadium-/.test(hsh))h2='iga-stadiums';
+    var hit=null;
+    document.querySelectorAll('#side a').forEach(function(a){var on=a.getAttribute('href')==='#'+h2;a.classList.toggle('cur',on);if(on)hit=a});
+    var g=hit?hit.closest('details'):document.querySelector('#side details[data-g="x"]');
+    if(g)g.open=true;
+  })();
   $('#side').classList.remove('open');
 }
 window.addEventListener('scroll',function(){spy();$('#totop').style.display=window.scrollY>600?'block':'none'});
@@ -1345,7 +1374,6 @@ Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.
   buildAll();
   EX.split.teams.forEach(function(n){DATA.teams.push(n);TEAM[n.name]=n;BYSLUG[n.slug]=n;var p=TEAM[n.born];p.gone=EX.split.year;(p.into=p.into||[]).push(n.name)});
   $('#sideconf').innerHTML=DATA.corder.map(function(c){return '<a href="#conf-'+c+'"><span class="sw" style="background:'+ccol(c)+';width:10px;height:10px"></span>'+esc(c==='NONE'?'Unassigned':c)+'</a>'}).join('')+'<a href="#conf-UAFA">UAFA (until 2030)</a>';
-  $('#sidecup').innerHTML=DATA.order.map(function(c){return '<a href="#cup-'+c+'">'+esc(DATA.cups[c].name)+'</a>'}).join('');
   window.addEventListener('hashchange',route);route();
 }).catch(function(e){$('#main').innerHTML='<p>Could not load data: '+esc(e)+'</p>'});
 </script>

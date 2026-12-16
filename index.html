@@ -163,6 +163,7 @@ table.wt th.asc:after{content:' ▲';font-size:9px}table.wt th.desc:after{conten
 <details name="sd" data-g="x"><summary>Explore</summary><a href="#home">Main page</a><a href="#iga">About the IGA</a><a href="#iga-rules">Laws of play</a><a href="#iga-members">Member federations</a><a href="#iga-ranking">IGA ranking</a><a href="#iga-h2h">Head-to-head</a><a href="#iga-honours">Honours</a><a href="#iga-timeline">Timeline</a><a href="#iga-glossary">Glossary</a><a href="#iga-random">Random article</a></details>
 <details name="sd" data-g="w"><summary>World Cup</summary><a href="#iga-wchist">History</a><a href="#iga-wc2034">2034 World Cup</a><a href="#iga-wc2034-qual" class="s2">2034 qualifying</a><a href="#iga-wc2030">2030 World Cup</a><div class="s3"><a href="#iga-wc2030-groups">Groups</a><a href="#iga-wc2030-ko">Knockout</a><a href="#iga-wc2030-awards">Awards</a><a href="#iga-wc2030-qual">Qualifying</a></div><a href="#iga-records">Records and stats</a><a href="#iga-stadiums">Stadiums</a><a href="#iga-players">Players</a></details>
 <details name="sd" data-g="c"><summary>Competitions</summary><a href="#iga-cups">Confederation cups</a><a href="#iga-champcup">Champions Cup</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-series">Friendly series</a><a href="#iga-friendlies">Friendlies</a></details>
+<details name="sd" data-g="g"><summary>Governance</summary><a href="#iga-gov">Presidents and congresses</a><a href="#iga-committees">Committees</a><a href="#iga-discipline">Disciplinary rulings</a><a href="#iga-halloffame">Hall of fame</a></details>
 <details name="sd" data-g="f"><summary>Confederations</summary><div id="sideconf"></div></details>
 </nav>
 <main id="main"></main>
@@ -359,7 +360,7 @@ function viewFriendlies(y){
 }
 
 var DET={},DX={idx:null,home:{},c:{},w:{}};
-var PO=null,OPT={},OPL30={};
+var PO=null,OPT={},OPL30={},GOV=null;
 function loadComp(key,cb){if(DX.c[key]){cb();return}if(DX.w[key]){DX.w[key].push(cb);return}DX.w[key]=[cb];fetch('d/'+key+'.json').then(function(r){return r.json()}).then(function(d){DX.c[key]=d;var w=DX.w[key];delete DX.w[key];w.forEach(function(f){f()})})}
 function fillAsync(id,key,fn){loadComp(key,function(){var el=document.getElementById(id);if(el)el.innerHTML=fn(DX.c[key])})}
 var SERT={};
@@ -1170,6 +1171,44 @@ function viewIGA(){
   h+='<h2 id="rank">Ranking</h2><p>The <a href="#iga-ranking">IGA ranking</a> is a rating table covering all '+oldTeams().length+' federations, updated after every match since 2026, with year-end tables back to 2026. The leader at the end of 2034 is '+T(oldTeams().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]})[0].name)+'.</p>';
   return h+footer();
 }
+
+/* ---------------- governance ---------------- */
+function govP(p){return esc(p.n)+' ('+T(p.t)+')'}
+function viewGov(){
+  var h='<h1 class="t">IGA presidents and congresses</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>International Gridiron Association</b> is governed by its member federations, which meet each year in a <b>congress</b>. The congress elects a president for a four-year term and approves the budget, new members and changes to the laws. All people named here are fictional.</p>';
+  h+=toc([['pr','Presidents'],['cg','Congresses'],['ex','Executive Committee']]);
+  h+='<h2 id="pr">Presidents</h2><table class="wt full"><tr><th>#</th><th>President</th><th>Federation</th><th>Term</th><th>Notes</th></tr>';
+  GOV.pres.forEach(function(p,i){var cur=p.to===null;h+='<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(p.n)+'</b></td><td class="l">'+T(p.t)+'</td><td>'+p.from+'–'+(cur?'present':p.to)+'</td><td class="l">'+(p.acting?'Acting president after the resignation of the previous holder':cur?'Incumbent':(i===0?'First president, elected at the founding congress':'Elected at the '+p.from+' congress'))+'</td></tr>'});
+  h+='</table><h2 id="cg">Congresses</h2><p>The congress has met every year since the founding of the IGA in 1997.</p><table class="wt full"><tr><th>Year</th><th>Host</th><th>Items</th></tr>';
+  var firstY={};DATA.teams.forEach(function(t){if(t.confed!=='NONE')(firstY[t.aff]=firstY[t.aff]||[]).push(t.name)});
+  GOV.cong.forEach(function(c){var it=[],pr=GOV.pres.filter(function(p){return p.from===c.y});if(pr.length)it.push('Election of '+esc(pr[0].n));if(c.y===1997)it.push('Founding of the IGA');
+    var n=(firstY[c.y]||[]).length;if(n&&c.y>1997)it.push(n+' new member'+(n>1?'s':'')+' admitted');if(c.y%4===2&&c.y>=2002&&c.y<=2034)it.push('World Cup year');
+    if(c.y===2031)it.push('Split of the UAFA into UGOA and EAGU');if(c.y===2035)it.push('Caribbean Netherlands and Saint Helena split');
+    h+='<tr><td>'+c.y+'</td><td class="l">'+T(c.host)+'</td><td class="l">'+(it.join('; ')||'Routine business')+'</td></tr>'});
+  h+='</table><h2 id="ex">Executive Committee</h2><p>Between congresses the IGA is run by the <a href="#iga-committees">Executive Committee</a>, chaired by the president.</p>';
+  return h+footer();
+}
+function viewCommittees(){
+  var h='<h1 class="t">IGA committees</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The IGA runs through standing committees. Each has a chair and between four and six members drawn from member federations. All people named here are fictional.</p>';
+  h+=toc(GOV.com.map(function(c,i){return ['c'+i,c.name]}));
+  GOV.com.forEach(function(c,i){h+='<h2 id="c'+i+'">'+esc(c.name)+'</h2><p>'+esc(c.desc)+' Established in '+c.since+'.</p><table class="wt"><tr><th>Role</th><th>Name</th><th>Federation</th></tr><tr><td class="l">Chair</td><td class="l"><b>'+esc(c.chair.n)+'</b></td><td class="l">'+T(c.chair.t)+'</td></tr>'+c.members.map(function(m){return '<tr><td class="l">Member</td><td class="l">'+esc(m.n)+'</td><td class="l">'+T(m.t)+'</td></tr>'}).join('')+'</table>'});
+  return h+footer();
+}
+function viewDiscipline(){
+  var h='<h1 class="t">Disciplinary rulings</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The Disciplinary Committee has published '+GOV.cases.length+' rulings since 1999. Cases are invented for the simulation.</p>';
+  var types={};GOV.cases.forEach(function(c){types[c.type]=(types[c.type]||0)+1});
+  h+='<h2>Rulings by type</h2><table class="wt"><tr><th>Type</th><th>Cases</th></tr>'+Object.keys(types).sort(function(a,b){return types[b]-types[a]}).map(function(k){return '<tr><td class="l">'+esc(k)+'</td><td>'+types[k]+'</td></tr>'}).join('')+'</table>';
+  h+='<h2>All rulings</h2><div class="scroll"><table class="wt full"><tr><th>Year</th><th>Federation</th><th>Offence</th><th>Finding</th><th>Sanction</th></tr>'+GOV.cases.map(function(c){return '<tr><td>'+c.y+'</td><td class="l">'+T(c.t)+'</td><td class="l">'+esc(c.type)+'</td><td class="l">'+esc(c.detail.charAt(0).toUpperCase()+c.detail.slice(1))+'.</td><td class="l">'+esc(c.sanction.charAt(0).toUpperCase()+c.sanction.slice(1))+'.</td></tr>'}).join('')+'</table></div>';
+  return h+footer();
+}
+function viewHoF(){
+  var L=[];
+  PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=Math.max(last+4,last+4);if(y<=2035)L.push({i:i,p:p,c:c,n:hon.length,y:y})}});
+  L.sort(function(a,b){return a.y-b.y||b.n-a.n||b.c.pts-a.c.pts});
+  var h='<h1 class="t">IGA Hall of Fame</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA Hall of Fame</b> honours players of the World Cup. A player becomes eligible four years after his last tournament and is inducted if he won two or more World Cup awards or scored at least 120 points in the finals. Only the eleven key players of each squad are tracked, so the list covers '+L.length+' players.</p>';
+  h+='<div class="scroll"><table class="wt full"><tr><th>Inducted</th><th>Player</th><th>Pos.</th><th>Team</th><th>World Cups</th><th>Awards</th><th>Points</th></tr>'+L.map(function(x){return '<tr><td>'+x.y+'</td><td class="l">'+OP(x.i)+'</td><td>'+x.p.pos+'</td><td class="l">'+T(x.p.t)+'</td><td>'+x.p.e.map(function(e){return e[0]}).join(', ')+'</td><td>'+x.n+'</td><td>'+x.c.pts+'</td></tr>'}).join('')+'</table></div>';
+  return h+footer();
+}
 function viewRules(){
   var h='<h1 class="t">Laws of international play</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>These are the rules used in IGA competitions and by the simulation behind every result on IGAwiki.</p>';
   h+=toc([['sc','Scoring'],['mr','Mercy rule'],['ot','Overtime'],['tb','Tiebreakers'],['tt','Two-legged ties']]);
@@ -1329,7 +1368,7 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^wc-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',null)}
   else if(m=hsh.match(/^wcgroup-([A-L])$/)){A('2030 World Cup','iga-wc2030');A('Groups','iga-wc2030-groups');A('Group '+m[1],null)}
   else{
-    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
+    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
     if(/^iga-wc2030-/.test(hsh)||hsh==='iga-stadiums'||hsh==='iga-players'||hsh==='iga-records'){A('2030 World Cup','iga-wc2030')}
     if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12)==='2025'?'Start of 2026':hsh.slice(12),null)}
     else if(/^iga-friendlies-/.test(hsh)){A('Friendlies','iga-friendlies');A(hsh.slice(15),null)}
@@ -1475,6 +1514,10 @@ function route(){
   else if(/^iga-ranking(-\d{4})?$/.test(hsh)){var ry=hsh.match(/(\d{4})$/);h=viewRanking(ry?+ry[1]:2034)}
   else if(hsh==='iga-wc2030')h=viewWC();
   else if(hsh==='iga-wchist')h=viewWCHist();
+  else if(hsh==='iga-gov')h=viewGov();
+  else if(hsh==='iga-committees')h=viewCommittees();
+  else if(hsh==='iga-discipline')h=viewDiscipline();
+  else if(hsh==='iga-halloffame')h=viewHoF();
   else if(/^gm-\w+-\d+$/.test(hsh)){var gmm=hsh.match(/^gm-(\w+)-(\d+)$/);h=viewGM(gmm[1],+gmm[2])}
   else if(/^cup2032-\w+$/.test(hsh)&&EX.next.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8));
   else if(hsh==='iga-wc2034')h=viewWC2034();
@@ -1530,7 +1573,7 @@ function search(){
   if(!v){s.style.display='none';return}
   var r=DATA.teams.filter(function(t){return t.name.toLowerCase().indexOf(v)>=0}).slice(0,10);
   var pl=DATA.players.filter(function(p){return p.name.toLowerCase().indexOf(v)>=0}).slice(0,6);
-  var pages=[['Annual friendly championships','iga-annual'],['Friendly series','iga-series'],['Regional tournaments','iga-regional'],['International friendlies','iga-friendlies'],['About the IGA','iga'],['Laws of international play','iga-rules'],['2030 World Cup records','iga-records'],['World Cup stadiums','iga-stadiums'],['Confederation championships','iga-cups'],['2030 IGA World Cup','iga-wc2030'],['IGA ranking','iga-ranking'],['List of member federations','iga-members']].filter(function(p){return p[0].toLowerCase().indexOf(v)>=0});
+  var pages=[['Annual friendly championships','iga-annual'],['IGA presidents and congresses','iga-gov'],['IGA committees','iga-committees'],['Disciplinary rulings','iga-discipline'],['IGA Hall of Fame','iga-halloffame'],['Friendly series','iga-series'],['Regional tournaments','iga-regional'],['International friendlies','iga-friendlies'],['About the IGA','iga'],['Laws of international play','iga-rules'],['2030 World Cup records','iga-records'],['World Cup stadiums','iga-stadiums'],['Confederation championships','iga-cups'],['2030 IGA World Cup','iga-wc2030'],['IGA ranking','iga-ranking'],['List of member federations','iga-members']].filter(function(p){return p[0].toLowerCase().indexOf(v)>=0});
   EX.annual.forEach(function(a){if(a.name.toLowerCase().indexOf(v)>=0)pages.push([a.name,'ann-'+a.id])});
   DATA.order.forEach(function(c){var M=EX.more[c];[[c+' Nations League','nl-'+c],[M.challenge&&M.challenge.name,'cc-'+c],[M.supercup.name,'sc-'+c]].forEach(function(x){if(x[0]&&x[0].toLowerCase().indexOf(v)>=0)pages.push([x[0],x[1]])})});
   if('champions cup'.indexOf(v)>=0)pages.push(['IGA Champions Cup 2029','iga-champcup']);
@@ -1551,7 +1594,7 @@ $('#q').addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
 $('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
-Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()}),fetch('d/index.json').then(function(r){return r.json()}),fetch('d/home.json').then(function(r){return r.json()}),fetch('past.json').then(function(r){return r.json()}),fetch('players.json').then(function(r){return r.json()})]).then(function(x){
+Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()}),fetch('d/index.json').then(function(r){return r.json()}),fetch('d/home.json').then(function(r){return r.json()}),fetch('past.json').then(function(r){return r.json()}),fetch('players.json').then(function(r){return r.json()}),fetch('gov.json').then(function(r){return r.json()})]).then(function(x){
   DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];DX.idx=x[4];DX.home=x[5];
   (function(P){
     EX.friendlies=P.friendlies.concat(EX.friendlies);
@@ -1559,7 +1602,7 @@ Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.
     EX.series=EX.series.concat(P.series).sort(function(a,b){return a.year-b.year||a.id-b.id});
     EX.annual.forEach(function(a){a.editions=(P.annual[a.id]||[]).concat(a.editions)});
   })(x[6]);
-  PO=x[7];PO.p.forEach(function(p,i){(OPT[p.t]=OPT[p.t]||[]).push(i);if(p.p30!==null)OPL30[p.p30]=i});
+  GOV=x[8];PO=x[7];PO.p.forEach(function(p,i){(OPT[p.t]=OPT[p.t]||[]).push(i);if(p.p30!==null)OPL30[p.p30]=i});
   EX.friendlies.forEach(function(f){(FRT[f[1]]=FRT[f[1]]||[]).push({d:f[0],o:f[2],pf:f[3],pa:f[4],ot:f[5],home:true});(FRT[f[2]]=FRT[f[2]]||[]).push({d:f[0],o:f[1],pf:f[4],pa:f[3],ot:f[5],home:false})});
   EX.annual.forEach(function(a){a.teams.forEach(function(t){(ANNT[t]=ANNT[t]||[]).push(a)})});
   EX.series.forEach(function(r){[r.a,r.b].forEach(function(t){(SERT[t]=SERT[t]||[]).push(r)})});

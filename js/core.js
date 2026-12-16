@@ -54,14 +54,17 @@ function matchTable(gs,withStage){
   return h+'</table></div>';
 }
 function bracket(ko,third,pre){
-  var bi=0;
-  var h='<div class="bk">';
-  ko.forEach(function(r){
-    h+='<div class="rd"><h5>'+esc(r.round)+'</h5>';
-    r.games.forEach(function(g){var wa=g[2]>g[3];var gh=pre?'#gm-'+pre.key+'-'+(pre.off+bi):null,sa=function(x){return gh?'<a href="'+gh+'" title="Match details">'+x+'</a>':x};bi++;var gl='';
-      h+='<div class="m">'+gl+'<div class="'+(wa?'w':'')+'"><span>'+T(g[0])+'</span><span>'+sa(g[2]+(g[4]&&wa?' OT':''))+'</span></div><div class="'+(wa?'':'w')+'"><span>'+T(g[1])+'</span><span>'+sa(g[3]+(g[4]&&!wa?' OT':''))+'</span></div></div>';
-    });
-    h+='</div>';
+  var bi=0,h='<div class="bk">';
+  function mk(g){
+    var wa=g[2]>g[3],gh=pre?'#gm-'+pre.key+'-'+(pre.off+bi):null,sa=function(x){return gh?'<a href="'+gh+'" title="Match details">'+x+'</a>':x};bi++;
+    return '<div class="m"><div class="'+(wa?'w':'l')+'"><span>'+T(g[0])+'</span><b>'+sa(g[2]+(g[4]&&wa?' OT':''))+'</b></div><div class="'+(wa?'l':'w')+'"><span>'+T(g[1])+'</span><b>'+sa(g[3]+(g[4]&&!wa?' OT':''))+'</b></div></div>';
+  }
+  ko.forEach(function(r,k){
+    var nx=ko[k+1],pair=nx&&r.games.length>1&&r.games.length===2*nx.games.length;
+    h+='<div class="rd'+(pair?' hc':'')+(nx?'':' last')+'"><h5>'+esc(r.round)+'</h5><div class="mm">';
+    if(pair){for(var i=0;i<r.games.length;i+=2)h+='<div class="pr">'+mk(r.games[i])+mk(r.games[i+1])+'</div>'}
+    else r.games.forEach(function(g){h+='<div class="sg">'+mk(g)+'</div>'});
+    h+='</div></div>';
   });
   return h+'</div>';
 }

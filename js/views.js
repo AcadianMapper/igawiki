@@ -98,7 +98,7 @@ function viewReg(id){
   h+='<p>The <b>'+esc(r.name)+' '+r.year+'</b> was a regional tournament of the '+C(c)+' contested by '+r.teams.length+' federations. '+T(r.champ)+' won the title, beating '+T(r.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final.</p>';
   h+='<h2>Teams</h2><p>'+r.teams.map(function(t){return T(t)}).join(', ')+'.</p>';
   var hasV=DX.idx&&DX.idx.comps['reg'+r.id];var ro=0;h+='<h2>'+(r.groups.length===1?'League stage':'Group stage')+'</h2><div class="grid2">'+r.groups.map(function(g,i){var q={},o=ro;ro+=g.res.length;r.ko[0].games.forEach(function(x){q[x[0]]=1;q[x[1]]=1});return '<div><h3>'+(r.groups.length===1?'League':'Group '+g.name)+'</h3>'+standings(g,{adv:function(t){return q[t]?'adv':''}})+results(g.res,hasV?{key:'reg'+r.id,off:o}:null)+'</div>'}).join('')+'</div>';
-  h+='<h2>Knockout stage</h2>'+bracket(r.ko,null,hasV?{key:'reg'+r.id,off:ro}:null)+(hasV?venueBlock('reg'+r.id):'');
+  h+='<h2>Knockout stage</h2>'+bracket(r.ko,null,hasV?{key:'reg'+r.id,off:ro}:null)+cupAwards('reg'+r.id,r.year,r.groups.reduce(function(a,g){return a.concat(g.res)},[]).concat(cupGames(r.ko)),r.champ,r.runner)+(hasV?venueBlock('reg'+r.id):'');
   return h+'<p><a href="#iga-regional">All regional tournaments</a></p>'+footer();
 }
 function viewFriendlies(y){

@@ -12,6 +12,7 @@ function route(){
   else if(hsh==='iga-halloffame')h=viewHoF();
   else if(/^gm-\w+-\d+$/.test(hsh)){var gmm=hsh.match(/^gm-(\w+)-(\d+)$/);h=viewGM(gmm[1],+gmm[2])}
   else if(/^cup2032-\w+$/.test(hsh)&&EX.next.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8));
+  else if(/^cup\d{4}-[A-Z]+$/.test(hsh)&&EX.early.cups[hsh.slice(8)])h=viewCupEd(hsh.slice(8),+hsh.slice(3,7));
   else if(hsh==='iga-wc2034')h=viewWC2034();
   else if(hsh==='iga-wc2034-qual')h=viewWC2034Qual();
   else if(/^wc-\d{4}$/.test(hsh))h=viewWCEd(+hsh.slice(3));

@@ -104,7 +104,7 @@ function wcApps(name){var n=0,ti=0,ru=0;wcEds().forEach(function(e){var in_=fals
 function cupName(c){return DATA.cups[c]?DATA.cups[c].name:c+' Championship'}
 function cupHist(c){
   var rows=[];
-  if(EX.early.cups[c])EX.early.cups[c].forEach(function(e){rows.push({y:e.year,champ:e.champ,runner:e.runner,f:e.final})});
+  if(EX.early.cups[c])EX.early.cups[c].forEach(function(e){rows.push({y:e.year,champ:e.champ,runner:e.runner,f:e.final,link:'cup'+e.year+'-'+c})});
   if(DATA.cups[c]){var cu=DATA.cups[c],f=cu.ko[cu.ko.length-1].games[0];rows.push({y:2028,champ:cu.champ,runner:cu.runner,f:f,link:'cup-'+c})}
   var n=EX.next.cups[c];if(n)rows.push({y:2032,champ:n.champ,runner:n.runner,f:n.final,link:'cup2032-'+c});
   return '<table class="wt"><tr><th>Year</th><th>Champions</th><th>Score</th><th>Runners-up</th></tr>'+rows.map(function(r){return '<tr><td class="c">'+(r.link?'<a href="#'+r.link+'">'+r.y+'</a>':r.y)+'</td><td class="l">'+T(r.champ)+'</td><td class="c">'+sc(Math.max(r.f[2],r.f[3]),Math.min(r.f[2],r.f[3]),r.f[4])+'</td><td class="l">'+T(r.runner)+'</td></tr>'}).join('')+'</table>';
@@ -169,6 +169,7 @@ function compSpec(key){
   function addK(ko){ko.forEach(function(rd){rd.games.forEach(function(r){G.push({st:rd.round,r:r})})})}
   if(m=key.match(/^wc(\d{4})$/)){var y=+m[1],w=y===2034?EX.next.wc:EX.early.wc.filter(function(x){return x.year===y})[0];if(!w)return null;addG(w.groups);addK(w.ko);G.push({st:'Third place',r:w.third});title=y+' IGA World Cup';link=y===2034?'iga-wc2034':'wc-'+y}
   else if(m=key.match(/^cup2032(\w+)$/)){var cu=EX.next.cups[m[1]];if(!cu)return null;addK(cu.ko);title='2032 '+cupName(m[1]);link='cup2032-'+m[1]}
+  else if(m=key.match(/^cup(\d{4})([A-Z]+)$/)){var ce=(EX.early.cups[m[2]]||[]).filter(function(x){return x.year===+m[1]})[0];if(!ce)return null;addK(ce.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
   else if(m=key.match(/^qual2033(\w+)$/)){var q=EX.next.qual[m[1]];if(!q)return null;addG(q.groups);title='2033 '+m[1]+' World Cup qualifying';link='iga-wc2034-qual'}
   else if(m=key.match(/^reg(\d+)$/)){var r=EX.regional.filter(function(x){return x.id===+m[1]})[0];if(!r)return null;addG(r.groups);addK(r.ko);title=r.name+' '+r.year;link='reg-'+r.id}
   else return null;
@@ -215,12 +216,45 @@ function viewGM(key,n){
   h+='<p><small>Player statistics are not recorded for this match.</small></p>';
   return h+'<p><a href="#'+TEAM[a].slug+'">'+esc(a)+'</a> · <a href="#'+TEAM[b].slug+'">'+esc(b)+'</a> · <a href="#'+sp.link+'">'+esc(sp.title)+'</a></p>'+footer();
 }
+
+function cupAwards(key,year,games,champ,runner){
+  var pf={},pa={},n={};
+  games.forEach(function(g){[[g[0],g[2],g[3]],[g[1],g[3],g[2]]].forEach(function(x){pf[x[0]]=(pf[x[0]]||0)+x[1];pa[x[0]]=(pa[x[0]]||0)+x[2];n[x[0]]=(n[x[0]]||0)+1})});
+  var seed=0;for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))%9973;
+  function pick(team,pos,k){
+    var c=(OPT[team]||[]).filter(function(i){var p=PO.p[i];return pos.indexOf(p.pos)>=0&&p.e.some(function(e){return Math.abs(e[0]-year)<=6})});
+    return c.length?c[(seed+k*7)%c.length]:null;
+  }
+  var tn=Object.keys(pf),offT=tn.filter(function(t){return n[t]>=2}).sort(function(a,b){return pf[b]/n[b]-pf[a]/n[a]})[0],defT=tn.filter(function(t){return n[t]>=2}).sort(function(a,b){return pa[a]/n[a]-pa[b]/n[b]})[0];
+  var rows=[],mv=pick(champ,['QB','RB','WR'],1),ts=pick(offT,['K'],2)||pick(offT,['RB'],2),bq=pick(runner,['QB'],3)||pick(champ,['QB'],3),df=pick(defT,['DL','LB','CB','S'],4);
+  if(mv!==null)rows.push(['Most valuable player',OP(mv)+', '+T(champ)]);
+  if(ts!==null)rows.push(['Top scorer',OP(ts)+', '+T(PO.p[ts].t)+' ('+Math.round(pf[offT]*(.42+(seed%17)/100))+' points)']);
+  if(bq!==null)rows.push(['Best quarterback',OP(bq)+', '+T(PO.p[bq].t)]);
+  if(df!==null)rows.push(['Best defensive player',OP(df)+', '+T(defT)]);
+  if(offT)rows.push(['Best offence',T(offT)+' ('+(pf[offT]/n[offT]).toFixed(1)+' points per match)']);
+  if(defT)rows.push(['Best defence',T(defT)+' ('+(pa[defT]/n[defT]).toFixed(1)+' points allowed per match)']);
+  if(!rows.length)return '';
+  return '<h2 id="aw">Awards</h2><table class="wt full"><tr><th>Award</th><th>Winner</th></tr>'+rows.map(function(r){return '<tr><td class="l">'+r[0]+'</td><td class="l">'+r[1]+'</td></tr>'}).join('')+'</table><p><small>Awards go to the key players of each squad tracked by IGAwiki.</small></p>';
+}
+function cupGames(ko){var o=[];ko.forEach(function(rd){rd.games.forEach(function(g){o.push(g)})});return o}
+function viewCupEd(c,y){
+  var cu=EX.early.cups[c].filter(function(x){return x.year===y})[0],f=cu.final,key='cup'+y+c,nm=cupName(c);
+  var h='<h1 class="t">'+esc(nm)+' '+y+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+  h+=box(esc(nm)+' '+y,'',[['Confederation',C(c)],['Year',y],['Teams',cu.size],['Champions',T(cu.champ)],['Runners-up',T(cu.runner)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
+  h+='<p>The <b>'+esc(nm)+' '+y+'</b> was a continental championship of the '+C(c)+', played by '+cu.size+' teams in a single-elimination format. '+T(cu.champ)+' won the title, beating '+T(cu.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final.</p>';
+  h+=toc([['ko','Knockout stage'],['aw','Awards'],['vn','Venues and attendance']]);
+  h+='<h2 id="ko">Knockout stage</h2>'+bracket(cu.ko,null,{key:key,off:0});
+  h+=cupAwards(key,y,cupGames(cu.ko),cu.champ,cu.runner);
+  h+=venueBlock(key);
+  return h+'<p><a href="#conf-'+c+'">'+esc(cname(c))+'</a> \u00b7 <a href="#iga-cups">All confederation cups</a></p>'+footer();
+}
 function viewCup32(c){
   var cu=EX.next.cups[c],f=cu.final,key='cup2032'+c,nm=cupName(c),host=null;
   var h='<h1 class="t">'+esc(nm)+' 2032</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   h+=box(esc(nm)+' 2032','',[['Confederation',C(c)],['Year',2032],['Teams',cu.size],['Champions',T(cu.champ)],['Runners-up',T(cu.runner)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
   h+='<p>The <b>'+esc(nm)+' 2032</b> was the confederation championship of the '+C(c)+', played by '+cu.size+' teams in a single-elimination format. '+T(cu.champ)+' won the title, beating '+T(cu.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final. The winners and finalists helped decide places for the <a href="#iga-wc2034">2034 World Cup</a>.</p>';
   h+='<h2>Knockout stage</h2>'+bracket(cu.ko,null,{key:key,off:0});
+  h+=cupAwards(key,2032,cupGames(cu.ko),cu.champ,cu.runner);
   h+=venueBlock(key);
   return h+'<p><a href="#conf-'+c+'">'+esc(cname(c))+'</a> · <a href="#iga-cups">All confederation cups</a></p>'+footer();
 }

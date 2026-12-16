@@ -437,6 +437,7 @@ function viewCup(c){
   var adv={};cu.ko[0].games.forEach(function(g){adv[g[0]]=1;adv[g[1]]=1});
   h+='<h2 id="gs">Group stage</h2><div class="grid2">'+cu.groups.map(function(g){return groupBlock(g,function(t,i){return i<2?'adv':(adv[t]?'third':'')})}).join('')+'</div>';
   h+='<h2 id="ko">Knockout stage</h2>'+bracket(cu.ko)+'<p>Third place: '+T(cu.thirdGame[0])+' '+sc(cu.thirdGame[2],cu.thirdGame[3],cu.thirdGame[4])+' '+T(cu.thirdGame[1])+'.</p>';
+  h+=cupAwards('cup2028'+c,2028,cu.groups.reduce(function(x,g){return x.concat(g.res)},[]).concat(cupGames(cu.ko)),cu.champ,cu.runner);
   return h+footer();
 }
 function PL(id){var p=DATA.players[id];return '<a href="#pl-'+id+'">'+esc(p.name)+'</a>'}

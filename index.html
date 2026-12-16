@@ -80,7 +80,7 @@ table.wt.std td.l{width:100%}
 .estrip a,.estrip span{border:1px solid var(--bd);background:var(--soft);padding:4px 10px;border-radius:2px}
 .estrip b{border:0;background:none;padding:0}
 .estrip span.on{background:var(--head);font-weight:700}
-.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:0 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:0 18px}.grid2>*{min-width:0}
 .bk{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;align-items:center}
 .bk .rd{display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-width:230px;align-self:stretch}
 .bk .m{border:1px solid var(--bd);background:var(--soft);font-size:13px}
@@ -549,7 +549,7 @@ function ordq(i){return ['first','second','third','fourth','overtime'][i]}
 function venueTable(D){
   var cnt={},att={},hi=null,tot=0;
   D.g.forEach(function(g,i){cnt[g[1]]=(cnt[g[1]]||0)+1;att[g[1]]=(att[g[1]]||0)+g[2];tot+=g[2];if(!hi||g[2]>D.g[hi][2])hi=i});
-  var h='<table class="wt"><tr><th>Stadium</th><th>City</th><th>Capacity</th><th>Matches</th><th>Average attendance</th></tr>'+D.v.map(function(v,i){return cnt[i]?'<tr><td class="l">'+esc(v.n)+'</td><td class="l">'+esc(v.c)+'</td><td class="c">'+v.cap.toLocaleString('en-US')+'</td><td class="c">'+cnt[i]+'</td><td class="c">'+Math.round(att[i]/cnt[i]).toLocaleString('en-US')+'</td></tr>':''}).join('')+'</table>';
+  var h='<div class="scroll"><table class="wt"><tr><th>Stadium</th><th>City</th><th>Capacity</th><th>Matches</th><th>Average attendance</th></tr>'+D.v.map(function(v,i){return cnt[i]?'<tr><td class="l">'+esc(v.n)+'</td><td class="l">'+esc(v.c)+'</td><td class="c">'+v.cap.toLocaleString('en-US')+'</td><td class="c">'+cnt[i]+'</td><td class="c">'+Math.round(att[i]/cnt[i]).toLocaleString('en-US')+'</td></tr>':''}).join('')+'</table></div>';
   return '<p>The '+D.g.length+' matches drew a total of '+tot.toLocaleString('en-US')+' spectators, an average of '+Math.round(tot/D.g.length).toLocaleString('en-US')+'. The highest attendance was '+D.g[hi][2].toLocaleString('en-US')+' at '+esc(D.v[D.g[hi][1]].n)+'.</p>'+h;
 }
 function venueBlock(key){fillAsync('vn-'+key,key,venueTable);return '<h2 id="vn">Venues and attendance</h2><div id="vn-'+key+'"><p>Loading…</p></div>'}
@@ -1280,6 +1280,7 @@ function chrome(hsh){
 window.addEventListener('scroll',function(){spy();$('#totop').style.display=window.scrollY>600?'block':'none'});
 $('#totop').addEventListener('click',function(){window.scrollTo({top:0})});
 $('#menu').addEventListener('click',function(){$('#side').classList.toggle('open')});
+$('#main').addEventListener('click',function(e){if($('#side').classList.contains('open')&&!e.target.closest('a'))$('#side').classList.remove('open')});
 
 /* ---------------- router ---------------- */
 function route(){

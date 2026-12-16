@@ -54,6 +54,12 @@ function famOf(hsh){
     L.push({k:'iga-wc2030',l:'2030',n:'2030 World Cup'});L.push({k:'iga-wc2034',l:'2034',n:'2034 World Cup'});
     return {title:'World Cups',list:L};
   }
+  if(m=hsh.match(/^cup(?:(\d{4})-|-)([A-Z]+)$/)){
+    var cc=m[2];L=(EX.early.cups[cc]||[]).map(function(e){return {k:'cup'+e.year+'-'+cc,l:String(e.year)}});
+    if(DATA.cups[cc])L.push({k:'cup-'+cc,l:'2028'});
+    if(EX.next.cups[cc])L.push({k:'cup2032-'+cc,l:'2032'});
+    return {title:cupName(cc),list:L};
+  }
   if(m=hsh.match(/^reg-(\d+)$/)){r=EX.regional.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];

@@ -223,3 +223,46 @@ function chronoRows(hsh){
   if(!p&&!n)return '';
   return '<div class="hd">Chronology</div><table>'+(p?'<tr><th>Previous</th><td><a href="#'+p.k+'">'+esc(lab(p))+'</a></td></tr>':'')+(n?'<tr><th>Next</th><td><a href="#'+n.k+'">'+esc(lab(n))+'</a></td></tr>':'')+'</table>';
 }
+
+/* ---------------- contextual navboxes ---------------- */
+function ctxNavbox(hsh){
+  var m,out='';
+  function A(k,l){return '<a href="#'+k+'">'+l+'</a>'}
+  if(/^(wc-\d{4}|iga-wc20(30|34)(-\w+)?|wcaw-\d{4}|wcgroup-[A-L]|opl-\d+|iga-wchist|iga-records|iga-stadiums|iga-players|match-\d+|pl-\d+)$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)||/^stadium-/.test(hsh)){
+    var E=wcEds();
+    out+=nbx(A('iga-wchist','IGA World Cup'),[
+      ['Editions',E.map(function(e){return A(e.link,e.y)}).join('')],
+      ['Champions',E.map(function(e){return A(e.link,e.y+': '+esc(e.champ))}).join('')],
+      ['Awards',Object.keys(PO.aw).sort().map(function(y){return A(+y===2030?'iga-wc2030-awards':'wcaw-'+y,y)}).join('')+A('iga-wc2030-awards','2030')],
+      ['2030 tournament',A('iga-wc2030','Overview')+A('iga-wc2030-qual','Qualification')+A('iga-wc2030-groups','Groups')+A('iga-wc2030-ko','Knockout')+A('iga-records','Records')+A('iga-stadiums','Stadiums')+A('iga-players','Players')],
+      ['2034 tournament',A('iga-wc2034','Overview')+A('iga-wc2034-qual','Qualification')]
+    ],true);
+  }
+  if(m=hsh.match(/^cup(?:\d{4}-|-)([A-Z]+)$/)||hsh.match(/^(?:gm-cup\d{4}|gm-cup2032)([A-Z]+)-\d+$/)){
+    var c=m[1],eds=(EX.early.cups[c]||[]).map(function(e){return {k:'cup'+e.year+'-'+c,y:e.year,ch:e.champ}});
+    if(DATA.cups[c])eds.push({k:'cup-'+c,y:2028,ch:DATA.cups[c].champ});
+    if(EX.next.cups[c])eds.push({k:'cup2032-'+c,y:2032,ch:EX.next.cups[c].champ});
+    var oth='';if(EX.more[c]){var M=EX.more[c];oth+=A('nl-'+c,esc(c)+' Nations League');if(M.challenge)oth+=A('cc-'+c,esc(M.challenge.name));if(M.supercup)oth+=A('sc-'+c,esc(M.supercup.name))}
+    out+=nbx(A('conf-'+c,esc(cname(c)))+' championship',[['Editions',eds.map(function(e){return A(e.k,e.y)}).join('')],['Champions',eds.map(function(e){return A(e.k,e.y+': '+esc(e.ch))}).join('')]].concat(oth?[['Other competitions',oth]]:[]),true);
+  }
+  if(m=hsh.match(/^reg-(\d+)$/)){
+    var r=EX.regional.filter(function(x){return x.id===+m[1]})[0],same=EX.regional.filter(function(x){return x.year===r.year});
+    out+=nbx(A('iga-regional','Regional tournaments')+' '+r.year,[['Played in '+r.year,same.map(function(x){return A('reg-'+x.id,esc(x.name))}).join('')],['Champions',EX.regional.filter(function(x){return x.name===r.name}).map(function(x){return A('reg-'+x.id,x.year+': '+esc(x.champ))}).join('')]],true);
+  }
+  if(m=hsh.match(/^series-(\d+)$/)){
+    var s=EX.series.filter(function(x){return x.id===+m[1]})[0],ss=EX.series.filter(function(x){return x.year===s.year});
+    out+=nbx(A('iga-series','Friendly series')+' '+s.year,[['Played in '+s.year,ss.map(function(x){return A('series-'+x.id,esc(x.name))}).join('')],[esc(s.name)+' winners',EX.series.filter(function(x){return x.name===s.name}).map(function(x){return A('series-'+x.id,x.year+': '+esc(x.winner))}).join('')]],true);
+  }
+  if(/^iga-friendlies(-\d{4})?$/.test(hsh)||/^gm-fr\d{4}-/.test(hsh)){
+    var yy=[];for(var q=1998;q<=2034;q++)yy.push(A('iga-friendlies-'+q,q));
+    out+=nbx(A('iga-friendlies','International friendlies'),[['By year',yy.join('')]],true);
+  }
+  if(/^(iga-gov|iga-committees|iga-discipline|iga-halloffame)$/.test(hsh)){
+    out+=nbx(A('iga-gov','IGA governance'),[
+      ['Pages',A('iga-gov','Presidents and congresses')+A('iga-committees','Committees')+A('iga-discipline','Disciplinary rulings')+A('iga-halloffame','Hall of fame')],
+      ['Presidents',GOV.pres.map(function(p){return A('iga-gov',esc(p.n)+' ('+p.from+'–'+(p.to||'')+')')}).join('')],
+      ['Committees',GOV.com.map(function(c){return A('iga-committees',esc(c.name))}).join('')]
+    ],true);
+  }
+  return out;
+}

@@ -154,7 +154,7 @@ function chrome(hsh){
   extra+=pagerFor(hsh);
   if(BYSLUG[hsh])extra+=confNavbox(BYSLUG[hsh].cur);
   if(hsh.indexOf('conf-')===0&&hsh!=='conf-NONE')extra+=confNavbox(hsh.slice(5));
-  extra+=igaNavbox()+catsFor(hsh);
+  extra+=ctxNavbox(hsh)+igaNavbox()+catsFor(hsh);
   var f=main.querySelector('footer');
   if(f)f.insertAdjacentHTML('beforebegin',extra);else main.insertAdjacentHTML('beforeend',extra);
   var h1b=main.querySelector('h1.t');document.title=(h1b?h1b.textContent:'IGAwiki')+' – IGAwiki';

@@ -690,7 +690,68 @@ function viewNewConf(c){
   var n2=EX.next.cups[c],q2=EX.next.qual[c];h+='<h2 id="co">Competitions</h2><p>The <b>'+esc(cupName(c))+'</b> was first played in 2032 with '+n2.size+' teams. '+T(n2.champ)+' won it, beating '+T(n2.runner)+' in the final. In 2033 the confederation sent '+q2.qualified.length+' teams to the <a href="#iga-wc2034">2034 World Cup</a>: '+q2.qualified.map(function(t){return T(t)}).join(', ')+'. See the <a href="#iga-wc2034-qual">qualifying competition</a>.</p><h3>Championship history</h3>'+cupHist(c);
   return h+footer();
 }
+
+function curRank(n){return RANK2[n]||'\u2013'}
+function rkKey(n){return RANK2[n]||1000+(TEAM[n]?-TEAM[n].rating:0)}
+function curPts(n){return AFTER[n]}
+function confWcRows(c){
+  var M={};members(c).forEach(function(t){M[t.name]=1});
+  var rows=[];
+  function pick(teams,fin){var q=teams.filter(function(n){return M[n]}),best=null;q.forEach(function(n){var f=fin(n);if(best===null||FINRANK[f]<FINRANK[best.f])best={n:n,f:f}});return {q:q,best:best}}
+  EX.early.wc.forEach(function(w){var r=pick(w.teams,function(n){return wcFinishIn(w,n)});r.y=w.year;r.link='wc-'+w.year;r.champ=M[w.champ]?w.champ:null;rows.push(r)});
+  var t30=DATA.teams.filter(function(t){return t.wc}).map(function(t){return t.name});
+  var r30=pick(t30,function(n){return TEAM[n].wc});r30.y=2030;r30.link='iga-wc2030';r30.champ=M[DATA.champ]?DATA.champ:null;rows.push(r30);
+  var N=EX.next.wc,r34=pick(N.teams,function(n){return wcFinishIn(N,n)});r34.y=2034;r34.link='iga-wc2034';r34.champ=M[N.champ]?N.champ:null;rows.push(r34);
+  return rows;
+}
+function viewConfModern(c){
+  var m=members(c),name=cname(c),Hc=HIST[c]||{},cu=DATA.cups[c],M2=EX.more[c],n2=EX.next.cups[c],q2=EX.next.qual[c];
+  var sorted=m.slice().sort(function(a,b){return rkKey(a.name)-rkKey(b.name)});
+  var HN=honours(),rows=confWcRows(c);
+  var h='<h1 class="t">'+esc(name)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+  var wcTitles=rows.filter(function(r){return r.champ}).length;
+  var ib=[['Abbreviation',c],['Colour on map','<span class="sw" style="background:'+ccol(c)+'"></span>'+esc(ccol(c))],['Founded',(c==='UGOA'||c==='EAGU')?'2031 (from the '+C('UAFA')+')':'2000'],['Member federations',m.length],['Headquarters',esc(Hc.hq||'–')],['First president',esc(Hc.pres||'–')],['Strongest member',T(sorted[0].name)+' <small>('+ord(curRank(sorted[0].name))+' worldwide)</small>'],{h:'Competitions'},['Championship','<a href="'+(n2?'#cup2032-'+c:'#cup-'+c)+'">'+esc(cupName(c))+'</a>'],['Latest champion',T(n2.champ)+' <small>(2032)</small>'],['World Cup titles by members',wcTitles],['2034 World Cup places',q2.qualified.length]];
+  h+=box(esc(name),'',ib);
+  h+='<p>The <b>'+esc(name)+'</b> ('+c+') is one of the nine continental confederations of the International Gridiron Association. It has <b>'+m.length+'</b> member federations, led in the IGA ranking by '+T(sorted[0].name)+'.</p>';
+  var hist=confStory(c);
+  var yrs={};m.forEach(function(t){yrs[t.aff]=(yrs[t.aff]||0)+1});
+  var cum=0,growth=Object.keys(yrs).sort().map(function(y){cum+=yrs[y];return '<tr><td class="c">'+y+'</td><td class="c">'+yrs[y]+'</td><td class="c">'+cum+'</td></tr>'}).join('');
+  var founders=sorted.filter(function(t){return t.aff===1997}).slice(0,5);
+  var tabs=[['hi','History'],['m','Members'],['wc','World Cup'],['co','Competitions'],['ho','Honours']];
+  h+=toc(tabs);
+  h+='<div class="snav">'+tabs.map(function(x){return '<a href="#'+hsh_()+'" data-sc="'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>';
+  h+='<h2 id="hi">History</h2>'+hist;
+  if(c==='UGOA'||c==='EAGU')h+='<p>Until 2030 its members competed in UAFA competitions: the <a href="#cup-UAFA">'+esc(DATA.cups.UAFA.name)+' 2028</a>, the <a href="#nl-UAFA">UAFA Nations League</a> and the <a href="#iga-wc2030-qual">2030 World Cup qualifying competition</a>.</p>';
+  else h+='<p>The '+esc(name)+' was one of the eight confederations confirmed by the IGA in 2000. '+(founders.length?'Its founding members included '+founders.map(function(t){return T(t.name)}).join(', ')+'. ':'')+'Membership grew to '+m.length+' federations as the last countries affiliated.</p>';
+  h+=collapse('Membership growth by year','<table class="wt"><tr><th>Year</th><th>Federations joined</th><th>Total</th></tr>'+growth+'</table>',false);
+  h+='<h2 id="m">Member federations</h2><table class="wt full"><tr><th>Federation</th><th>Status</th><th>IGA rank</th><th>Joined</th><th>World Cups</th><th>Titles</th></tr>';
+  sorted.forEach(function(t){var a=wcApps(t.name),H=HN[t.name],tt=H?H.wc.length+H.cup.length+H.reg.length+H.ann.length+H.ser.length:0;h+='<tr><td class="l">'+T(t.name)+'</td><td class="c">'+esc(t.status)+'</td><td class="c">'+curRank(t.name)+'</td><td class="c">'+t.aff+'</td><td class="c">'+a.n+'</td><td class="c">'+tt+'</td></tr>'});
+  h+='</table>';
+  h+='<h2 id="wc">World Cup</h2><p>Current members of the '+c+' have qualified for '+rows.reduce(function(a,r){return a+r.q.length},0)+' World Cup places in total'+(wcTitles?' and won the title '+wcTitles+' time'+(wcTitles>1?'s':''):' without yet winning the title')+'.</p>';
+  h+='<table class="wt full"><tr><th>Year</th><th>Teams</th><th>Best result</th><th>Best-placed member</th></tr>'+rows.map(function(r){return '<tr><td class="c"><a href="#'+r.link+'">'+r.y+'</a></td><td class="c">'+r.q.length+'</td><td class="l"'+(r.best&&r.best.f==='Champions'?' style="font-weight:700"':'')+'>'+(r.best?esc(r.best.f):'Did not qualify')+'</td><td class="l">'+(r.best?T(r.best.n):'–')+'</td></tr>'}).join('')+'</table>';
+  var entN={};q2.groups.forEach(function(g){g.teams.forEach(function(x){entN[x]=1})});h+='<h3>2034 qualifying</h3><p>'+Object.keys(entN).length+' teams entered qualifying for '+q2.qualified.length+' places. Qualified: '+q2.qualified.map(function(t){return T(t)}).join(', ')+'. See the <a href="#iga-wc2034-qual">full qualifying competition</a>.</p>';
+  if(DATA.qual[c]&&DATA.cups[c]){var q=DATA.qual[c];
+    h+='<h3>2030 qualifying</h3>'+collapse('Show the 2030 qualifying groups',(q.prelim.length?'<p><b>Preliminary round:</b> '+q.prelim.map(esc).join('; ')+'.</p>':'')+'<div class="grid2">'+q.groups.map(function(g){return '<div><h3>Group '+g.name+'</h3>'+standings(g,{adv:function(t){return directQ(c).indexOf(t)>=0?'adv':''}})+results(g.res)+'</div>'}).join('')+'</div>',false);
+  }else h+='<p>The 2030 qualifying competition was played as part of the '+C('UAFA')+'. <a href="#iga-wc2030-qual">Read about it</a>.</p>';
+  h+='<h2 id="co">Competitions</h2><table class="wt full"><tr><th>Competition</th><th>Format</th><th>Latest champions</th></tr>';
+  h+='<tr><td class="l"><a href="#cup2032-'+c+'">'+esc(cupName(c))+'</a></td><td class="l">Top-tier championship, '+n2.size+' teams</td><td class="l">'+T(n2.champ)+' <small>(2032)</small></td></tr>';
+  if(M2){
+    h+='<tr><td class="l"><a href="#nl-'+c+'">'+c+' Nations League</a></td><td class="l">League in '+M2.nl.leagues.length+' tiers of 2028 members</td><td class="l">'+T(M2.nl.champ)+'</td></tr>';
+    if(M2.challenge)h+='<tr><td class="l"><a href="#cc-'+c+'">'+esc(M2.challenge.name)+'</a></td><td class="l">Second-tier cup, '+M2.challenge.teams.length+' teams</td><td class="l">'+T(M2.challenge.champ)+'</td></tr>';
+    h+='<tr><td class="l"><a href="#sc-'+c+'">'+esc(M2.supercup.name)+'</a></td><td class="l">One match: championship vs Nations League winner</td><td class="l">'+T(M2.supercup.winner)+'</td></tr>';
+  }
+  var rl=EX.regional.filter(function(r){return r.confed===c||(c==='UGOA'||c==='EAGU')&&members(c).some(function(t){return r.teams&&r.teams.indexOf(t.name)>=0})});
+  h+='<tr><td class="l"><a href="#iga-regional">Regional tournaments</a></td><td class="l">Played between neighbouring members</td><td class="l">'+rl.length+' editions</td></tr></table>';
+  h+='<h3>Championship history</h3>'+collapse('Show previous winners',cupHist(c),false);
+  if(rl.length)h+=collapse('Regional tournaments ('+rl.length+' editions)','<table class="wt full"><tr><th>Tournament</th><th>Year</th><th>Champions</th></tr>'+rl.map(function(r){return '<tr><td class="l"><a href="#reg-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(r.champ)+'</td></tr>'}).join('')+'</table>',false);
+  var hh=sorted.map(function(t){var H=HN[t.name];return H?{n:t.name,wc:H.wc.length,cup:H.cup.length,oth:H.reg.length+H.ann.length+H.ser.length}:null}).filter(Boolean).sort(function(a,b){return b.wc-a.wc||b.cup-a.cup||b.oth-a.oth}).slice(0,8);
+  h+='<h2 id="ho">Honours</h2>';
+  if(hh.length)h+='<p>The most successful members, by titles won in any IGA competition:</p><table class="wt full"><tr><th>Federation</th><th>World Cup</th><th>Confederation</th><th>Regional, annual and series</th><th>Total</th></tr>'+hh.map(function(x){return '<tr><td class="l">'+T(x.n)+'</td><td class="c">'+x.wc+'</td><td class="c">'+x.cup+'</td><td class="c">'+x.oth+'</td><td class="c"><b>'+(x.wc+x.cup+x.oth)+'</b></td></tr>'}).join('')+'</table><p><a href="#iga-honours">All IGA honours</a></p>';
+  else h+='<p>No member has won a title yet.</p>';
+  return h+footer();
+}
 function viewConf(c){
+  if(c!=='UAFA'&&c!=='NONE'&&DATA.corder.indexOf(c)>=0)return viewConfModern(c);
   if(c==='UGOA'||c==='EAGU')return viewNewConf(c);
   var m=members(c),name=cname(c),cu=DATA.cups[c],q=DATA.qual[c];
   var h='<h1 class="t">'+esc(name)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';

@@ -146,6 +146,11 @@ function chrome(hsh){
   if(cr.length){main.insertAdjacentHTML('afterbegin','<div id="crumbs">'+cr.map(function(c,i){return (c[1]?'<a href="#'+c[1]+'">'+esc(c[0])+'</a>':'<span style="margin:0;color:var(--ink)">'+esc(c[0])+'</span>')+(i<cr.length-1?'<span>›</span>':'')}).join('')+'</div>')}
   if(BYSLUG[hsh]){var t=BYSLUG[hsh];var sub=main.querySelector('p.sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="hatnote">This article is about a national federation. For the confederation, see <a href="#conf-'+t.cur+'">'+esc(cname(t.cur))+'</a>.</div>')}
   var sb=stripFor(hsh);if(sb){var sub2=main.querySelector('p.sub');if(sub2)sub2.insertAdjacentHTML('afterend',sb)}
+  (function(){
+    var ib=main.querySelector('.infobox');
+    if(!ib){var nb=newBox(hsh);if(nb){var an=main.querySelector('.estrip')||main.querySelector('p.sub');if(an)an.insertAdjacentHTML('afterend',nb);ib=main.querySelector('.infobox')}}
+    if(ib&&!/^(gm-|pl-|opl-|match-)/.test(hsh)){var cr2=chronoRows(hsh);if(cr2)ib.insertAdjacentHTML('beforeend',cr2)}
+  })();
   extra+=pagerFor(hsh);
   if(BYSLUG[hsh])extra+=confNavbox(BYSLUG[hsh].cur);
   if(hsh.indexOf('conf-')===0&&hsh!=='conf-NONE')extra+=confNavbox(hsh.slice(5));

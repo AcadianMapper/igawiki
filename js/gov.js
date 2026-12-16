@@ -155,3 +155,71 @@ function viewWCGroup(l){
 }
 
 
+
+/* ---------------- generated infoboxes ---------------- */
+function topOf(map,n){var k=Object.keys(map).sort(function(a,b){return map[b]-map[a]||(a<b?-1:1)}).slice(0,n||1);return k}
+function newBox(hsh){
+  var m,rows,title,img='';
+  if(hsh==='iga-wchist'){
+    var E=wcEds(),ch={};E.forEach(function(e){ch[e.champ]=(ch[e.champ]||0)+1});var tp=topOf(ch,1)[0],ap={};E.forEach(function(e){});
+    var host={};E.forEach(function(e){host[e.host]=1});
+    title='IGA World Cup';rows=[['Founded',2002],['Editions',E.length],['Frequency','Every four years'],['Teams','16, then 32, then 48'],['Most successful',T(tp)+' ('+ch[tp]+' titles)'],['Different champions',Object.keys(ch).length],['Latest champion',T(E[E.length-1].champ)+' ('+E[E.length-1].y+')'],['Latest host',T(E[E.length-1].host)]];
+  }
+  else if(m=hsh.match(/^iga-ranking(?:-(\d{4}))?$/)){
+    var y=m[1]?+m[1]:2034,idx=y===2025?0:SNY.indexOf(y)+1;if(idx<0)return '';
+    var nm=Object.keys(HR).sort(function(a,b){return HR[b][idx]-HR[a][idx]});
+    title=(y===2025?'Start of 2026':'End of '+y)+' ranking';rows=[['Leader',T(nm[0])],['Rating',Math.round(HR[nm[0]][idx])],['Second',T(nm[1])],['Third',T(nm[2])],['Federations ranked',nm.length],['Method','Elo-style rating']];
+  }
+  else if(hsh==='iga-members'){
+    var N=nowTeams(),cf={};N.forEach(function(t){cf[t.cur]=(cf[t.cur]||0)+1});var big=topOf(cf,1)[0],fo=N.filter(function(t){return t.aff===1997}).length;
+    title='IGA membership';rows=[['Members',N.length],['Confederations',Object.keys(cf).filter(function(c){return c!=='NONE'}).length],['Founding members (1997)',fo],['Largest confederation',C(big)+' ('+cf[big]+')'],['Newest members','2035 split']];
+  }
+  else if(hsh==='iga-gov'){
+    var cur=GOV.pres[GOV.pres.length-1];
+    title='International Gridiron Association';rows=[['Founded',1997],['Headquarters','Geneva'],['President',esc(cur.n)+'<br><small>'+T(cur.t)+', since '+cur.from+'</small>'],['Presidents to date',GOV.pres.length],['Congresses held',GOV.cong.filter(function(c){return c.y<=2034}).length],['Committees',GOV.com.length],['Members',nowTeams().length]];
+  }
+  else if(hsh==='iga-committees'){
+    var tm=0;GOV.com.forEach(function(c){tm+=c.members.length+1});
+    title='IGA committees';rows=[['Standing committees',GOV.com.length],['Total seats',tm],['Oldest','Executive Committee (1997)'],['Newest',esc(GOV.com[GOV.com.length-1].name)+' ('+GOV.com[GOV.com.length-1].since+')']];
+  }
+  else if(hsh==='iga-discipline'){
+    var ty={},tt={};GOV.cases.forEach(function(c){ty[c.type]=(ty[c.type]||0)+1;tt[c.t]=(tt[c.t]||0)+1});
+    title='Disciplinary Committee';rows=[['Rulings',GOV.cases.length],['First ruling',GOV.cases[0].y],['Latest ruling',GOV.cases[GOV.cases.length-1].y],['Most common offence',esc(topOf(ty,1)[0])],['Most rulings against',T(topOf(tt,1)[0])+' ('+tt[topOf(tt,1)[0]]+')']];
+  }
+  else if(hsh==='iga-halloffame'){
+    var L=[],best=null,bn=0;PO.p.forEach(function(p,i){var c=opCareer(p),hn=opHonours(i).length;if(hn>=2||c.pts>=120){L.push(i);if(hn>bn){bn=hn;best=i}}});
+    title='IGA Hall of Fame';rows=[['Established',2010],['Inductees',L.length],['Criteria','2+ awards or 120+ points'],['Most honoured',best!==null?OP(best)+' ('+bn+' awards)':'']];
+  }
+  else if(m=hsh.match(/^iga-friendlies(?:-(\d{4}))?$/)){
+    var FL=EX.friendlies.filter(function(f){return !m[1]||f[0].slice(0,4)===m[1]}),pts=0,big=null,bm=0,act={};
+    FL.forEach(function(f){pts+=f[3]+f[4];var d=Math.abs(f[3]-f[4]);if(d>bm){bm=d;big=f}act[f[1]]=(act[f[1]]||0)+1;act[f[2]]=(act[f[2]]||0)+1});
+    title=m[1]?'Friendlies '+m[1]:'International friendlies';rows=[['Matches',FL.length],['Total points',pts.toLocaleString('en-US')],['Points per match',(pts/FL.length).toFixed(1)],['Biggest win',T(big[3]>big[4]?big[1]:big[2])+' '+Math.max(big[3],big[4])+'–'+Math.min(big[3],big[4])+'<br><small>'+fdate(big[0])+'</small>'],['Most active',T(topOf(act,1)[0])+' ('+act[topOf(act,1)[0]]+')']];
+  }
+  else if(hsh==='iga-regional'){
+    var nm2={};EX.regional.forEach(function(r){nm2[r.name]=1});var w={};EX.regional.forEach(function(r){w[r.champ]=(w[r.champ]||0)+1});
+    title='Regional tournaments';rows=[['Tournaments',Object.keys(nm2).length],['Editions',EX.regional.length],['First edition',EX.regional[0].year],['Most titles',T(topOf(w,1)[0])+' ('+w[topOf(w,1)[0]]+')']];
+  }
+  else if(hsh==='iga-series'){
+    var tn={};EX.series.forEach(function(r){tn[r.name]=1});var ww={};EX.series.forEach(function(r){ww[r.winner]=(ww[r.winner]||0)+1});
+    title='Friendly series';rows=[['Trophies',Object.keys(tn).length],['Series played',EX.series.length],['Games played',EX.series.length*3],['Most series won',T(topOf(ww,1)[0])+' ('+ww[topOf(ww,1)[0]]+')']];
+  }
+  else if(hsh==='iga-annual'){
+    var ed=0;EX.annual.forEach(function(a){ed+=a.editions.length});
+    title='Annual friendly championships';rows=[['Championships',EX.annual.length],['Editions',ed]];
+  }
+  else if(m=hsh.match(/^wcaw-(\d{4})$/)){
+    var a=PO.aw[m[1]];if(!a)return '';
+    title=m[1]+' World Cup awards';rows=[['Tournament','<a href="#'+(+m[1]===2034?'iga-wc2034':'wc-'+m[1])+'">'+m[1]+' IGA World Cup</a>'],['Most valuable player',OP(a.mvp)],['Top scorer',OP(a.pts[0])+' ('+PO.p[a.pts[0]].t+')'],['Best quarterback',OP(a.qb[0])],['Best offence',T(a.off[0])],['Best defence',T(a.dfn[0])]];
+  }
+  else return '';
+  return box(esc(title),img,rows);
+}
+function chronoRows(hsh){
+  var F=famOf(hsh);if(!F||F.list.length<2)return '';
+  var i=-1;F.list.forEach(function(x,j){if(x.k===hsh)i=j});if(i<0)return '';
+  function lab(x){return x.n||(F.title+' '+x.l)}
+  var p=F.list[i-1],n=F.list[i+1];
+  if(/^iga-friendlies/.test(hsh)){if(p&&p.l==='All')p=null}
+  if(!p&&!n)return '';
+  return '<div class="hd">Chronology</div><table>'+(p?'<tr><th>Previous</th><td><a href="#'+p.k+'">'+esc(lab(p))+'</a></td></tr>':'')+(n?'<tr><th>Next</th><td><a href="#'+n.k+'">'+esc(lab(n))+'</a></td></tr>':'')+'</table>';
+}

@@ -325,10 +325,14 @@ function regFinish(r,t){
   return last?'Eliminated in the '+last.toLowerCase().replace('final','final').replace('semi-finals','semi-finals'):'Group stage';
 }
 function viewRegIndex(){
-  var h='<h1 class="t">Regional tournaments</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Besides the eight confederation championships, the IGA recognises '+EX.regional.length+' regional tournament editions played by neighbouring federations between 2027 and 2034. Each cup is held every four years, and six newer cups began in 2031 and 2032. The four African cups were run by the UAFA until 2028 and by the UGOA and EAGU since 2031.</p>';
+  var ys=EX.regional.map(function(r){return r.year});
+  var h='<h1 class="t">Regional tournaments</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Besides the eight confederation championships, the IGA recognises '+EX.regional.length+' regional tournament editions played by neighbouring federations between '+Math.min.apply(null,ys)+' and 2034. Each cup is held every four years, with a second round of editions two years later from 2031, and six newer cups began in 2031 and 2032. The four African cups were run by the UAFA until 2028 and by the UGOA and EAGU since 2031.</p>';
   DATA.corder.concat(['UAFA']).forEach(function(c){
-    var L=EX.regional.filter(function(r){return r.confed===c}).sort(function(a,b){return a.name<b.name?-1:a.name>b.name?1:a.year-b.year});if(!L.length)return;
-    h+='<h2><span class="sw" style="background:'+ccol(c)+'"></span>'+esc(cname(c))+'</h2><table class="wt"><tr><th>Tournament</th><th>Year</th><th>Teams</th><th>Champions</th><th>Runners-up</th></tr>'+L.map(function(r){return '<tr><td class="l"><a href="#reg-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="c">'+r.teams.length+'</td><td class="l">'+T(r.champ)+'</td><td class="l">'+T(r.runner)+'</td></tr>'}).join('')+'</table>';
+    var L=EX.regional.filter(function(r){return r.confed===c});if(!L.length)return;
+    var by={},ord_=[];L.forEach(function(r){if(!by[r.name]){by[r.name]=[];ord_.push(r.name)}by[r.name].push(r)});
+    ord_.sort();
+    h+='<h2><span class="sw" style="background:'+ccol(c)+'"></span>'+esc(cname(c))+'</h2><table class="wt full"><tr><th>Tournament</th><th>Editions</th><th>Most titles</th><th>Latest champion</th></tr>'+ord_.map(function(nm){var E=by[nm].slice().sort(function(a,b){return a.year-b.year}),cnt={};E.forEach(function(r){cnt[r.champ]=(cnt[r.champ]||0)+1});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0],last=E[E.length-1];
+      return '<tr><td class="l"><b>'+esc(nm)+'</b></td><td class="l">'+E.map(function(r){return '<a href="#reg-'+r.id+'">'+r.year+'</a>'}).join(' · ')+'</td><td class="l">'+T(top)+' ('+cnt[top]+')</td><td class="l">'+T(last.champ)+' <small>('+last.year+')</small></td></tr>'}).join('')+'</table>';
   });
   return h+footer();
 }
@@ -338,13 +342,18 @@ function viewReg(id){
   h+=box(esc(r.name)+' '+r.year,'',[['Confederation',C(c)],['Year',r.year],['Teams',r.teams.length],['Champions',T(r.champ)],['Runners-up',T(r.runner)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
   h+='<p>The <b>'+esc(r.name)+' '+r.year+'</b> was a regional tournament of the '+C(c)+' contested by '+r.teams.length+' federations. '+T(r.champ)+' won the title, beating '+T(r.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final.</p>';
   h+='<h2>Teams</h2><p>'+r.teams.map(function(t){return T(t)}).join(', ')+'.</p>';
-  var ro=0;h+='<h2>'+(r.groups.length===1?'League stage':'Group stage')+'</h2><div class="grid2">'+r.groups.map(function(g,i){var q={},o=ro;ro+=g.res.length;r.ko[0].games.forEach(function(x){q[x[0]]=1;q[x[1]]=1});return '<div><h3>'+(r.groups.length===1?'League':'Group '+g.name)+'</h3>'+standings(g,{adv:function(t){return q[t]?'adv':''}})+results(g.res,{key:'reg'+r.id,off:o})+'</div>'}).join('')+'</div>';
-  h+='<h2>Knockout stage</h2>'+bracket(r.ko,null,{key:'reg'+r.id,off:ro})+venueBlock('reg'+r.id);
+  var hasV=DX.idx&&DX.idx.comps['reg'+r.id];var ro=0;h+='<h2>'+(r.groups.length===1?'League stage':'Group stage')+'</h2><div class="grid2">'+r.groups.map(function(g,i){var q={},o=ro;ro+=g.res.length;r.ko[0].games.forEach(function(x){q[x[0]]=1;q[x[1]]=1});return '<div><h3>'+(r.groups.length===1?'League':'Group '+g.name)+'</h3>'+standings(g,{adv:function(t){return q[t]?'adv':''}})+results(g.res,hasV?{key:'reg'+r.id,off:o}:null)+'</div>'}).join('')+'</div>';
+  h+='<h2>Knockout stage</h2>'+bracket(r.ko,null,hasV?{key:'reg'+r.id,off:ro}:null)+(hasV?venueBlock('reg'+r.id):'');
   return h+'<p><a href="#iga-regional">All regional tournaments</a></p>'+footer();
 }
 function viewFriendlies(y){
-  var L=EX.friendlies.filter(function(f){return !y||f[0].slice(0,4)===y});
-  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played in four windows a year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 2026 to 2034. ')+'Home team listed first.</p><p>'+['2026','2027','2028','2029','2030','2031','2032','2033','2034'].map(function(a){return '<a href="#iga-friendlies-'+a+'">'+a+'</a>'}).join(' · ')+' · <a href="#iga-friendlies">All</a></p>';
+  var L=EX.friendlies.filter(function(f){return !y||f[0].slice(0,4)===y}),yrs=[];
+  for(var q=1998;q<=2034;q++)yrs.push(q);
+  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played in four windows a year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 1998 to 2034. ')+'Home team listed first.</p>';
+  if(!y){
+    var by={};EX.friendlies.forEach(function(f){var k=f[0].slice(0,4);by[k]=(by[k]||0)+1});
+    return h+'<table class="wt"><tr><th>Year</th><th>Friendlies</th></tr>'+yrs.map(function(a){return '<tr><td class="c"><a href="#iga-friendlies-'+a+'">'+a+'</a></td><td class="c">'+(by[a]||0)+'</td></tr>'}).join('')+'</table>'+footer();
+  }
   h+='<div class="scroll"><table class="wt"><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th><th>Venue</th></tr>'+L.map(function(f){var w=f[3]>f[4],hv=DX.home[f[1]];return '<tr><td>'+fdate(f[0])+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(f[1])+'</td><td class="c">'+sc(f[3],f[4],f[5])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(f[2])+'</td><td class="l"><small>'+(hv?esc(hv.name)+', '+esc(hv.city):'')+'</small></td></tr>'}).join('')+'</table></div>';
   return h+footer();
 }
@@ -354,8 +363,10 @@ function loadComp(key,cb){if(DX.c[key]){cb();return}if(DX.w[key]){DX.w[key].push
 function fillAsync(id,key,fn){loadComp(key,function(){var el=document.getElementById(id);if(el)el.innerHTML=fn(DX.c[key])})}
 var SERT={};
 function viewSeriesIndex(){
-  var h='<h1 class="t">Friendly series</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>A friendly series is a set of three friendlies between two federations for a named trophy. The first leg is hosted by the first team, the second by the second team, and the decider is on neutral ground. There are '+EX.series.length+' series from 2026 to 2034: the original 24 trophies and eight newer ones.</p><table class="wt"><tr><th>Trophy</th><th>Year</th><th>Teams</th><th>Result</th><th>Winner</th></tr>';
-  EX.series.slice().sort(function(a,b){return a.year-b.year||a.id-b.id}).forEach(function(r){h+='<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(r.a)+' vs '+T(r.b)+'</td><td class="c">'+r.wa+'\u2013'+r.wb+'</td><td class="l">'+T(r.winner)+'</td></tr>'});
+  var by={},ord_=[];EX.series.forEach(function(r){if(!by[r.name]){by[r.name]=[];ord_.push(r.name)}by[r.name].push(r)});
+  var h='<h1 class="t">Friendly series</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>A friendly series is a set of three friendlies between two federations for a named trophy. The first leg is hosted by the first team, the second by the second team, and the decider is on neutral ground. There are '+ord_.length+' trophies and '+EX.series.length+' series in total, played between 2004 and 2034.</p><table class="wt full"><tr><th>Trophy</th><th>Teams</th><th>Series played</th><th>Series won</th><th>Latest winner</th></tr>';
+  ord_.sort().forEach(function(nm){var E=by[nm].slice().sort(function(a,b){return a.year-b.year}),a=E[0].a,b=E[0].b,wa=E.filter(function(r){return r.winner===a}).length,last=E[E.length-1];
+    h+='<tr><td class="l"><b>'+esc(nm)+'</b></td><td class="l">'+T(a)+' vs '+T(b)+'</td><td class="l"><small>'+E.map(function(r){return '<a href="#series-'+r.id+'">'+r.year+'</a>'}).join(' · ')+'</small></td><td class="c">'+wa+'–'+(E.length-wa)+'</td><td class="l">'+T(last.winner)+' <small>('+last.year+')</small></td></tr>'});
   return h+'</table>'+footer();
 }
 function viewSeries(id){
@@ -375,7 +386,7 @@ function annAll(a){
   return a.teams.slice().sort(function(x,y){return S[y].T-S[x].T||S[y].W-S[x].W||(S[y].PF-S[y].PA)-(S[x].PF-S[x].PA)}).map(function(t){return S[t]});
 }
 function viewAnnIndex(){
-  var h='<h1 class="t">Annual friendly championships</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>These are friendly championships played every year by a fixed group of federations. Each edition is a single round-robin hosted by one member, and the host rotates. The first editions were played in 2026, and the newer championships began in 2031. Editions up to 2034 are recorded.</p><table class="wt"><tr><th>Championship</th><th>Teams</th><th>Titles</th></tr>';
+  var h='<h1 class="t">Annual friendly championships</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>These are friendly championships played every year by a fixed group of federations. Each edition is a single round-robin hosted by one member, and the host rotates. The oldest championship dates from 2001 and the newest began in 2031. Editions up to 2034 are recorded.</p><table class="wt"><tr><th>Championship</th><th>Teams</th><th>Titles</th></tr>';
   EX.annual.forEach(function(a){var al=annAll(a),tt=al.filter(function(x){return x.T>0}).map(function(x){return T(x.t)+' ('+x.T+')'}).join(', ');h+='<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+a.teams.length+'</td><td class="l">'+tt+'</td></tr>'});
   return h+'</table>'+footer();
 }
@@ -386,14 +397,14 @@ function viewAnn(id){
   h+='<p>The <b>'+esc(a.name)+'</b> is an annual friendly championship between '+a.teams.length+' federations: '+a.teams.map(function(t){return T(t)}).join(', ')+'. It is played every February with one host a year. '+T(al[0].t)+' have won it the most times.</p>';
   h+='<h2>All-time table</h2><table class="wt"><tr><th>Pos</th><th>Team</th><th>Titles</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'+al.map(function(x,i){return '<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(x.t)+'</td><td class="c">'+x.T+'</td><td class="c">'+x.W+'</td><td class="c">'+x.L+'</td><td class="c">'+x.PF+'</td><td class="c">'+x.PA+'</td></tr>'}).join('')+'</table>';
   h+='<h2>Editions</h2><table class="wt"><tr><th>Year</th><th>Host</th><th>Champions</th></tr>'+a.editions.map(function(e){return '<tr><td class="c">'+e.year+'</td><td class="l">'+T(e.host)+'</td><td class="l">'+T(e.champ)+'</td></tr>'}).join('')+'</table>';
-  a.editions.forEach(function(e){h+='<h2>'+e.year+' edition</h2><p>Hosted by '+T(e.host)+'. Champions: '+T(e.champ)+'.</p><div class="grid2"><div>'+standings({order:e.order,S:e.S},{adv:function(t,i){return i===0?'adv':''}})+'</div><div><table class="wt">'+e.res.map(function(r){var w=r[2]>r[3];return '<tr><td>'+fdate(r[5]).replace(/, 20\d\d/,'')+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(r[0])+'</td><td class="c">'+sc(r[2],r[3],r[4])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(r[1])+'</td></tr>'}).join('')+'</table></div></div>'});
+  a.editions.slice().reverse().forEach(function(e,ei){var inner='<p>Hosted by '+T(e.host)+'. Champions: '+T(e.champ)+'.</p><div class="grid2"><div>'+standings({order:e.order,S:e.S},{adv:function(t,i){return i===0?'adv':''}})+'</div><div><table class="wt">'+e.res.map(function(r){var w=r[2]>r[3];return '<tr><td>'+fdate(r[5]).replace(/, 20\d\d/,'')+'</td><td class="r"'+(w?' style="font-weight:700"':'')+'>'+T(r[0])+'</td><td class="c">'+sc(r[2],r[3],r[4])+'</td><td class="l"'+(w?'':' style="font-weight:700"')+'>'+T(r[1])+'</td></tr>'}).join('')+'</table></div></div>';h+='<h2>'+e.year+' edition</h2>'+(ei<3?inner:collapse('Show the '+e.year+' edition ('+esc(e.champ)+' won)',inner,false))});
   return h+'<p><a href="#iga-annual">All annual friendly championships</a></p>'+footer();
 }
 
 /* ---------------- all matches, elo, h2h, honours ---------------- */
 var ALLM=[],AFTER={},RANK2={},AFTER34={},RANK34={},HR={},RANKY={},SNY=[];
 function buildAll(){
-  function push(date,comp,link,a,b,pa,pb,ot,kind){ALLM.push({d:date,comp:comp,link:link,a:a,b:b,pa:pa,pb:pb,ot:!!ot,k:kind})}
+  function push(date,comp,link,a,b,pa,pb,ot,kind,pre){ALLM.push({d:date,comp:comp,link:link,a:a,b:b,pa:pa,pb:pb,ot:!!ot,k:kind,pre:!!pre||date<'2026-01-01'})}
   DATA.order.forEach(function(c){
     DATA.qual[c].groups.forEach(function(g){g.res.forEach(function(r){push('2029-03-15',c+' World Cup qualifying','conf-'+c,r[0],r[1],r[2],r[3],false,'q')})});
     var u=DATA.cups[c];
@@ -412,6 +423,7 @@ function buildAll(){
   EX.series.forEach(function(r){r.matches.forEach(function(m){push(m.date,r.name+' '+r.year,'series-'+r.id,r.a,r.b,m.pa,m.pb,m.ot,'s')})});
   EX.annual.forEach(function(a){a.editions.forEach(function(e){e.res.forEach(function(x){push(x[5],a.name+' '+e.year,'ann-'+a.id,x[0],x[1],x[2],x[3],x[4],'a')})})});
   DATA.games.forEach(function(g){push(g.date,'2030 World Cup','match-'+g.i,g.a,g.b,g.pa,g.pb,g.ot,'w')});
+  EX.early.wc.forEach(function(w){var y=w.year,cmp=y+' World Cup',lk='wc-'+y;w.groups.forEach(function(g){g.res.forEach(function(x){push(y+'-06-20',cmp,lk,x[0],x[1],x[2],x[3],x[4],'w',true)})});w.ko.forEach(function(k){k.games.forEach(function(x){push(y+'-07-10',cmp,lk,x[0],x[1],x[2],x[3],x[4],'w',true)})});var t3=w.third;push(y+'-07-15',cmp,lk,t3[0],t3[1],t3[2],t3[3],t3[4],'w',true)});
   Object.keys(EX.next.cups).forEach(function(c){var cp=EX.next.cups[c],nm=cupName(c)+' 2032';cp.ko.forEach(function(k){k.games.forEach(function(x){push('2032-08-01',nm,'cup2032-'+c,x[0],x[1],x[2],x[3],x[4],'c')})})});
   Object.keys(EX.next.qual).forEach(function(c){EX.next.qual[c].groups.forEach(function(g){g.res.forEach(function(x){push('2033-03-15',c+' 2034 World Cup qualifying','iga-wc2034-qual',x[0],x[1],x[2],x[3],x[4],'q')})})});
   (function(){var N=EX.next.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2034-06-10','2034 World Cup','iga-wc2034',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2034-07-05','2034 World Cup','iga-wc2034',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2034-07-12','2034 World Cup','iga-wc2034',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
@@ -419,7 +431,7 @@ function buildAll(){
   var E={},K={f:12,s:14,a:14,r:16,c:24,q:24,w:36};
   DATA.teams.forEach(function(t){E[t.name]=t.rating});
   ALLM.forEach(function(m){
-    if(m.d>'2030-12-31')return;
+    if(m.d>'2030-12-31'||m.pre)return;
     var ra=E[m.a],rb=E[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
     E[m.a]=ra+k*(w-ex);E[m.b]=rb-k*(w-ex);
   });
@@ -431,7 +443,7 @@ function buildAll(){
   var si=0;
   function snap(){DATA.teams.forEach(function(t){HR[t.name].push(Math.round(E2[t.name]))})}
   ALLM.forEach(function(m){
-    var y=+m.d.slice(0,4);if(y<2026)return;
+    var y=+m.d.slice(0,4);if(y<2026||m.pre)return;
     while(si<SNY.length&&y>SNY[si]){snap();si++}
     var ra=E2[m.a],rb=E2[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
     E2[m.a]=ra+k*(w-ex);E2[m.b]=rb-k*(w-ex);
@@ -502,13 +514,15 @@ function cupHist(c){
 }
 function histRows(y){
   var R=[['1997','The IGA is founded. '+(y[1997]||0)+' federations affiliate, including the founding powers.'],['1998',(y[1998]||0)+' more federations join.'],['1999',(y[1999]||0)+' more federations join.'],['2000','The last '+(y[2000]||0)+' members affiliate. The eight confederations are confirmed at their founding congresses.']];
+  R.push(['1998','International friendlies are recorded in four windows a year from this season.']);
+  (function(){var fa=EX.annual.slice().sort(function(a,b){return a.editions[0].year-b.editions[0].year})[0],fs=EX.series.slice().sort(function(a,b){return a.year-b.year})[0],fr0=EX.regional.slice().sort(function(a,b){return a.year-b.year})[0];R.push([String(fa.editions[0].year),'The first <a href="#iga-annual">annual friendly championship</a>, the <a href="#ann-'+fa.id+'">'+esc(fa.name)+'</a>, is played.']);R.push([String(fs.year),'The first <a href="#iga-series">friendly series</a>: the <a href="#series-'+fs.id+'">'+esc(fs.name)+'</a>.']);R.push([String(fr0.year),'The first <a href="#iga-regional">regional tournament</a> editions are played, starting with the <a href="#reg-'+fr0.id+'">'+esc(fr0.name)+'</a>.'])})();
   var eds=wcEds().filter(function(e){return e.y<2030}),k=0;
   for(var yr=2002;yr<=2026;yr+=2){
     if(yr%4===2){var e=eds.filter(function(x){return x.y===yr})[0];k++;
       R.push([String(yr),'The '+ordw(k)+' <a href="#iga-wchist">IGA World Cup</a>, with '+e.n+' teams, is held in '+T(e.host)+'. <a href="#wc-'+yr+'">'+esc(e.champ)+'</a> beat '+T(e.runner)+' in the final.'])}
     else{R.push([String(yr),(yr===2004?'The first <a href="#iga-cups">confederation championships</a> are played: ':'Confederation championships: ')+DATA.order.map(function(c){var e=EX.early.cups[c].filter(function(x){return x.year===yr})[0];return esc(c)+' ('+TL(e.champ)+')'}).join(', ')+'.'])}
   }
-  R.push(['2026','Friendlies begin in four windows a year. The first <a href="#iga-annual">annual friendly championships</a> are played in February. First friendly series: '+EX.series.filter(function(r){return r.year===2026}).map(function(r){return '<a href="#series-'+r.id+'">'+esc(r.name)+'</a>'}).join(', ')+'.']);
+  R.push(['2026','The IGA ranking baseline for IGAwiki is set at the start of 2026, and every match from here on moves the ratings. A new round of <a href="#iga-annual">annual friendly championships</a> and <a href="#iga-series">friendly series</a> is played.']);
   R.push(['2027',EX.regional.filter(function(r){return r.year===2027}).length+' <a href="#iga-regional">regional tournaments</a> are played, among them '+EX.regional.filter(function(r){return r.year===2027}).slice(0,4).map(function(r){return '<a href="#reg-'+r.id+'">'+esc(r.name)+'</a>'}).join(', ')+'.']);
   R.push(['2028','The seventh <a href="#iga-cups">confederation championships</a>: '+DATA.order.map(function(c){return esc(DATA.cups[c].name)+' ('+TL(DATA.cups[c].champ)+')'}).join(', ')+'. '+EX.regional.filter(function(r){return r.year===2028}).length+' regional tournaments are also played.']);
   R.push(['2029','<a href="#iga-wc2030-qual">World Cup qualifying</a> is played in all eight confederations. Last friendly series of the cycle.']);
@@ -518,6 +532,7 @@ function histRows(y){
   R.push(['2033','<a href="#iga-wc2034-qual">World Cup qualifying</a> is played in all nine confederations. The IGA Congress awards the 2034 World Cup to '+T(EX.next.wc.host)+'.']);
   R.push(['2034','The ninth <a href="#iga-wc2034">IGA World Cup</a> is held in '+T(EX.next.wc.host)+'. '+TL(EX.next.wc.champ)+' win the title.']);
   R.push(['2035','Two territories are divided into separate members: the <a href="#Caribbean-Netherlands">Caribbean Netherlands</a> becomes Bonaire, Sint Eustatius and Saba, and <a href="#Saint-Helena-Ascension-and-Tristan-da-Cunha">Saint Helena, Ascension and Tristan da Cunha</a> becomes Saint Helena, Ascension Island and Tristan da Cunha. The IGA now has 250 members.']);
+  R.sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
   return R;
 }
 function ordw(n){return ['','first','second','third','fourth','fifth','sixth','seventh','eighth'][n]}
@@ -963,13 +978,13 @@ function viewTeam(t){
   if(HN){h+='<h2 id="ho">Honours</h2>'+honoursTable(HN)}
   var tm=teamMatches(t.name);
   if(tm.length){var kinds={q:'Qualifying and playoff',c:'Confederation cups',r:'Regional tournaments',f:'Friendlies',s:'Friendly series',a:'Annual friendlies',w:'World Cup'},agg={};tm.forEach(function(m){var k=agg[m.k]||(agg[m.k]={P:0,W:0,L:0,PF:0,PA:0});var me=m.a===t.name,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;k.P++;k.PF+=pf;k.PA+=pa;if(pf>pa)k.W++;else k.L++});
-    var tr=teamRecord(t.name);h+='<h2 id="rc">Records</h2><table class="wt full"><tr><th>Record</th><th>Detail</th></tr><tr><td class="l">Matches on record</td><td class="l">'+tr.n+' ('+tr.r.W+' won, '+tr.r.L+' lost; '+tr.r.PF+' points for, '+tr.r.PA+' against)</td></tr><tr><td class="l">Biggest win</td><td class="l">'+mline(tr.best,t.name)+'</td></tr><tr><td class="l">Biggest defeat</td><td class="l">'+mline(tr.worst,t.name)+'</td></tr><tr><td class="l">Most frequent opponent</td><td class="l">'+(tr.opp?T(tr.opp)+' ('+tr.oppn+' matches)':'–')+'</td></tr><tr><td class="l">Longest winning streak</td><td class="l">'+tr.streak+' matches</td></tr></table><p><small>Results cover the matches recorded in IGAwiki from 2026 onwards, including friendlies, regional tournaments and cups.</small></p>'+rivalTable(t.name);
+    var tr=teamRecord(t.name);h+='<h2 id="rc">Records</h2><table class="wt full"><tr><th>Record</th><th>Detail</th></tr><tr><td class="l">Matches on record</td><td class="l">'+tr.n+' ('+tr.r.W+' won, '+tr.r.L+' lost; '+tr.r.PF+' points for, '+tr.r.PA+' against)</td></tr><tr><td class="l">Biggest win</td><td class="l">'+mline(tr.best,t.name)+'</td></tr><tr><td class="l">Biggest defeat</td><td class="l">'+mline(tr.worst,t.name)+'</td></tr><tr><td class="l">Most frequent opponent</td><td class="l">'+(tr.opp?T(tr.opp)+' ('+tr.oppn+' matches)':'–')+'</td></tr><tr><td class="l">Longest winning streak</td><td class="l">'+tr.streak+' matches</td></tr></table><p><small>Results cover the matches recorded in IGAwiki: friendlies, series, regional tournaments and cups from 1998, and World Cup matches from 2002.</small></p>'+rivalTable(t.name);
     h+='<h2 id="mr">Match record</h2><table class="wt full"><tr><th>Competition type</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'+Object.keys(kinds).filter(function(k){return agg[k]}).map(function(k){var a=agg[k];return '<tr><td class="l">'+kinds[k]+'</td><td class="c">'+a.P+'</td><td class="c">'+a.W+'</td><td class="c">'+a.L+'</td><td class="c">'+a.PF+'</td><td class="c">'+a.PA+'</td></tr>'}).join('')+'</table>'}
   var an=ANNT[t.name]||[];
-  if(an.length){h+='<h2 id="an">Annual friendly championships</h2><table class="wt full"><tr><th>Championship</th><th>Titles</th><th>Finishes by edition</th></tr>'+an.map(function(a){var pos=a.editions.map(function(e){return '<span class="nw">'+e.year+': '+ord(e.order.indexOf(t.name)+1)+'</span>'}).join(' \u00b7 '),ti=a.editions.filter(function(e){return e.champ===t.name}).length;return '<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+ti+'</td><td class="l">'+pos+'</td></tr>'}).join('')+'</table>'}
+  if(an.length){h+='<h2 id="an">Annual friendly championships</h2><table class="wt full"><tr><th>Championship</th><th>Titles</th><th>Finishes by edition</th></tr>'+an.map(function(a){var pos0=a.editions.map(function(e){return '<span class="nw">'+e.year+': '+ord(e.order.indexOf(t.name)+1)+'</span>'}),pos=pos0.length>10?'<details><summary>'+pos0.length+' editions, latest: '+pos0[pos0.length-1].replace(/<[^>]+>/g,'')+'</summary>'+pos0.join(' \u00b7 ')+'</details>':pos0.join(' \u00b7 '),ti=a.editions.filter(function(e){return e.champ===t.name}).length;return '<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+ti+'</td><td class="l">'+pos+'</td></tr>'}).join('')+'</table>'}
   var se=SERT[t.name]||[];
   if(se.length){var sw=se.filter(function(r){return (r.a===t.name?r.wa>r.wb:r.wb>r.wa)}).length;h+='<h2 id="se">Friendly series</h2><p>'+esc(t.name)+' has taken part in '+se.length+' series, winning '+sw+' and losing '+(se.length-sw)+'.</p>'+collapse('Show all '+se.length+' series','<table class="wt full"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>',se.length<=6)}
-  if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between 2026 and 2034, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
+  if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and 2034, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
   if(DATA.coaches[t.name]){
     var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null,capt=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];
     var sqd=DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}),poss=[];sqd.forEach(function(p){if(poss.indexOf(p.pos)<0)poss.push(p.pos)});
@@ -1283,7 +1298,7 @@ function famOf(hsh){
     return {title:r.name,list:EX.series.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'series-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[{k:'iga-ranking-2025',l:'Start 2026',n:'Ranking at the start of 2026'}];for(var yy=2026;yy<=2033;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:'2034',n:'Ranking 2034'});return {title:'Year-end ranking',list:L}}
   if(hsh==='iga-friendlies'||/^iga-friendlies-\d{4}$/.test(hsh)){
-    L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=2026;y<=2034;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
+    L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=1998;y<=2034;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
     return {title:'Years',list:L};
   }
   return null;
@@ -1430,7 +1445,7 @@ function route(){
   else if(hsh==='iga-regional')h=viewRegIndex();
   else if(/^reg-\d+$/.test(hsh)&&EX.regional.some(function(x){return x.id===+hsh.slice(4)}))h=viewReg(+hsh.slice(4));
   else if(hsh==='iga-friendlies')h=viewFriendlies();
-  else if(/^iga-friendlies-20\d\d$/.test(hsh))h=viewFriendlies(hsh.slice(15));
+  else if(/^iga-friendlies-(19|20)\d\d$/.test(hsh))h=viewFriendlies(hsh.slice(15));
   else if(hsh==='iga')h=viewIGA();
   else if(hsh==='iga-rules')h=viewRules();
   else if(hsh==='iga-cups')h=viewCups();
@@ -1480,8 +1495,14 @@ $('#q').addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
 $('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
-Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()}),fetch('d/index.json').then(function(r){return r.json()}),fetch('d/home.json').then(function(r){return r.json()})]).then(function(x){
+Promise.all([fetch('data.json').then(function(r){return r.json()}),fetch('flags.json').then(function(r){return r.json()}),fetch('extra.json').then(function(r){return r.json()}),fetch('detail2.json').then(function(r){return r.json()}),fetch('d/index.json').then(function(r){return r.json()}),fetch('d/home.json').then(function(r){return r.json()}),fetch('past.json').then(function(r){return r.json()})]).then(function(x){
   DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];DX.idx=x[4];DX.home=x[5];
+  (function(P){
+    EX.friendlies=P.friendlies.concat(EX.friendlies);
+    EX.regional=EX.regional.concat(P.regional).sort(function(a,b){return a.year-b.year||a.id-b.id});
+    EX.series=EX.series.concat(P.series).sort(function(a,b){return a.year-b.year||a.id-b.id});
+    EX.annual.forEach(function(a){a.editions=(P.annual[a.id]||[]).concat(a.editions)});
+  })(x[6]);
   EX.friendlies.forEach(function(f){(FRT[f[1]]=FRT[f[1]]||[]).push({d:f[0],o:f[2],pf:f[3],pa:f[4],ot:f[5],home:true});(FRT[f[2]]=FRT[f[2]]||[]).push({d:f[0],o:f[1],pf:f[4],pa:f[3],ot:f[5],home:false})});
   EX.annual.forEach(function(a){a.teams.forEach(function(t){(ANNT[t]=ANNT[t]||[]).push(a)})});
   EX.series.forEach(function(r){[r.a,r.b].forEach(function(t){(SERT[t]=SERT[t]||[]).push(r)})});

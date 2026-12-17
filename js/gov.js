@@ -1,7 +1,7 @@
 /* ---------------- governance ---------------- */
 function govP(p){return esc(p.n)+' ('+T(p.t)+')'}
 function viewGov(){
-  var h='<h1 class="t">IGA presidents and congresses</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>International Gridiron Association</b> is governed by its member federations, which meet each year in a <b>congress</b>. The congress elects a president for a four-year term and approves the budget, new members and changes to the laws. All people named here are fictional.</p>';
+  var h='<h1 class="t">IGA presidents and congresses</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>International Gridiron Association</b> is governed by its member federations, which meet each year in a <b>congress</b>. The congress elects a president for a four-year term and approves the budget, new members and changes to the laws.</p>';
   h+=toc([['pr','Presidents'],['cg','Congresses'],['ex','Executive Committee']]);
   h+='<h2 id="pr">Presidents</h2><table class="wt full"><tr><th>#</th><th>President</th><th>Federation</th><th>Term</th><th>Notes</th></tr>';
   GOV.pres.forEach(function(p,i){var cur=p.to===null;h+='<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(p.n)+'</b></td><td class="l">'+T(p.t)+'</td><td>'+p.from+'–'+(cur?'present':p.to)+'</td><td class="l">'+(p.acting?'Acting president after the resignation of the previous holder':cur?'Incumbent':(i===0?'First president, elected at the founding congress':'Elected at the '+p.from+' congress'))+'</td></tr>'});
@@ -15,7 +15,7 @@ function viewGov(){
   return h+footer();
 }
 function viewCommittees(){
-  var h='<h1 class="t">IGA committees</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The IGA runs through standing committees. Each has a chair and between four and six members drawn from member federations. All people named here are fictional.</p>';
+  var h='<h1 class="t">IGA committees</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The IGA runs through standing committees. Each has a chair and between four and six members drawn from member federations.</p>';
   h+=toc(GOV.com.map(function(c,i){return ['c'+i,c.name]}));
   GOV.com.forEach(function(c,i){h+='<h2 id="c'+i+'">'+esc(c.name)+'</h2><p>'+esc(c.desc)+' Established in '+c.since+'.</p><table class="wt"><tr><th>Role</th><th>Name</th><th>Federation</th></tr><tr><td class="l">Chair</td><td class="l"><b>'+esc(c.chair.n)+'</b></td><td class="l">'+T(c.chair.t)+'</td></tr>'+c.members.map(function(m){return '<tr><td class="l">Member</td><td class="l">'+esc(m.n)+'</td><td class="l">'+T(m.t)+'</td></tr>'}).join('')+'</table>'});
   return h+footer();
@@ -112,14 +112,14 @@ function viewPlayer(id){
   rows.push({h:'2030 World Cup'});rows=rows.concat([,['Points',p.pts],['Touchdowns',p.td],['Field goals',p.fg]]);
   if(p.ptd)rows.push(['TD passes',p.ptd]);if(p.ds)rows.push(['Defensive scores',p.ds]);
   h+=box(esc(p.name),flagImg(t.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),rows);
-  h+='<p><b>'+esc(p.name)+'</b> is a fictional '+posN+' who played for <a href="#'+t.slug+'">'+esc(p.team)+'</a> at the <a href="#iga-wc2030">2030 IGA World Cup</a>. '+(p.pts?'The player scored '+p.pts+' points in '+p.games.length+' matches':'The player did not score')+(p.td?', including '+p.td+' touchdowns':'')+(p.fg?(p.td?' and ':', including ')+p.fg+' field goals':'')+'.'+(DATA.awards.mvp.name===p.name&&DATA.awards.mvp.team===p.team?' The player was named most valuable player of the tournament.':'')+'</p>';
+  h+='<p><b>'+esc(p.name)+'</b> is a '+posN+' who played for <a href="#'+t.slug+'">'+esc(p.team)+'</a> at the <a href="#iga-wc2030">2030 IGA World Cup</a>. '+(p.pts?'The player scored '+p.pts+' points in '+p.games.length+' matches':'The player did not score')+(p.td?', including '+p.td+' touchdowns':'')+(p.fg?(p.td?' and ':', including ')+p.fg+' field goals':'')+'.'+(DATA.awards.mvp.name===p.name&&DATA.awards.mvp.team===p.team?' The player was named most valuable player of the tournament.':'')+'</p>';
   if(dp)h+='<h2>Career</h2><p>Born on '+fdate(dp.born)+', '+esc(p.name)+' stands '+(dp.ht/100).toFixed(2)+' m ('+inch(dp.ht)+') and weighs '+dp.wt+' kg. The '+posN+' made an international debut for '+T(p.team)+' in '+dp.deb+' and has won '+dp.caps+' caps, scoring '+dp.cpts+' points in total.</p>';
   if(p.games.length){h+='<h2>Scoring log</h2><table class="wt"><tr><th>Match</th><th>Round</th><th>Result</th><th>Points</th></tr>';
     p.games.forEach(function(gi){var g=DATA.games[gi],m=pgPts(gi);h+='<tr><td class="l"><a href="#match-'+gi+'">'+esc(g.a)+' vs '+esc(g.b)+'</a></td><td class="l">'+esc(g.stage==='Group'?'Group '+g.group:g.stage)+'</td><td class="c">'+sc(g.pa,g.pb,g.ot)+'</td><td class="c">'+(m[id]||0)+'</td></tr>'});h+='</table>'}
   return h+footer();
 }
 function viewPlayers(){
-  var h='<h1 class="t">List of 2030 World Cup players</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>All players are fictional. Each team lists its 11 key players; the full 28-man squads are on the <a href="#wcsq-2030">2030 World Cup squads</a> page.</p><table class="wt"><tr><th>Team</th><th>Players</th></tr>';
+  var h='<h1 class="t">List of 2030 World Cup players</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Each team lists its 11 key players; the full 28-man squads are on the <a href="#wcsq-2030">2030 World Cup squads</a> page.</p><table class="wt"><tr><th>Team</th><th>Players</th></tr>';
   DATA.field.forEach(function(t){h+='<tr><td class="l">'+T(t)+'</td><td class="l">'+DATA.players.filter(function(p){return p.team===t}).map(function(p){return PL(p.id)+' ('+p.pos+')'}).join(', ')+'</td></tr>'});
   return h+'</table>'+footer();
 }

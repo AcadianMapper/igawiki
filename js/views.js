@@ -1,22 +1,22 @@
 /* ---------------- views ---------------- */
 function viewHome(){
   var h='<h1 class="t">Main Page</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<p><b>Welcome to IGAwiki</b>, the encyclopedia of the <b>International Gridiron Association</b> (IGA), the world governing body of gridiron football. The IGA has <b>'+nowTeams().length+' member federations</b> in nine confederations (eight until 2030, when the UAFA split in two). Two territories were divided into separate members in 2035.</p>';
-  h+='<h2>Featured: 2030 IGA World Cup</h2>';
-  var f=DATA.ko[DATA.ko.length-1].games[0],ch=DATA.champ,ru=f[2]>f[3]?f[1]:f[0];
-  h+='<p>The <a href="#iga-wc2030">2030 IGA World Cup</a>, the eighth edition, was played in the United States with 48 teams. '+T(ch)+' beat '+T(ru)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final to win the eighth IGA World Cup. Earlier winners are listed in the <a href="#iga-wchist">World Cup history</a>. See also the <a href="#iga-wc2030-groups">groups</a>, the <a href="#iga-wc2030-ko">knockout stage</a>, the <a href="#iga-wc2030-qual">qualifying competition</a> and the <a href="#iga-wc2030-awards">awards</a>. The latest edition, the <a href="#iga-wc2034">2034 World Cup</a> in '+T(EX.next.wc.host)+', was won by '+T(EX.next.wc.champ)+'.</p>';
-  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>World Cup 2030 places</th><th>2028 championship winner</th></tr>';
-  DATA.corder.forEach(function(c){var cu=DATA.cups[c];
-    if(!cu){h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">–</td><td class="l">New in 2031 (formerly part of the <a href="#conf-UAFA">UAFA</a>)</td></tr>';return}
-    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+DATA.qual[c].slots+'</td><td class="l"><a href="#cup-'+c+'">'+esc(cu.name)+'</a>: '+T(cu.champ)+'</td></tr>';
+  h+='<p><b>Welcome to IGAwiki</b>, the encyclopedia of the <b>International Gridiron Association</b> (IGA), the world governing body of gridiron football. The IGA has <b>'+nowTeams().length+' member federations</b> in nine confederations (eight until the UAFA split in two in 2031). Two territories were divided into separate members in 2035.</p>';
+  var N8=EX.next38.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3];
+  h+='<h2>Featured: 2038 IGA World Cup</h2>';
+  h+='<p>The <a href="#iga-wc2038">2038 IGA World Cup</a>, the tenth edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+' beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final, and '+T(N8.thirdTeam)+' finished third. '+T('Palestine')+' made its World Cup debut and reached the round of 32. See also the <a href="#iga-wc2038-qual">qualifying competition</a>, the <a href="#wcaw-2038">awards</a> and the <a href="#wcsq-2038">squads</a>.</p>';
+  h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. All ten winners are listed in the <a href="#iga-wchist">World Cup history</a>, and team and player records are in <a href="#iga-wcrecords">World Cup records and statistics</a>.</p>';
+  var wcN={};N8.teams.forEach(function(t){var c=TEAM[t].cur;wcN[c]=(wcN[c]||0)+1});
+  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>2038 World Cup teams</th><th>2036 championship winner</th></tr>';
+  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next38.cups[c];
+    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?'<a href="#cup2036-'+c+'">'+esc(cupName(c))+'</a>: '+T(cu.champ):'\u2013')+'</td></tr>';
   });
-  var cu0=DATA.cups.UAFA;h+='<tr><td class="l"><span class="sw" style="background:'+ccol('UAFA')+'"></span>'+C('UAFA')+' <small>(until 2030)</small></td><td class="l">'+esc(cname('UAFA'))+'</td><td class="c">'+hmembers('UAFA').length+'</td><td class="c">'+DATA.qual.UAFA.slots+'</td><td class="l"><a href="#cup-UAFA">'+esc(cu0.name)+'</a>: '+T(cu0.champ)+'</td></tr>';
-  h+='</table>';
+  h+='</table><p>The <a href="#conf-UAFA">Union Africaine de Football Am\u00e9ricain</a> (UAFA) governed African gridiron until 2030. It split into the UGOA and the EAGU in 2031.</p>';
   h+='<h2>Top of the IGA ranking (end of 2038)</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';
   oldTeams().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}).slice(0,10).forEach(function(t,i){h+='<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+AFTER34[t.name]+'</td></tr>'});
   h+='</table><p><a href="#iga-ranking">Full ranking</a></p>';
   h+='<h2>Did you know…</h2>'+didYouKnow();
-  h+='<h2>Explore</h2><ul><li><a href="#iga">About the IGA</a> and the <a href="#iga-rules">laws of international play</a></li><li><a href="#iga-records">Records and statistics</a> of the 2030 World Cup</li><li><a href="#iga-stadiums">Stadiums</a>, <a href="#iga-players">players</a> and every <a href="#iga-wc2030-groups">match report</a></li><li><a href="#iga-cups">Confederation championships</a></li></ul><h2>Browse</h2><p>Use the search box above or open the <a href="#iga-members">list of all member federations</a>, or <a href="#iga-random">read a random article</a>.</p>';
+  h+='<h2>Explore</h2><ul><li><a href="#iga">About the IGA</a> and the <a href="#iga-rules">laws of international play</a></li><li><a href="#iga-wcrecords">World Cup records and statistics</a> since 2002</li><li><a href="#iga-venues">Stadiums</a>, <a href="#iga-managers">head coaches</a> and <a href="#iga-referees">referees</a></li><li><a href="#iga-onthisday">On this day</a> and a <a href="#iga-randommatch">random match</a></li><li><a href="#iga-cups">Confederation championships</a></li></ul><h2>Browse</h2><p>Use the search box above or open the <a href="#iga-members">list of all member federations</a>, or <a href="#iga-random">read a random article</a>.</p>';
   return h+footer();
 }
 

@@ -30,6 +30,8 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^mgr-(\d+)$/)){A('Head coaches','iga-managers');A(MGR.filter(function(x){return x.id===+m[1]})[0].n,null)}
   else if(m=hsh.match(/^vs-(.+)--(.+)$/)){A('Rivalries','iga-rivalries');A((BYSLUG[m[1]]||{}).name+' v '+(BYSLUG[m[2]]||{}).name,null)}
   else if(hsh==='iga-history'){A('History of the IGA',null)}
+  else if(hsh==='iga-wcrecords'){A('World Cup history','iga-wchist');A('Records and statistics',null)}
+  else if(m=hsh.match(/^wcteam-(.+)$/)){A('World Cup history','iga-wchist');A(BYSLUG[m[1]].name,null)}
   else if(m=hsh.match(/^year-(\d{4})$/)){A('History of the IGA','iga-history');A(m[1],null)}
   else if(hsh==='iga-cross'){A('Cross-confederation tournaments',null)}
   else if(m=hsh.match(/^(ic|gc)-(\d{4})$/)){A('Cross-confederation tournaments','iga-cross');A(m[2]+(m[1]==='ic'?' Intercontinental Cup':' Global Challenge'),null)}
@@ -48,7 +50,7 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^wc-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',null)}
   else if(m=hsh.match(/^wcgroup-([A-L])$/)){A('2030 World Cup','iga-wc2030');A('Groups','iga-wc2030-groups');A('Group '+m[1],null)}
   else{
-    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-venues':'Stadiums','iga-onthisday':'On this day','iga-rivalries':'Rivalries','iga-referees':'Referees','iga-managers':'Head coaches','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2038':'2038 World Cup','iga-wc2038-qual':'2038 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
+    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-venues':'Stadiums','iga-onthisday':'On this day','iga-rivalries':'Rivalries','iga-referees':'Referees','iga-managers':'Head coaches','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2038':'2038 World Cup','iga-wc2038-qual':'2038 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
     if(/^iga-wc2030-/.test(hsh)||hsh==='iga-stadiums'||hsh==='iga-players'||hsh==='iga-records'){A('2030 World Cup','iga-wc2030')}
     if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12),null)}
     else if(/^iga-friendlies-/.test(hsh)){A('Friendlies','iga-friendlies');A(hsh.slice(15),null)}
@@ -106,9 +108,34 @@ function pagerFor(hsh){
   return '';
 }
 function pg(a,b){return '<div class="pager"><span>'+(a?'<a href="#'+a[0]+'">← '+esc(a[1])+'</a>':'')+'</span><span>'+(b?'<a href="#'+b[0]+'">'+esc(b[1])+' →</a>':'')+'</span></div>'}
+function dedupeFlags(root){
+  // Wikipedia style: in running text a team's flag appears only at its first mention in a paragraph
+  root.querySelectorAll('p,li,dd').forEach(function(p){
+    if(p.closest('table,.infobox,.nbx,#crumbs,.bk'))return;
+    var seen={};
+    p.querySelectorAll('a[href] > img.fl').forEach(function(im){var k=im.parentNode.getAttribute('href');if(seen[k])im.remove();else seen[k]=1});
+  });
+}
 function catsFor(hsh){
   var c=[];
-  if(BYSLUG[hsh]){var t=BYSLUG[hsh];c.push(['IGA member federations','iga-members']);c.push([cname(t.cur)+' members','conf-'+t.cur]);if(t.wc)c.push(['2030 IGA World Cup teams','iga-wc2030']);if(REGT[t.name])c.push(['Regional tournament participants','iga-regional'])}
+  var m;
+  if(BYSLUG[hsh]){var t=BYSLUG[hsh];c.push(['IGA member federations','iga-members']);c.push([cname(t.cur)+' members','conf-'+t.cur]);if(t.cur!==t.confed&&t.confed!=='NONE')c.push(['Former '+t.confed+' members','conf-'+t.confed]);var wr=wcRows(t.name).filter(function(x){return x.res});if(wr.length)c.push(['IGA World Cup teams','wcteam-'+t.slug]);if(wr.some(function(x){return x.res==='Champions'}))c.push(['IGA World Cup winners','iga-wchist']);if(REGT[t.name])c.push(['Regional tournament participants','iga-regional'])}
+  else if(m=hsh.match(/^wcteam-(.+)$/)){c.push(['Nations at the IGA World Cup','iga-wcrecords']);c.push([BYSLUG[m[1]].name,m[1]])}
+  else if(hsh==='iga-wcrecords'||hsh==='iga-wchist')c.push(['IGA World Cup','iga-wchist']);
+  else if(m=hsh.match(/^(?:wc-|iga-wc|wcaw-|wcsq-)(\d{4})/)){c.push([m[1]+' IGA World Cup',wcLink(m[1])]);c.push(['IGA World Cup','iga-wchist']);c.push([m[1]+' in the IGA','year-'+m[1]])}
+  else if(m=hsh.match(/^gm-wc(\d{4})-/)){c.push([m[1]+' IGA World Cup matches',wcLink(m[1])]);c.push(['IGA World Cup','iga-wchist'])}
+  else if(m=hsh.match(/^gm-(?:cup)(\d{4})(\w+)-/)){c.push([cupName(m[2])+' matches','iga-cups']);c.push([m[1]+' in the IGA','year-'+m[1]])}
+  else if(m=hsh.match(/^gm-qual(\d{4})/)){c.push(['World Cup qualifying matches',+m[1]===2037?'iga-wc2038-qual':'iga-wc2034-qual'])}
+  else if(m=hsh.match(/^gm-(fr|sr|ic|gc|reg)(\d+)-/)){c.push([{fr:'International friendlies',sr:'Friendly series',ic:'Intercontinental Cup',gc:'Global Challenge',reg:'Regional tournaments'}[m[1]],{fr:'iga-friendlies',sr:'iga-series',ic:'iga-cross',gc:'iga-cross',reg:'iga-regional'}[m[1]]])}
+  else if(m=hsh.match(/^year-(\d{4})$/))c.push(['Years in the IGA','iga-history']);
+  else if(/^opl-/.test(hsh)){var op=PO.p[+hsh.slice(4)];c.push(['IGA World Cup players','iga-wcrecords']);c.push([op.t+' players','wcteam-'+TEAM[op.t].slug])}
+  else if(/^stad-/.test(hsh))c.push(['Stadiums','iga-venues']);
+  else if(/^ref-/.test(hsh))c.push(['Referees','iga-referees']);
+  else if(/^mgr-/.test(hsh))c.push(['Head coaches','iga-managers']);
+  else if(/^vs-/.test(hsh))c.push(['Rivalries','iga-rivalries']);
+  else if(/^(ic|gc|xc)-/.test(hsh))c.push(['Cross-confederation tournaments','iga-cross']);
+  else if(/^(nl|cc|sc|cup\d{4})-/.test(hsh))c.push(['Confederation championships','iga-cups']);
+  else if(/^iga-(gov|committees|discipline|halloffame)$/.test(hsh))c.push(['IGA governance','iga-gov']);
   else if(hsh.indexOf('conf-')===0)c.push(['IGA confederations','iga']);
   else if(hsh.indexOf('cup-')===0)c.push(['Confederation championships','iga-cups']);
   else if(/^reg-/.test(hsh))c.push(['Regional tournaments','iga-regional']);
@@ -172,7 +199,7 @@ function chrome(hsh){
   var f=main.querySelector('footer');
   if(f)f.insertAdjacentHTML('beforebegin',extra);else main.insertAdjacentHTML('beforeend',extra);
   var h1b=main.querySelector('h1.t');document.title=(h1b?h1b.textContent:'IGAwiki')+' – IGAwiki';
-  buildToc();sortable(main);
+  dedupeFlags(main);buildToc();sortable(main);
   main.querySelectorAll('table.wt').forEach(function(tb){if(tb.closest('.scroll'))return;var w=document.createElement('div');w.className='scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb)});
   spy();
   (function(){
@@ -199,6 +226,8 @@ function chrome(hsh){
     else if(/^match-/.test(hsh))h2='iga-wc2030';
     else if(/^pl-/.test(hsh))h2='iga-players';
     else if(/^(opl|wcaw)-/.test(hsh))h2='iga-wchist';
+    else if(/^wcteam-/.test(hsh))h2='iga-wcrecords';
+    else if(/^wcsq-(\d{4})/.test(hsh))h2=wcLink(hsh.slice(5,9));
     else if(/^stadium-/.test(hsh))h2='iga-stadiums';
     var hit=null;
     document.querySelectorAll('#side a').forEach(function(a){var on=a.getAttribute('href')==='#'+h2;a.classList.toggle('cur',on);if(on)hit=a});

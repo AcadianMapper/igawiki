@@ -211,10 +211,10 @@ function teamHistory(t,tr,HN,wr){
 }
 function rankHist(n){
   var r=HR[n];if(!r)return '';
-  var best=1e9,by=0;SNY.forEach(function(y){var k=RANKY[y][n];if(k<best){best=k;by=y}});
+  var best=1e9,by=0,YS=[];for(var y0=1998;y0<=2034;y0++)YS.push(y0);YS.forEach(function(y){var k=RANKY[y][n];if(k&&k<best){best=k;by=y}});
   var near=oldTeams().slice().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}),i=near.findIndex(function(x){return x.name===n}),pick=[n];
   [i-1,i+1,i-2].forEach(function(k){if(k>=0&&k<near.length&&pick.length<3)pick.push(near[k].name)});
-  return collapse('Rating history \u2013 rank by year-end: '+SNY.map(function(y){return "'"+String(y).slice(2)+' #'+RANKY[y][n]}).join(', '),'<p>Highest ranking: '+ord(best)+' (end of '+by+'). The chart compares the team with its closest neighbours in the 2034 ranking. <a href="#iga-ranking">Full ranking</a></p>'+ratingChart(pick,240,n),false);
+  return collapse('Rating history \u2013 rank by year-end: '+YS.filter(function(y){return y%4===2||y===2034}).map(function(y){return "'"+String(y).slice(2)+' #'+(RANKY[y][n]||'\u2013')}).join(', '),'<p>Highest ranking: '+ord(best)+' (end of '+by+'). The chart compares the team with its closest neighbours in the 2034 ranking. <a href="#iga-ranking">Full ranking</a></p>'+ratingChart(pick,240,n),false);
 }
 function formStrip(n){
   var L=teamMatches(n).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).slice(-10);
@@ -338,35 +338,35 @@ function viewMembers(){
 }
 var RCOL=['#c0392b','#1f77b4','#2a8a3e','#9467bd','#e08a00','#17a2b8','#8c564b','#6b6f76'];
 function ratingChart(names,H,cur){
-  var W=760,Hh=H||300,L=44,R=120,Tp=14,B=28,labs=['Start'].concat(SNY.map(String)),n=labs.length;
-  var mn=1e9,mx=-1e9;names.forEach(function(nm){HR[nm].forEach(function(v){if(v<mn)mn=v;if(v>mx)mx=v})});
+  var W=760,Hh=H||300,L=44,R=120,Tp=14,B=28,labs=[],n=38;for(var q0=1997;q0<=2034;q0++)labs.push(q0);
+  var mn=1e9,mx=-1e9;names.forEach(function(nm){HRF[nm].forEach(function(v){if(v<mn)mn=v;if(v>mx)mx=v})});
   var pad=Math.max(20,(mx-mn)*0.08);mn=Math.floor((mn-pad)/50)*50;mx=Math.ceil((mx+pad)/50)*50;
   function X(i){return L+(W-L-R)*i/(n-1)}function Y(v){return Tp+(Hh-Tp-B)*(1-(v-mn)/(mx-mn))}
   var g='';
   for(var v=mn;v<=mx;v+=50)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".65">'+v+'</text>';
-  labs.forEach(function(l,i){g+='<text x="'+X(i)+'" y="'+(Hh-8)+'" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".65">'+(i===0?'Start':"'"+l.slice(2))+'</text>'});
-  var ends=names.map(function(nm,k){return {nm:nm,y:Y(HR[nm][n-1]),c:RCOL[k%RCOL.length],k:k}}).sort(function(a,b){return a.y-b.y});
+  labs.forEach(function(l,i){if(i%4===0||i===n-1)g+='<text x="'+X(i)+'" y="'+(Hh-8)+'" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".65">'+l+'</text>'});
+  var ends=names.map(function(nm,k){return {nm:nm,y:Y(HRF[nm][n-1]),c:RCOL[k%RCOL.length],k:k}}).sort(function(a,b){return a.y-b.y});
   for(var q=1;q<ends.length;q++)if(ends[q].y-ends[q-1].y<13)ends[q].y=ends[q-1].y+13;
   names.forEach(function(nm,k){var c=RCOL[k%RCOL.length];
-    g+='<polyline fill="none" stroke="'+c+'" stroke-width="'+(nm===cur?3:1.8)+'" points="'+HR[nm].map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+'"/>';
+    g+='<polyline fill="none" stroke="'+c+'" stroke-width="'+(nm===cur?3:1.8)+'" points="'+HRF[nm].map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ')+'"/>';
   });
   ends.forEach(function(e){g+='<text x="'+(W-R+6)+'" y="'+(e.y+4)+'" font-size="12" fill="'+e.c+'" font-weight="'+(e.nm===cur?700:400)+'">'+esc(e.nm.length>16?e.nm.slice(0,15)+'…':e.nm)+'</text>'});
   return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;max-width:'+W+'px;height:auto;color:var(--ink)" role="img" aria-label="Rating history">'+g+'</svg>';
 }
 function viewRanking(y){
-  y=y||2034;var idx=y-2025,tm=oldTeams();
-  function val(t,i){return HR[t.name][i]}
+  y=y||2034;var tm=oldTeams().filter(function(t){return t.aff<=y});
+  function val(t,yr){return rat(t.name,yr)}
   var rk={},prk={};
-  tm.slice().sort(function(a,b){return val(b,idx)-val(a,idx)}).forEach(function(t,k){rk[t.name]=k+1});
-  tm.slice().sort(function(a,b){return val(b,Math.max(idx-1,0))-val(a,Math.max(idx-1,0))}).forEach(function(t,k){prk[t.name]=k+1});
-  var lab=y===2025?'the start of 2026':'the end of '+y;
+  tm.slice().sort(function(a,b){return val(b,y)-val(a,y)}).forEach(function(t,k){rk[t.name]=k+1});
+  tm.slice().sort(function(a,b){return val(b,Math.max(y-1,1997))-val(a,Math.max(y-1,1997))}).forEach(function(t,k){prk[t.name]=k+1});
+  var lab=y===2025?'the end of 2025 (the start of 2026)':'the end of '+y;
   var h='<h1 class="t">IGA ranking</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var top=tm.slice().sort(function(a,b){return rk[a.name]-rk[b.name]});
-  h+='<p>Rating points of the '+tm.length+' federations that were members until 2034, as they stood at '+lab+'. Ratings are updated after every simulated match from 2026 onwards: friendlies, series, annual championships, regional tournaments, confederation cups, qualifying and World Cups. The leader is '+T(top[0].name)+' with '+val(top[0],idx)+' points. Pick another year with the strip above. Click a column heading to sort.</p>';
+  h+='<p>Rating points of the '+tm.length+' federations that were members at the time, as they stood at '+lab+'. '+(y<=2025?'Ratings before 2026 are reconstructed by replaying every simulated match from 1998, adjusted so that they end at the official ratings of the start of 2026. ':'Ratings are updated after every simulated match from 2026 onwards: friendlies, series, annual championships, regional tournaments, confederation cups, qualifying and World Cups. ')+'The leader is '+T(top[0].name)+' with '+val(top[0],y)+' points, followed by '+T(top[1].name)+' ('+val(top[1],y)+') and '+T(top[2].name)+' ('+val(top[2],y)+').</p>';
   h+='<h2>Top eight over time</h2>'+ratingChart(top.slice(0,8).map(function(t){return t.name}),300);
-  h+='<h2>Full table</h2><table class="wt full"><tr><th>Rank</th>'+(y>2025?'<th>Move</th>':'')+'<th>Team</th><th>Confederation</th><th>Rating</th>'+(y>2025?'<th>Change</th>':'')+'<th>World Cup titles</th></tr>';
-  top.forEach(function(t){var d=y>2025?val(t,idx)-val(t,idx-1):0,mv=prk[t.name]-rk[t.name],wt=wcApps(t.name).ti;
-    h+='<tr><td class="c">'+rk[t.name]+'</td>'+(y>2025?'<td class="c" style="color:'+(mv>0?'#14866d':mv<0?'#d33':'inherit')+'">'+(mv?(mv>0?'▲':'▼')+Math.abs(mv):'–')+'</td>':'')+'<td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+val(t,idx)+'</td>'+(y>2025?'<td class="c" style="color:'+(d>0?'#14866d':d<0?'#d33':'inherit')+'">'+(d>0?'+':'')+d+'</td>':'')+'<td class="c">'+(wt||'–')+'</td></tr>'});
+  h+='<h2>Full table</h2><table class="wt full"><tr><th>Rank</th><th>Move</th><th>Team</th><th>Confederation</th><th>Rating</th><th>Change</th><th>World Cup titles</th></tr>';
+  top.forEach(function(t){var d=val(t,y)-val(t,y-1),mv=(prk[t.name]||rk[t.name])-rk[t.name],wt=wcApps(t.name).ti;
+    h+='<tr><td class="c">'+rk[t.name]+'</td><td class="c" style="color:'+(mv>0?'#14866d':mv<0?'#d33':'inherit')+'">'+(mv?(mv>0?'\u25b2':'\u25bc')+Math.abs(mv):'\u2013')+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+val(t,y)+'</td><td class="c" style="color:'+(d>0?'#14866d':d<0?'#d33':'inherit')+'">'+(d>0?'+':'')+d+'</td><td class="c">'+(wt||'\u2013')+'</td></tr>'});
   return h+'</table>'+footer();
 }
 function wcBox(){

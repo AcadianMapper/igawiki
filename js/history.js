@@ -50,7 +50,7 @@ function viewYear(y){
   if(an.length)cp+='<li>Annual friendly championships: '+an.map(function(x){return '<a href="#ann-'+x[0].id+'">'+esc(x[0].name)+'</a> ('+T(x[1].champ)+')'}).join(', ')+'.</li>';
   if(fr.length)cp+='<li><a href="#iga-friendlies-'+y+'">'+fr.length+' international friendlies</a> were played.</li>';
   if(cp)h+='<h2 id="comp">Competitions</h2><ul>'+cp+'</ul>';
-  if(y>=2026&&y<=2034){var idx=SNY.indexOf(y)+1,nm=Object.keys(HR).sort(function(a,b){return HR[b][idx]-HR[a][idx]});h+='<h2 id="rk">Ranking</h2><p>At the end of the year the <a href="#'+(y===2034?'iga-ranking':'iga-ranking-'+y)+'">IGA ranking</a> was led by '+T(nm[0])+', followed by '+T(nm[1])+' and '+T(nm[2])+'.</p>'}
+  if(y>=1998&&y<=2034){var nm=Object.keys(RANKY[y]).sort(function(a,b){return RANKY[y][a]-RANKY[y][b]});h+='<h2 id="rk">Ranking</h2><p>At the end of the year the <a href="#'+(y===2034?'iga-ranking':'iga-ranking-'+y)+'">IGA ranking</a> was led by '+T(nm[0])+', followed by '+T(nm[1])+' and '+T(nm[2])+'.</p>'}
   return h+footer();
 }
 function viewHistory(){

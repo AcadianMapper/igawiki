@@ -166,9 +166,9 @@ function newBox(hsh){
     title='IGA World Cup';rows=[['Founded',2002],['Editions',E.length],['Frequency','Every four years'],['Teams','16, then 32, then 48'],['Most successful',T(tp)+' ('+ch[tp]+' titles)'],['Different champions',Object.keys(ch).length],['Latest champion',T(E[E.length-1].champ)+' ('+E[E.length-1].y+')'],['Latest host',T(E[E.length-1].host)]];
   }
   else if(m=hsh.match(/^iga-ranking(?:-(\d{4}))?$/)){
-    var y=m[1]?+m[1]:2034,idx=y===2025?0:SNY.indexOf(y)+1;if(idx<0)return '';
-    var nm=Object.keys(HR).sort(function(a,b){return HR[b][idx]-HR[a][idx]});
-    title=(y===2025?'Start of 2026':'End of '+y)+' ranking';rows=[['Leader',T(nm[0])],['Rating',Math.round(HR[nm[0]][idx])],['Second',T(nm[1])],['Third',T(nm[2])],['Federations ranked',nm.length],['Method','Elo-style rating']];
+    var y=m[1]?+m[1]:2034;if(y<1998||y>2034)return '';
+    var nm=Object.keys(RANKY[y]).sort(function(a,b){return RANKY[y][a]-RANKY[y][b]});
+    title='End of '+y+' ranking';rows=[['Leader',T(nm[0])],['Rating',Math.round(rat(nm[0],y))],['Second',T(nm[1])],['Third',T(nm[2])],['Federations ranked',nm.length],['Method','Elo-style rating']];
   }
   else if(hsh==='iga-members'){
     var N=nowTeams(),cf={};N.forEach(function(t){cf[t.cur]=(cf[t.cur]||0)+1});var big=topOf(cf,1)[0],fo=N.filter(function(t){return t.aff===1997}).length;

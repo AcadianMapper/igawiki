@@ -1,5 +1,6 @@
 /* ---------------- all matches, elo, h2h, honours ---------------- */
-var ALLM=[],AFTER={},RANK2={},AFTER34={},RANK34={},HR={},RANKY={},SNY=[];
+var ALLM=[],AFTER={},RANK2={},AFTER34={},RANK34={},HR={},HRH={},HRF={},RANKY={},SNY=[];
+function rat(n,y){return y<=2025?(y===2025?HR[n][0]:HRH[n][y]):HR[n][y-2025]}
 function buildAll(){
   function push(date,comp,link,a,b,pa,pb,ot,kind,pre){ALLM.push({d:date,comp:comp,link:link,a:a,b:b,pa:pa,pb:pb,ot:!!ot,k:kind,pre:!!pre||date<'2026-01-01'})}
   DATA.order.forEach(function(c){
@@ -52,6 +53,16 @@ function buildAll(){
   DATA.teams.forEach(function(t){AFTER34[t.name]=HR[t.name][HR[t.name].length-1]});
   SNY.forEach(function(y,i){var r={};DATA.teams.slice().sort(function(a,b){return HR[b.name][i+1]-HR[a.name][i+1]}).forEach(function(t,j){r[t.name]=j+1});RANKY[y]=r});
   RANK34=RANKY[2034];
+  // history replay 1998-2025 (de-drifted so end-2025 equals the start-2026 ratings)
+  var E3={},yrE={},si3=1998;DATA.teams.forEach(function(t){E3[t.name]=t.rating});
+  function snap3(y){var o={};DATA.teams.forEach(function(t){o[t.name]=E3[t.name]});yrE[y]=o}
+  ALLM.forEach(function(m){var y=+m.d.slice(0,4);if(y>=2026||y<1998)return;while(si3<y){snap3(si3);si3++}
+    var ra=E3[m.a],rb=E3[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
+    E3[m.a]=ra+k*(w-ex);E3[m.b]=rb-k*(w-ex)});
+  while(si3<=2025){snap3(si3);si3++}
+  DATA.teams.forEach(function(t){var D=yrE[2025][t.name]-t.rating,o={1997:t.rating};for(var y=1998;y<=2025;y++)o[y]=Math.round(yrE[y][t.name]-D*(y-1997)/28);HRH[t.name]=o;
+    HRF[t.name]=[];for(var y2=1997;y2<=2025;y2++)HRF[t.name].push(y2===2025?t.rating:o[y2]);HR[t.name].slice(1).forEach(function(v){HRF[t.name].push(v)})});
+  for(var yy=1998;yy<=2025;yy++){var r2={};DATA.teams.filter(function(t){return t.aff<=yy}).sort(function(a,b){return HRH[b.name][yy]-HRH[a.name][yy]}).forEach(function(t,j){r2[t.name]=j+1});RANKY[yy]=r2}
 }
 function teamMatches(n){return ALLM.filter(function(m){return m.a===n||m.b===n})}
 function honours(){

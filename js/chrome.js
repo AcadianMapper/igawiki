@@ -45,7 +45,7 @@ function crumbOf(hsh){
   else{
     var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
     if(/^iga-wc2030-/.test(hsh)||hsh==='iga-stadiums'||hsh==='iga-players'||hsh==='iga-records'){A('2030 World Cup','iga-wc2030')}
-    if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12)==='2025'?'Start of 2026':hsh.slice(12),null)}
+    if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12),null)}
     else if(/^iga-friendlies-/.test(hsh)){A('Friendlies','iga-friendlies');A(hsh.slice(15),null)}
     else A(L[hsh]||hsh,null);
   }
@@ -72,7 +72,7 @@ function famOf(hsh){
     return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.series.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'series-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
-  if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[{k:'iga-ranking-2025',l:'Start 2026',n:'Ranking at the start of 2026'}];for(var yy=2026;yy<=2033;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:'2034',n:'Ranking 2034'});return {title:'Year-end ranking',list:L}}
+  if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[];for(var yy=1998;yy<=2033;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:'2034',n:'Ranking 2034'});return {title:'Year-end ranking',list:L}}
   if(hsh==='iga-friendlies'||/^iga-friendlies-\d{4}$/.test(hsh)){
     L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=1998;y<=2034;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
     return {title:'Years',list:L};

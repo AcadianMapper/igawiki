@@ -1,0 +1,43 @@
+/* ---------------- recent changes ---------------- */
+var CHANGES=[
+['2026-12-17','Main page and records brought up to 2038',[
+ ['The main page features the 2038 World Cup, with 2038 World Cup teams and 2036 champions for each confederation.','home','Main page'],
+ ['New all-time World Cup records: medal table, all-time team table, match records and career player leaders.','iga-wcrecords','World Cup records'],
+ ['Every World Cup nation has its own "at the World Cup" page with its record, results and leading scorers.','wcteam-Palestine','Example: Palestine'],
+ ['Search finds all ten World Cups, every World Cup player and head-to-head pages ("Mexico v Brazil").','iga-wchist','World Cup history'],
+ ['Categories on most pages, plain year strips and flags shown once per paragraph.','iga-wc2038','2038 World Cup']]],
+['2026-12-17','Squads, awards and coaches to 2038',[
+ ['Every World Cup from 2002 to 2038 now has 28-man squads, adding the offensive line, a punter and backups to the eleven key players.','wcsq-2038','2038 squads'],
+ ['2038 World Cup player awards, all-tournament team and statistical leaders.','wcaw-2038','2038 awards'],
+ ['Scoring summaries for all 104 matches of the 2038 World Cup.','iga-wc2038','2038 World Cup'],
+ ['Congresses, the 2037 presidential election and disciplinary rulings extended to 2038.','iga-gov','Presidents and congresses'],
+ ['Head-coach records run to 2038 for every member, including the 2035 split members; team pages show the current coach.','iga-managers','Head coaches'],
+ ['Hall of Fame inductions run to 2038.','iga-halloffame','Hall of fame'],
+ ['New Recent changes page.','iga-changes','Recent changes']]],
+['2026-12-16','The road to 2038',[
+ ['2037 World Cup qualifying in all nine confederations and the 2038 World Cup.','iga-wc2038','2038 World Cup'],
+ ['Palestine rise to an average World Cup side and reach the 2038 finals.','Palestine','Palestine'],
+ ['Friendlies, friendly series, annual championships, regional tournaments, the 2036 confederation cups and cross-confederation events for 2035 to 2038.','iga-friendlies','Friendlies'],
+ ['Ranking, rating charts and year pages extended to 2038, with varied match dates.','iga-ranking','IGA ranking'],
+ ['Ranking history from 1998 to 2025.','iga-ranking-2010','Ranking 2010'],
+ ['Scorers, stadium histories, referees, head coaches, rivalries, cross-confederation honours, search, On this day and Random match.','iga-onthisday','On this day']]],
+['2026-12-15','Building the encyclopedia',[
+ ['IGAwiki launched.','home','Main page'],
+ ['Match reports and statistics, player biographies, team nicknames, kits and records, stadium details.','iga-wc2030','2030 World Cup'],
+ ['Match pages, venues and attendance for all World Cups, the 2032 cups, 2033 qualifying and regional cups; home grounds.','iga-wchist','World Cup history'],
+ ['Country pages with history, form, World Cup record, honours, rivalries and staff.','Canada','Example: Canada'],
+ ['Confederation pages with a common layout.','conf-NAGC','Example: NAGC'],
+ ['History from 1998 to 2025: friendlies, regional cups, annual championships and series.','iga-history','History of the IGA'],
+ ['Players and awards for the 2002 to 2026 and 2034 World Cups.','wcaw-2002','2002 awards'],
+ ['IGA governance: presidents, congresses, committees, disciplinary rulings and Hall of Fame.','iga-committees','Committees'],
+ ['Match pages for 2004 to 2024 confederation cups, friendlies and friendly series; new knockout brackets.','iga-cups','Confederation cups'],
+ ['Cross-confederation tournaments, an IGA history page and year pages.','iga-cross','Cross-confederation tournaments'],
+ ['Infoboxes, chronology rows and navboxes across the site; phone layout fixes and a condensed sidebar.','iga','About the IGA']]]
+];
+function viewChanges(){
+  var n=0;CHANGES.forEach(function(d){n+=d[2].length});
+  var h='<h1 class="t">Recent changes</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>This page lists the updates made to IGAwiki, newest first. There are '+n+' entries over '+CHANGES.length+' days.</p>';
+  h+=toc(CHANGES.map(function(d,i){return ['rc'+i,fdate(d[0])+': '+d[1]]}));
+  CHANGES.forEach(function(d,i){h+='<h2 id="rc'+i+'">'+fdate(d[0])+'</h2><p><b>'+esc(d[1])+'</b></p><ul>'+d[2].map(function(x){return '<li>'+esc(x[0])+' <small>(<a href="#'+x[1]+'">'+esc(x[2])+'</a>)</small></li>'}).join('')+'</ul>'});
+  return h+footer();
+}

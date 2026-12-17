@@ -6,7 +6,7 @@ A fictional encyclopedia for the International Gridiron Association. Static site
 
 - `index.html` – page shell and sidebar
 - `style.css` – all styles
-- `js/` – scripts, loaded in order: `core`, `views`, `matches`, `confed`, `gov`, `cross`, `history`, `extra`, `n38`, `alltime`, `chrome`, `app`
+- `js/` – scripts, loaded in order: `core`, `views`, `matches`, `confed`, `gov`, `cross`, `history`, `extra`, `n38`, `alltime`, `changes`, `chrome`, `app`
   - `app.js` loads the data and holds the hash router, `route()`
   - `chrome.js` adds breadcrumbs, year strips, navboxes, categories and the sidebar highlight
   - `alltime.js` builds the all-time World Cup records and the "at the World Cup" team pages

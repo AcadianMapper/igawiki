@@ -47,6 +47,7 @@ function route(){
   else if(hsh==='iga-honours')h=viewHonours();
   else if(hsh==='iga-timeline')h=viewTimeline();
   else if(hsh==='iga-glossary')h=viewGlossary();
+  else if(hsh==='iga-changes')h=viewChanges();
   else if(hsh==='iga-annual')h=viewAnnIndex();
   else if(/^ann-\d+$/.test(hsh)&&EX.annual.some(function(x){return x.id===+hsh.slice(4)}))h=viewAnn(+hsh.slice(4));
   else if(hsh==='iga-series')h=viewSeriesIndex();

@@ -16,7 +16,7 @@ function viewHome(){
   oldTeams().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}).slice(0,10).forEach(function(t,i){h+='<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+AFTER34[t.name]+'</td></tr>'});
   h+='</table><p><a href="#iga-ranking">Full ranking</a></p>';
   h+='<h2>Did you know…</h2>'+didYouKnow();
-  h+='<h2>Explore</h2><ul><li><a href="#iga">About the IGA</a> and the <a href="#iga-rules">laws of international play</a></li><li><a href="#iga-records">Records and statistics</a> of the 2030 World Cup</li><li><a href="#iga-stadiums">Stadiums</a>, <a href="#iga-players">players</a> and every <a href="#iga-wc2030-groups">match report</a></li><li><a href="#iga-cups">Confederation championships</a></li></ul><h2>Browse</h2><p>Use the search box above or open the <a href="#iga-members">list of all member federations</a>, or <a href="#iga-random">read a random article</a>.</p>';
+  h+='<h2>Explore</h2><ul><li><a href="#iga-changes">Recent changes</a>: '+esc(CHANGES[0][1].toLowerCase())+' ('+fdate(CHANGES[0][0])+')</li><li><a href="#iga">About the IGA</a> and the <a href="#iga-rules">laws of international play</a></li><li><a href="#iga-records">Records and statistics</a> of the 2030 World Cup</li><li><a href="#iga-stadiums">Stadiums</a>, <a href="#iga-players">players</a> and every <a href="#iga-wc2030-groups">match report</a></li><li><a href="#iga-cups">Confederation championships</a></li></ul><h2>Browse</h2><p>Use the search box above or open the <a href="#iga-members">list of all member federations</a>, or <a href="#iga-random">read a random article</a>.</p>';
   return h+footer();
 }
 

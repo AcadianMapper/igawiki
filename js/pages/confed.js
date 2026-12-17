@@ -170,6 +170,7 @@ function viewBorn(t){
   h+='<p><b>'+esc(t.name)+'</b> is a '+esc(t.status.toLowerCase())+' member of the '+C(t.cur)+'. It joined the IGA as a separate federation in 2035, when the combined '+T(t.born)+' federation was divided into '+[t.name].concat(sib.map(function(x){return x.name})).sort().map(function(n){return T(n)}).join(', ')+'.</p>';
   h+=toc([['hi','History'],['co','Competitions']]);
   h+='<h2 id="hi">History</h2><p>Until 2034 the territory was represented by the '+T(t.born)+' federation, which joined the IGA in '+P.aff+'. That federation played in the 2032 '+esc(cupName(P.cur))+' and in qualifying for the <a href="#iga-wc2034-qual">2034 World Cup</a>. Its record is kept on its own page. '+esc(t.name)+' starts its own history in 2035 with a rating of '+t.rating+' points.</p>';
+  h+=dmLinks({t:t.name},'Controversies and politics');
   h+='<h2 id="co">Competitions</h2><p>The federation has not yet played a competition as a separate member.</p>';
   return h+footer();
 }
@@ -327,6 +328,7 @@ function viewTeam(t){
   var se=SERT[t.name]||[];
   if(se.length){var sw=se.filter(function(r){return (r.a===t.name?r.wa>r.wb:r.wb>r.wa)}).length;h+='<h2 id="se">Friendly series</h2><p>'+esc(t.name)+' has taken part in '+se.length+' series, winning '+sw+' and losing '+(se.length-sw)+'.</p>'+collapse('Show all '+se.length+' series','<table class="wt full"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>',se.length<=6)}
   if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and 2038, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
+  h+=dmLinks({t:t.name},'Controversies and politics');
   if(DATA.coaches[t.name]){
     var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null,capt=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];
     var sqd=DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}),poss=[];sqd.forEach(function(p){if(poss.indexOf(p.pos)<0)poss.push(p.pos)});

@@ -94,7 +94,7 @@ function viewConfModern(c){
   else h+='<p>The '+esc(name)+' was one of the eight confederations confirmed by the IGA in 2000. '+(founders.length?'Its founding members included '+founders.map(function(t){return T(t.name)}).join(', ')+'. ':'')+'Membership grew to '+m.length+' federations as the last countries affiliated.</p>';
   h+=collapse('Membership growth by year','<table class="wt"><tr><th>Year</th><th>Federations joined</th><th>Total</th></tr>'+growth+'</table>',false);
   h+='<h2 id="m">Member federations</h2><table class="wt full"><tr><th>Federation</th><th>Status</th><th>IGA rank</th><th>Joined</th><th>World Cups</th><th>Titles</th></tr>';
-  sorted.forEach(function(t){var a=wcApps(t.name),H=HN[t.name],tt=H?H.wc.length+H.cup.length+H.reg.length+H.ann.length+H.ser.length:0;h+='<tr><td class="l">'+T(t.name)+'</td><td class="c">'+esc(t.status)+'</td><td class="c">'+curRank(t.name)+'</td><td class="c">'+t.aff+'</td><td class="c">'+a.n+'</td><td class="c">'+tt+'</td></tr>'});
+  sorted.forEach(function(t){var a=wcApps(t.name),H=HN[t.name],tt=H?H.wc.length+H.cup.length+H.reg.length+H.ann.length+H.ser.length+H.x.length:0;h+='<tr><td class="l">'+T(t.name)+'</td><td class="c">'+esc(t.status)+'</td><td class="c">'+curRank(t.name)+'</td><td class="c">'+t.aff+'</td><td class="c">'+a.n+'</td><td class="c">'+tt+'</td></tr>'});
   h+='</table>';
   h+='<h2 id="wc">World Cup</h2><p>Current members of the '+c+' have qualified for '+rows.reduce(function(a,r){return a+r.q.length},0)+' World Cup places in total'+(wcTitles?' and won the title '+wcTitles+' time'+(wcTitles>1?'s':''):' without yet winning the title')+'.</p>';
   h+='<table class="wt full"><tr><th>Year</th><th>Teams</th><th>Best result</th><th>Best-placed member</th></tr>'+rows.map(function(r){return '<tr><td class="c"><a href="#'+r.link+'">'+r.y+'</a></td><td class="c">'+r.q.length+'</td><td class="l"'+(r.best&&r.best.f==='Champions'?' style="font-weight:700"':'')+'>'+(r.best?esc(r.best.f):'Did not qualify')+'</td><td class="l">'+(r.best?T(r.best.n):'–')+'</td></tr>'}).join('')+'</table>';
@@ -113,7 +113,7 @@ function viewConfModern(c){
   h+='<tr><td class="l"><a href="#iga-regional">Regional tournaments</a></td><td class="l">Played between neighbouring members</td><td class="l">'+rl.length+' editions</td></tr></table>';
   h+='<h3>Championship history</h3>'+collapse('Show previous winners',cupHist(c),false);
   if(rl.length)h+=collapse('Regional tournaments ('+rl.length+' editions)','<table class="wt full"><tr><th>Tournament</th><th>Year</th><th>Champions</th></tr>'+rl.map(function(r){return '<tr><td class="l"><a href="#reg-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(r.champ)+'</td></tr>'}).join('')+'</table>',false);
-  var hh=sorted.map(function(t){var H=HN[t.name];return H?{n:t.name,wc:H.wc.length,cup:H.cup.length,oth:H.reg.length+H.ann.length+H.ser.length}:null}).filter(Boolean).sort(function(a,b){return b.wc-a.wc||b.cup-a.cup||b.oth-a.oth}).slice(0,8);
+  var hh=sorted.map(function(t){var H=HN[t.name];return H?{n:t.name,wc:H.wc.length,cup:H.cup.length,oth:H.reg.length+H.ann.length+H.ser.length+H.x.length}:null}).filter(Boolean).sort(function(a,b){return b.wc-a.wc||b.cup-a.cup||b.oth-a.oth}).slice(0,8);
   h+='<h2 id="ho">Honours</h2>';
   if(hh.length)h+='<p>The most successful members, by titles won in any IGA competition:</p><table class="wt full"><tr><th>Federation</th><th>World Cup</th><th>Confederation</th><th>Regional, annual and series</th><th>Total</th></tr>'+hh.map(function(x){return '<tr><td class="l">'+T(x.n)+'</td><td class="c">'+x.wc+'</td><td class="c">'+x.cup+'</td><td class="c">'+x.oth+'</td><td class="c"><b>'+(x.wc+x.cup+x.oth)+'</b></td></tr>'}).join('')+'</table><p><a href="#iga-honours">All IGA honours</a></p>';
   else h+='<p>No member has won a title yet.</p>';
@@ -204,7 +204,7 @@ function teamHistory(t,tr,HN,wr){
     if(hosted.length)s2+=' It hosted the tournament in '+hosted.join(' and ')+'.';
     p.push(s2);
   }
-  var ct=HN?HN.cup.length+HN.reg.length+HN.ann.length+HN.ser.length:0;
+  var ct=HN?HN.cup.length+HN.reg.length+HN.ann.length+HN.ser.length+HN.x.length:0;
   if(ct)p.push('Elsewhere it has won '+ct+' other title'+(ct>1?'s':'')+' across confederation, regional, annual and series competitions.');
   if(tr&&tr.opp)p.push('Its most frequent opponent is '+T(tr.opp)+', whom it has met '+tr.oppn+' times in recorded matches.');
   return '<p>'+p.join(' ')+'</p>';
@@ -228,7 +228,7 @@ function rivalTable(n){
   return '<h3>Main rivalries</h3><table class="wt full"><tr><th>Opponent</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Last meeting</th></tr>'+L.map(function(r){return '<tr><td class="l">'+T(r.n)+'</td><td class="c">'+r.P+'</td><td class="c">'+r.W+'</td><td class="c">'+r.L+'</td><td class="c">'+r.PF+'</td><td class="c">'+r.PA+'</td><td class="c nw">'+fdate(r.last)+'</td></tr>'}).join('')+'</table><p><a href="#iga-h2h">Compare with another federation</a></p>';
 }
 function honoursTable(HN){
-  var cats=[['World Cup',HN.wc],['Confederation',HN.cup],['Regional',HN.reg],['Annual friendly championships',HN.ann],['Friendly series',HN.ser]],h='<table class="wt full"><tr><th>Competition</th><th>Titles</th><th>Years</th></tr>';
+  var cats=[['World Cup',HN.wc],['Confederation',HN.cup],['Regional',HN.reg],['Annual friendly championships',HN.ann],['Friendly series',HN.ser],['Cross-confederation',HN.x]],h='<table class="wt full"><tr><th>Competition</th><th>Titles</th><th>Years</th></tr>';
   cats.forEach(function(c){
     if(!c[1].length)return;
     var g={},ord_=[];c[1].forEach(function(lb){var m=lb.match(/^(\d{4}) (.+)$/),m2=lb.match(/^(.+) (\d{4})$/),nm,y;if(m){y=m[1];nm=m[2]}else if(m2){y=m2[2];nm=m2[1]}else{nm=lb;y=''}
@@ -304,7 +304,7 @@ function viewTeam(t){
     var seen={},uniq=star2.filter(function(p){if(seen[p.name])return false;seen[p.name]=1;return true});
     if(uniq.length)h+='<p>Players from this team in the statistical leaders: '+uniq.map(function(p){return esc(p.name)+' ('+p.pos+', '+p.pts+' points)'}).join(', ')+'.</p>';
   }
-  h+=(OPT[t.name]?pastStars(t.name):'')+crossSection(t.name);
+  h+=(OPT[t.name]?pastStars(t.name):'')+crossSection(t.name)+managersSection(t.name);
   if(t.cup&&t.cup!=='Did not enter'){
     var cu=DATA.cups[t.confed];
     h+='<h2 id="cup">Confederation championship</h2><p>At the <a href="#cup-'+t.confed+'">'+esc(cu.name)+' 2028</a> the team finished: <b>'+esc(t.cup.toLowerCase())+'</b>.</p>';

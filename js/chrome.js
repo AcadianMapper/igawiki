@@ -25,6 +25,10 @@ function crumbOf(hsh){
   else if(hsh.indexOf('cup-')===0){A('Confederation cups','iga-cups');A(DATA.cups[hsh.slice(4)].name,null)}
   else if(m=hsh.match(/^(nl|cc|sc)-(\w+)$/)){A('Confederation cups','iga-cups');A(m[2],'conf-'+m[2]);A(m[1]==='nl'?m[2]+' Nations League':m[1]==='cc'?m[2]+' Challenge Cup':m[2]+' Super Cup',null)}
   else if(m=hsh.match(/^reg-(\d+)$/)){A('Regional tournaments','iga-regional');A(EX.regional.filter(function(x){return x.id===+m[1]})[0].name,null)}
+  else if(m=hsh.match(/^stad-(\d+)$/)){A('Stadiums','iga-venues');A(HIST.s[+m[1]-1].n,null)}
+  else if(m=hsh.match(/^ref-(\d+)$/)){A('Referees','iga-referees');A(HIST.r.filter(function(x){return x.i===+m[1]})[0].name,null)}
+  else if(m=hsh.match(/^mgr-(\d+)$/)){A('Head coaches','iga-managers');A(MGR.filter(function(x){return x.id===+m[1]})[0].n,null)}
+  else if(m=hsh.match(/^vs-(.+)--(.+)$/)){A('Rivalries','iga-rivalries');A((BYSLUG[m[1]]||{}).name+' v '+(BYSLUG[m[2]]||{}).name,null)}
   else if(hsh==='iga-history'){A('History of the IGA',null)}
   else if(m=hsh.match(/^year-(\d{4})$/)){A('History of the IGA','iga-history');A(m[1],null)}
   else if(hsh==='iga-cross'){A('Cross-confederation tournaments',null)}
@@ -43,7 +47,7 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^wc-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',null)}
   else if(m=hsh.match(/^wcgroup-([A-L])$/)){A('2030 World Cup','iga-wc2030');A('Groups','iga-wc2030-groups');A('Group '+m[1],null)}
   else{
-    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
+    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-venues':'Stadiums','iga-onthisday':'On this day','iga-rivalries':'Rivalries','iga-referees':'Referees','iga-managers':'Head coaches','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
     if(/^iga-wc2030-/.test(hsh)||hsh==='iga-stadiums'||hsh==='iga-players'||hsh==='iga-records'){A('2030 World Cup','iga-wc2030')}
     if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12),null)}
     else if(/^iga-friendlies-/.test(hsh)){A('Friendlies','iga-friendlies');A(hsh.slice(15),null)}
@@ -178,6 +182,11 @@ function chrome(hsh){
     else if(/^gm-fr/.test(hsh))h2='iga-friendlies';
     else if(/^gm-sr/.test(hsh))h2='iga-series';
     else if(/^year-/.test(hsh))h2='iga-history';
+    else if(/^iga-onthisday/.test(hsh))h2='iga-onthisday';
+    else if(/^stad-/.test(hsh))h2='iga-venues';
+    else if(/^ref-/.test(hsh))h2='iga-referees';
+    else if(/^mgr-/.test(hsh))h2='iga-managers';
+    else if(/^vs-/.test(hsh))h2='iga-rivalries';
     else if(/^(ic|gc|xc)-|^gm-(ic|gc)\d/.test(hsh))h2='iga-cross';
     else if(/^series-/.test(hsh))h2='iga-series';
     else if(/^ann-/.test(hsh))h2='iga-annual';

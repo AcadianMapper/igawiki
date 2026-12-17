@@ -2,18 +2,18 @@
 function viewHome(){
   var h='<h1 class="t">Main Page</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   h+='<p><b>Welcome to IGAwiki</b>, the encyclopedia of the <b>International Gridiron Association</b> (IGA), the world governing body of gridiron football. The IGA has <b>'+nowTeams().length+' member federations</b> in nine confederations (eight until the UAFA split in two in 2031). Two territories were divided into separate members in 2035.</p>';
-  var N8=EX.next38.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3];
-  h+='<h2>Featured: 2038 IGA World Cup</h2>';
-  h+='<p>The <a href="#iga-wc2038">2038 IGA World Cup</a>, the tenth edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+' beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final, and '+T(N8.thirdTeam)+' finished third. '+T('Palestine')+' made its World Cup debut and reached the round of 32. See also the <a href="#iga-wc2038-qual">qualifying competition</a>, the <a href="#wcaw-2038">awards</a> and the <a href="#wcsq-2038">squads</a>.</p>';
-  h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. All ten winners are listed in the <a href="#iga-wchist">World Cup history</a>, and team and player records are in <a href="#iga-wcrecords">World Cup records and statistics</a>.</p>';
+  var N8=EX.next42.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3],DB=EX.next42.debuts;
+  h+='<h2>Featured: 2042 IGA World Cup</h2>';
+  h+='<p>The <a href="#iga-wc2042">2042 IGA World Cup</a>, the eleventh edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+' beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final, and '+T(N8.thirdTeam)+' finished third. A record <a href="#iga-wcdebuts">'+DB.length+' teams made their debut</a>, among them the hosts. See also the <a href="#iga-wc2042-qual">qualifying competition</a>'+(PO.aw['2042']?', the <a href="#wcaw-2042">awards</a> and the <a href="#wcsq-2042">squads</a>':'')+'.</p>';
+  h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. All '+E.length+' finals are listed in the <a href="#iga-wchist">World Cup history</a>, and team and player records are in <a href="#iga-wcrecords">World Cup records and statistics</a>.</p>';
   var wcN={};N8.teams.forEach(function(t){var c=TEAM[t].cur;wcN[c]=(wcN[c]||0)+1});
-  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>2038 World Cup teams</th><th>2036 championship winner</th></tr>';
-  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next38.cups[c];
-    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?'<a href="#cup2036-'+c+'">'+esc(cupName(c))+'</a>: '+T(cu.champ):'\u2013')+'</td></tr>';
+  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>2042 World Cup teams</th><th>2040 championship winner</th></tr>';
+  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next42.cups[c];
+    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?'<a href="#cup2040-'+c+'">'+esc(cupName(c))+'</a>: '+T(cu.champ):'\u2013')+'</td></tr>';
   });
   h+='</table><p>The <a href="#conf-UAFA">Union Africaine de Football Am\u00e9ricain</a> (UAFA) governed African gridiron until 2030. It split into the UGOA and the EAGU in 2031.</p>';
-  h+='<h2>Top of the IGA ranking (end of 2038)</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';
-  oldTeams().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}).slice(0,10).forEach(function(t,i){h+='<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+AFTER34[t.name]+'</td></tr>'});
+  h+='<h2>Top of the IGA ranking (end of '+LASTY+')</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';
+  oldTeams().filter(function(t){return !t.gone}).sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}).slice(0,10).forEach(function(t,i){h+='<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+AFTER34[t.name]+'</td></tr>'});
   h+='</table><p><a href="#iga-ranking">Full ranking</a></p>';
   h+='<h2>Did you know…</h2>'+didYouKnow();
   h+='<h2>Explore</h2><ul><li><a href="#iga-changes">Recent changes</a>: '+esc(CHANGES[0][1].toLowerCase())+' ('+fdate(CHANGES[0][0])+')</li><li><a href="#iga">About the IGA</a> and the <a href="#iga-rules">laws of international play</a></li><li><a href="#iga-wcrecords">World Cup records and statistics</a> since 2002</li><li><a href="#iga-venues">Stadiums</a>, <a href="#iga-managers">head coaches</a> and <a href="#iga-referees">referees</a></li><li><a href="#iga-onthisday">On this day</a> and a <a href="#iga-randommatch">random match</a></li><li><a href="#iga-cups">Confederation championships</a></li></ul><h2>Browse</h2><p>Use the search box above or open the <a href="#iga-members">list of all member federations</a>, or <a href="#iga-random">read a random article</a>.</p>';
@@ -103,8 +103,8 @@ function viewReg(id){
 }
 function viewFriendlies(y){
   var L=EX.friendlies.filter(function(f){return !y||f[0].slice(0,4)===y}),yrs=[];
-  for(var q=1998;q<=2038;q++)yrs.push(q);
-  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played on dates spread throughout the year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 1998 to 2034. ')+'Home team listed first.</p>';
+  for(var q=1998;q<=LASTY;q++)yrs.push(q);
+  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played on dates spread throughout the year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 1998 to '+LASTY+'. ')+'Home team listed first.</p>';
   if(!y){
     var by={};EX.friendlies.forEach(function(f){var k=f[0].slice(0,4);by[k]=(by[k]||0)+1});
     return h+'<table class="wt"><tr><th>Year</th><th>Friendlies</th></tr>'+yrs.map(function(a){return '<tr><td class="c"><a href="#iga-friendlies-'+a+'">'+a+'</a></td><td class="c">'+(by[a]||0)+'</td></tr>'}).join('')+'</table>'+footer();

@@ -8,7 +8,7 @@ function viewGov(){
   h+='</table><h2 id="cg">Congresses</h2><p>The congress has met every year since the founding of the IGA in 1997.</p><table class="wt full"><tr><th>Year</th><th>Host</th><th>Items</th></tr>';
   var firstY={};DATA.teams.forEach(function(t){if(t.confed!=='NONE')(firstY[t.aff]=firstY[t.aff]||[]).push(t.name)});
   GOV.cong.forEach(function(c){var it=[],pr=GOV.pres.filter(function(p){return p.from===c.y});if(pr.length)it.push('Election of '+esc(pr[0].n));if(c.y===1997)it.push('Founding of the IGA');
-    var n=(firstY[c.y]||[]).length;if(n&&c.y>1997)it.push(n+' new member'+(n>1?'s':'')+' admitted');if(c.y%4===2&&c.y>=2002&&c.y<=2038)it.push('World Cup year');
+    var n=(firstY[c.y]||[]).length;if(n&&c.y>1997)it.push(n+' new member'+(n>1?'s':'')+' admitted');if(c.y%4===2&&c.y>=2002&&c.y<=LASTY)it.push('World Cup year');
     if(c.y===2031)it.push('Split of the UAFA into UGOA and EAGU');if(c.y===2035)it.push('Caribbean Netherlands and Saint Helena split');
     h+='<tr><td>'+c.y+'</td><td class="l">'+T(c.host)+'</td><td class="l">'+(it.join('; ')||'Routine business')+'</td></tr>'});
   h+='</table><h2 id="ex">Executive Committee</h2><p>Between congresses the IGA is run by the <a href="#iga-committees">Executive Committee</a>, chaired by the president.</p>';
@@ -30,7 +30,7 @@ function viewDiscipline(){
 }
 function viewHoF(){
   var L=[];
-  PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=Math.max(last+4,last+4);if(y<=2038)L.push({i:i,p:p,c:c,n:hon.length,y:y})}});
+  PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=Math.max(last+4,last+4);if(y<=LASTY)L.push({i:i,p:p,c:c,n:hon.length,y:y})}});
   L.sort(function(a,b){return a.y-b.y||b.n-a.n||b.c.pts-a.c.pts});
   var h='<h1 class="t">IGA Hall of Fame</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA Hall of Fame</b> honours players of the World Cup. A player becomes eligible four years after his last tournament and is inducted if he won two or more World Cup awards or scored at least 120 points in the finals. Awards and points come from the eleven key players of each squad, so the list covers '+L.length+' players.</p>';
   h+='<div class="scroll"><table class="wt full"><tr><th>Inducted</th><th>Player</th><th>Pos.</th><th>Team</th><th>World Cups</th><th>Awards</th><th>Points</th></tr>'+L.map(function(x){return '<tr><td>'+x.y+'</td><td class="l">'+OP(x.i)+'</td><td>'+x.p.pos+'</td><td class="l">'+T(x.p.t)+'</td><td>'+x.p.e.map(function(e){return e[0]}).join(', ')+'</td><td>'+x.n+'</td><td>'+x.c.pts+'</td></tr>'}).join('')+'</table></div>';
@@ -167,7 +167,7 @@ function newBox(hsh){
     title='IGA World Cup';rows=[['Founded',2002],['Editions',E.length],['Frequency','Every four years'],['Teams','16, then 32, then 48'],['Most successful',T(tp)+' ('+ch[tp]+' titles)'],['Different champions',Object.keys(ch).length],['Latest champion',T(E[E.length-1].champ)+' ('+E[E.length-1].y+')'],['Latest host',T(E[E.length-1].host)]];
   }
   else if(m=hsh.match(/^iga-ranking(?:-(\d{4}))?$/)){
-    var y=m[1]?+m[1]:2038;if(y<1998||y>2038)return '';
+    var y=m[1]?+m[1]:LASTY;if(y<1998||y>LASTY)return '';
     var nm=Object.keys(RANKY[y]).sort(function(a,b){return RANKY[y][a]-RANKY[y][b]});
     title='End of '+y+' ranking';rows=[['Leader',T(nm[0])],['Rating',Math.round(rat(nm[0],y))],['Second',T(nm[1])],['Third',T(nm[2])],['Federations ranked',nm.length],['Method','Elo-style rating']];
   }
@@ -242,7 +242,8 @@ function ctxNavbox(hsh){
       ['Squads',E.map(function(e){return A('wcsq-'+e.y,e.y)}).join('')],
       ['2030 tournament',A('iga-wc2030','Overview')+A('iga-wc2030-qual','Qualification')+A('iga-wc2030-groups','Groups')+A('iga-wc2030-ko','Knockout')+A('iga-records','Records')+A('iga-stadiums','Stadiums')+A('iga-players','Players')],
       ['2034 tournament',A('iga-wc2034','Overview')+A('iga-wc2034-qual','Qualification')],
-      ['2038 tournament',A('iga-wc2038','Overview')+A('iga-wc2038-qual','Qualification')]
+      ['2038 tournament',A('iga-wc2038','Overview')+A('iga-wc2038-qual','Qualification')],
+      ['2042 tournament',A('iga-wc2042','Overview')+A('iga-wc2042-qual','Qualification')+A('iga-wcdebuts','Debutants')]
     ],true);
   }
   if(m=hsh.match(/^cup(?:\d{4}-|-)([A-Z]+)$/)||hsh.match(/^(?:gm-cup\d{4})([A-Z]+)-\d+$/)){
@@ -250,6 +251,7 @@ function ctxNavbox(hsh){
     if(DATA.cups[c])eds.push({k:'cup-'+c,y:2028,ch:DATA.cups[c].champ});
     if(EX.next.cups[c])eds.push({k:'cup2032-'+c,y:2032,ch:EX.next.cups[c].champ});
     if(EX.next38.cups[c])eds.push({k:'cup2036-'+c,y:2036,ch:EX.next38.cups[c].champ});
+    if(EX.next42.cups[c])eds.push({k:'cup2040-'+c,y:2040,ch:EX.next42.cups[c].champ});
     var oth='';if(EX.more[c]){var M=EX.more[c];oth+=A('nl-'+c,esc(c)+' Nations League');if(M.challenge)oth+=A('cc-'+c,esc(M.challenge.name));if(M.supercup)oth+=A('sc-'+c,esc(M.supercup.name))}
     out+=nbx(A('conf-'+c,esc(cname(c)))+' championship',[['Editions',eds.map(function(e){return A(e.k,e.y)}).join('')],['Champions',eds.map(function(e){return A(e.k,e.y+': '+esc(e.ch))}).join('')]].concat(oth?[['Other competitions',oth]]:[]),true);
   }
@@ -262,7 +264,7 @@ function ctxNavbox(hsh){
     out+=nbx(A('iga-series','Friendly series')+' '+s.year,[['Played in '+s.year,ss.map(function(x){return A('series-'+x.id,esc(x.name))}).join('')],[esc(s.name)+' winners',EX.series.filter(function(x){return x.name===s.name}).map(function(x){return A('series-'+x.id,x.year+': '+esc(x.winner))}).join('')]],true);
   }
   if(/^iga-friendlies(-\d{4})?$/.test(hsh)||/^gm-fr\d{4}-/.test(hsh)){
-    var yy=[];for(var q=1998;q<=2038;q++)yy.push(A('iga-friendlies-'+q,q));
+    var yy=[];for(var q=1998;q<=LASTY;q++)yy.push(A('iga-friendlies-'+q,q));
     out+=nbx(A('iga-friendlies','International friendlies'),[['By year',yy.join('')]],true);
   }
   if(/^(iga-cross|ic-\d{4}|gc-\d{4}|xc-\d+)$/.test(hsh)||/^gm-(ic|gc)\d/.test(hsh)){

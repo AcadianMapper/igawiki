@@ -1,5 +1,5 @@
 /* ---------------- all-time World Cup pages ---------------- */
-var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038],WCA=null;
+var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038,2042],WCA=null;
 function wcGames(y){
   var out=[];
   if(y===2030){DATA.games.forEach(function(g,i){out.push({y:y,st:g.stage==='Group'?'Group '+g.group:g.stage,a:g.a,b:g.b,pa:g.pa,pb:g.pb,ot:g.ot,lk:'match-'+i})});return out}
@@ -23,7 +23,7 @@ function wcPct(r){return r.p?(r.w/r.p*100).toFixed(1):'0.0'}
 function viewWCRecords(){
   var A=wcAll(),L=Object.keys(A.T).map(function(n){return A.T[n]});
   var h='<h1 class="t">IGA World Cup records and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<p>This article lists all-time team and player records of the <a href="#iga-wchist">IGA World Cup</a>, covering the '+WCYEARS.length+' editions from 2002 to 2038 and '+A.G.length.toLocaleString('en-US')+' matches. Records for a single edition are on each tournament\'s awards page, and the <a href="#iga-records">2030 records</a> have their own article.</p>';
+  h+='<p>This article lists all-time team and player records of the <a href="#iga-wchist">IGA World Cup</a>, covering the '+WCYEARS.length+' editions from 2002 to '+LASTY+' and '+A.G.length.toLocaleString('en-US')+' matches. Records for a single edition are on each tournament\'s awards page, and the <a href="#iga-records">2030 records</a> have their own article.</p>';
   h+=toc([['md','Medal table'],['tm','Team records'],['mt','Match records'],['pl','Player records']]);
   var md=L.filter(function(r){return r.g+r.s+r.b}).sort(function(a,b){return b.g-a.g||b.s-a.s||b.b-a.b||(a.n<b.n?-1:1)});
   h+='<h2 id="md">Medal table</h2><p>Places one to three at each edition. Third place has been decided by a play-off at every tournament.</p><table class="wt"><tr><th>Rank</th><th>Team</th><th>Champions</th><th>Runners-up</th><th>Third place</th><th>Total</th></tr>'+md.map(function(r,i){return '<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(r.n)+'</td><td class="c">'+r.g+'</td><td class="c">'+r.s+'</td><td class="c">'+r.b+'</td><td class="c"><b>'+(r.g+r.s+r.b)+'</b></td></tr>'}).join('')+'</table>';

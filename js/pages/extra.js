@@ -17,11 +17,11 @@ function stadLink(n,c){var id=STID[n+'|'+c];return id?'<a href="#stad-'+id+'">'+
 function scoreBlock(key,n,a,b){
   var S=SCR&&SCR[key]&&SCR[key][n];if(!S)return '<p><small>Player statistics are not recorded for this match.</small></p>';
   function ln(rows){return rows.length?rows.map(function(r){var p=[];if(r[1])p.push(r[1]+' TD');if(r[2])p.push(r[2]+' FG');if(r[3])p.push(r[3]+' extra point'+(r[3]>1?'s':''));if(r[4])p.push(r[4]+' two-point conversion'+(r[4]>1?'s':''));if(r[5])p.push(r[5]+' safety');return OP(r[0])+' ('+p.join(', ')+')'}).join('; '):'\u2013'}
-  return '<h2>Scoring summary</h2><table class="wt full"><tr><th>Team</th><th>Scorers</th></tr><tr><td class="l">'+T(a)+'</td><td class="l">'+ln(S[0])+'</td></tr><tr><td class="l">'+T(b)+'</td><td class="l">'+ln(S[1])+'</td></tr></table><p><small>'+(key==='wc2038'?'All scoring plays are recorded.':'Only scoring plays by the key players of each squad are recorded.')+'</small></p>';
+  return '<h2>Scoring summary</h2><table class="wt full"><tr><th>Team</th><th>Scorers</th></tr><tr><td class="l">'+T(a)+'</td><td class="l">'+ln(S[0])+'</td></tr><tr><td class="l">'+T(b)+'</td><td class="l">'+ln(S[1])+'</td></tr></table><p><small>'+(key==='wc2038'||key==='wc2042'?'All scoring plays are recorded.':'Only scoring plays by the key players of each squad are recorded.')+'</small></p>';
 }
 /* stadiums */
 function viewVenues(){
-  var h='<h1 class="t">Stadiums</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The '+HIST.s.length+' stadiums that have hosted IGA matches from 1998 to 2038, ordered by matches hosted. The <a href="#iga-stadiums">2030 World Cup stadiums</a> have their own page. Use the box to filter by stadium or city.</p><p><input id="vf" placeholder="Filter stadiums" style="padding:4px;width:260px"></p><div class="scroll"><table class="wt full" id="vt"><tr><th>Stadium</th><th>City</th><th>Capacity</th><th>Matches</th><th>Average crowd</th><th>Years</th></tr>';
+  var h='<h1 class="t">Stadiums</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The '+HIST.s.length+' stadiums that have hosted IGA matches from 1998 to '+LASTY+', ordered by matches hosted. The <a href="#iga-stadiums">2030 World Cup stadiums</a> have their own page. Use the box to filter by stadium or city.</p><p><input id="vf" placeholder="Filter stadiums" style="padding:4px;width:260px"></p><div class="scroll"><table class="wt full" id="vt"><tr><th>Stadium</th><th>City</th><th>Capacity</th><th>Matches</th><th>Average crowd</th><th>Years</th></tr>';
   h+=HIST.s.map(function(s){return '<tr><td class="l"><a href="#stad-'+s.id+'">'+esc(s.n)+'</a></td><td class="l">'+esc(s.c)+'</td><td class="c">'+s.cap.toLocaleString('en-US')+'</td><td class="c">'+s.m+'</td><td class="c">'+Math.round(s.att/s.m).toLocaleString('en-US')+'</td><td class="c">'+s.f+(s.l>s.f?'\u2013'+s.l:'')+'</td></tr>'}).join('')+'</table></div>';
   setTimeout(function(){var f=$('#vf');if(f)f.oninput=function(){var v=f.value.toLowerCase();[].slice.call($('#vt').rows).forEach(function(r,i){if(i)r.style.display=r.textContent.toLowerCase().indexOf(v)>=0?'':'none'})}},0);
   return h+footer();
@@ -61,10 +61,10 @@ function stRec(team,f,e){
   return r;
 }
 function mgrAll(p){var t={n:0,W:0,L:0,PF:0,PA:0};p.s.forEach(function(s){var r=stRec(s[0],s[1],s[2]);for(var k in t)t[k]+=r[k]});return t}
-function yr(f,e){return f+'\u2013'+(e>=2039?'present':e-1)}
+function yr(f,e){return f+'\u2013'+(e>LASTY?'present':e-1)}
 function viewMgr(id){
   var p=MGR.filter(function(x){return x.id===id})[0];if(!p)return null;
-  var tot=mgrAll(p),cur=p.s.filter(function(s){return s[2]>=2039})[0];
+  var tot=mgrAll(p),cur=p.s.filter(function(s){return s[2]>LASTY})[0];
   var h='<h1 class="t">'+esc(p.n)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   h+=box(esc(p.n),'',[['Born',p.b],['Confederation',C(p.c)],['Role','Head coach'],cur?['Current team',T(cur[0])]:null,['Teams managed',p.s.length],['Matches',tot.n],['Record',tot.W+'\u2013'+tot.L],['Win percentage',tot.n?(100*tot.W/tot.n).toFixed(1)+'%':'\u2013']]);
   h+='<p><b>'+esc(p.n)+'</b> (born '+p.b+') is a gridiron head coach. '+(cur?'He is the current head coach of '+T(cur[0])+', where he has been in charge since '+cur[1]+'. ':'He last coached '+T(p.s[p.s.length-1][0])+'. ')+'Over '+tot.n+' recorded matches his teams have won '+tot.W+' and lost '+tot.L+'.</p>';
@@ -74,8 +74,8 @@ function viewMgr(id){
 function viewMgrs(){
   var h='<h1 class="t">Head coaches</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Every national team has had a succession of head coaches since 1998. Each record covers all recorded matches: friendlies, series, regional and confederation tournaments, qualifying and World Cups. Names are invented.</p>';
   h+=toc([['cur','Current head coaches'],['win','Most successful']]);
-  var cur=MGR.filter(function(p){return p.s.some(function(s){return s[2]>=2039})});
-  h+='<h2 id="cur">Current head coaches ('+cur.length+')</h2><div class="scroll"><table class="wt full"><tr><th>Team</th><th>Coach</th><th>Since</th><th>Matches</th><th>Record</th></tr>'+cur.map(function(p){var s=p.s.filter(function(s){return s[2]>=2039})[0];return {p:p,s:s}}).sort(function(a,b){return a.s[0]<b.s[0]?-1:1}).map(function(x){var r=stRec(x.s[0],x.s[1],x.s[2]);return '<tr><td class="l">'+T(x.s[0])+'</td><td class="l"><a href="#mgr-'+x.p.id+'">'+esc(x.p.n)+'</a></td><td class="c">'+x.s[1]+'</td><td class="c">'+r.n+'</td><td class="c">'+r.W+'\u2013'+r.L+'</td></tr>'}).join('')+'</table></div>';
+  var cur=MGR.filter(function(p){return p.s.some(function(s){return s[2]>LASTY})});
+  h+='<h2 id="cur">Current head coaches ('+cur.length+')</h2><div class="scroll"><table class="wt full"><tr><th>Team</th><th>Coach</th><th>Since</th><th>Matches</th><th>Record</th></tr>'+cur.map(function(p){var s=p.s.filter(function(s){return s[2]>LASTY})[0];return {p:p,s:s}}).sort(function(a,b){return a.s[0]<b.s[0]?-1:1}).map(function(x){var r=stRec(x.s[0],x.s[1],x.s[2]);return '<tr><td class="l">'+T(x.s[0])+'</td><td class="l"><a href="#mgr-'+x.p.id+'">'+esc(x.p.n)+'</a></td><td class="c">'+x.s[1]+'</td><td class="c">'+r.n+'</td><td class="c">'+r.W+'\u2013'+r.L+'</td></tr>'}).join('')+'</table></div>';
   var L=MGR.map(function(p){return {p:p,t:mgrAll(p)}}).filter(function(x){return x.t.n>=30}).sort(function(a,b){return b.t.W-a.t.W}).slice(0,40);
   h+='<h2 id="win">Most successful</h2><p>The forty coaches with the most wins.</p><table class="wt full"><tr><th>Coach</th><th>Teams</th><th>Matches</th><th>Won</th><th>Lost</th><th>Win %</th></tr>'+L.map(function(x){return '<tr><td class="l"><a href="#mgr-'+x.p.id+'">'+esc(x.p.n)+'</a></td><td class="l">'+x.p.s.map(function(s){return T(s[0])}).join(', ')+'</td><td class="c">'+x.t.n+'</td><td class="c">'+x.t.W+'</td><td class="c">'+x.t.L+'</td><td class="c">'+(100*x.t.W/x.t.n).toFixed(1)+'%</td></tr>'}).join('')+'</table>';
   return h+footer();

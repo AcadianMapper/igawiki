@@ -2,7 +2,7 @@
 function viewWC2038(){
   var N=EX.next38.wc,P=EX.next38,f=N.ko[N.ko.length-1].games[0];
   var h='<h1 class="t">2038 IGA World Cup</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+=box('2038 IGA World Cup','',[['Host',T(N.host)],['Teams',48],['Edition','10 of 10'],['Champions',T(N.champ)],['Runners-up',T(N.runner)],['Third place',T(N.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])],['Debut','<a href="#'+TEAM.Palestine.slug+'">'+esc('Palestine')+'</a>']]);
+  h+=box('2038 IGA World Cup','',[['Host',T(N.host)],['Teams',48],['Edition','10 of '+WCYEARS.length],['Champions',T(N.champ)],['Runners-up',T(N.runner)],['Third place',T(N.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])],['Debut','<a href="#'+TEAM.Palestine.slug+'">'+esc('Palestine')+'</a>']]);
   h+='<p>The <b>2038 IGA World Cup</b> was the tenth edition of the tournament. It was held in '+T(N.host)+' with 48 teams. '+T(N.champ)+' won the title, beating '+T(N.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final. '+T(N.thirdTeam)+' finished third. '+T('Palestine')+' reached their first World Cup, reaching the '+palFinish().toLowerCase()+'. See also the <a href="#iga-wc2038-qual">qualifying competition</a> and the <a href="#iga-wchist">World Cup history</a>.</p>';
   h+=toc([['hv','Host selection'],['qt','Qualified teams'],['gs','Group stage'],['ko','Knockout stage'],['aw','Awards'],['vn','Venues and attendance']]);
   h+='<h2 id="hv">Host selection</h2><p>The IGA Congress voted on four bids. '+T(N.host)+' won the vote.</p><table class="wt"><tr><th>Bid</th><th>Votes</th></tr>'+P.hostvote.map(function(v){return '<tr><td class="l">'+T(v[0])+'</td><td class="c">'+v[1]+'</td></tr>'}).join('')+'</table>';

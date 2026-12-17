@@ -1,5 +1,11 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-17','The 2042 World Cup and a record 20 debutants',[
+ ['The 2042 World Cup in Portugal, the eleventh edition, with 20 first-time teams, the most at any World Cup (the old record was 17, in 2010).','iga-wc2042','2042 World Cup'],
+ ['2041 qualifying in all nine confederations and a new list of debutants at every World Cup.','iga-wcdebuts','World Cup debutants'],
+ ['Friendlies, friendly series, annual championships and regional tournaments for 2039 to 2042, the 2040 confederation championships, the 2039 Global Challenge and the 2041 Intercontinental Cup.','year-2040','2040 in the IGA'],
+ ['The IGA ranking, year pages and rating charts now run to 2042; the members created in 2035 are ranked from 2039.','iga-ranking','IGA ranking'],
+ ['2042 squads, per-match scoring and awards, IGA Forward Committee, congresses, rulings and head coaches to 2042.','wcaw-2042','2042 awards']]],
 ['2026-12-17','Logos, pictures and charts',[
  ['Emblems for the IGA, the nine confederations, every World Cup, the confederation cups and the cross-confederation competitions.','iga','About the IGA'],
  ['A new map of the nine confederations.','iga-members','Member federations'],

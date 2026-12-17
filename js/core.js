@@ -1,4 +1,4 @@
-var DATA=null,FLAGS=null,TEAM={},BYSLUG={},RANK={},fcache={};
+var LASTY=2042,DATA=null,FLAGS=null,TEAM={},BYSLUG={},RANK={},fcache={};
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function flagImg(code){

@@ -1,6 +1,6 @@
 /* ---------------- history: eras and year pages ---------------- */
 function hofList(){
-  var L=[];PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=last+4;if(y<=2035)L.push({i:i,y:y})}});
+  var L=[];PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=last+4;if(y<=2038)L.push({i:i,y:y})}});
   return L;
 }
 function cupChampsAt(y){

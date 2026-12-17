@@ -165,6 +165,7 @@ function viewBorn(t){
   var P=TEAM[t.born],sib=DATA.teams.filter(function(x){return x.born===t.born&&x!==t});
   var h='<h1 class="t">'+esc(t.name)+' national gridiron federation</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var rows=[['Confederation',C(t.cur)+' ('+esc(cname(t.cur))+')'],['Status',esc(t.status)],['Rating',t.rating+' points'],['Formerly part of',T(t.born)],['Affiliated to IGA as a separate member',t.aff]];
+  var cb=(MBYT[t.name]||[]).filter(function(x){return x.e>=2039})[0];if(cb)rows.push(['Head coach','<a href="#mgr-'+cb.p.id+'">'+esc(cb.p.n)+'</a> <small>(since '+cb.f+')</small>']);
   h+=box(esc(t.name),'<div style="font-size:0"><img alt="Flag of '+esc(t.name)+'" style="width:140px;border:1px solid var(--bd)" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FLAGS[t.flag])+'"></div>',rows);
   h+='<p><b>'+esc(t.name)+'</b> is a '+esc(t.status.toLowerCase())+' member of the '+C(t.cur)+'. It joined the IGA as a separate federation in 2035, when the combined '+T(t.born)+' federation was divided into '+[t.name].concat(sib.map(function(x){return x.name})).sort().map(function(n){return T(n)}).join(', ')+'.</p>';
   h+=toc([['hi','History'],['co','Competitions']]);
@@ -256,7 +257,8 @@ function viewTeam(t){
   rows.push(['Affiliated to IGA',t.aff]);
   var wrI=wcRows(t.name),apI=wrI.filter(function(x){return x.res}),bestI=null;apI.forEach(function(x){if(bestI===null||FINRANK[x.res]<FINRANK[bestI.res])bestI=x});
   var firstM=teamMatches(t.name).slice().sort(function(a,b){return a.d<b.d?-1:1})[0];
-  if(DATA.coaches[t.name]){var cap=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];var dc=DET.coaches&&DET.coaches[t.name];rows.push(['Head coach',esc(DATA.coaches[t.name])+(dc?' <small>(since '+dc.since+')</small>':'')]);rows.push(['Captain',PL(cap.id)])}
+  var cc=(MBYT[t.name]||[]).filter(function(x){return x.e>=2039})[0];if(cc)rows.push(['Head coach','<a href="#mgr-'+cc.p.id+'">'+esc(cc.p.n)+'</a> <small>(since '+cc.f+')</small>']);
+  if(DATA.coaches[t.name]){var cap=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];rows.push(['Captain (2030)',PL(cap.id)])}
   rows.push({h:'Competitions'});
   (function(){var a=wcApps(t.name);rows.push(['World Cup appearances',a.n+(a.ti?' ('+a.ti+' title'+(a.ti>1?'s':'')+')':'')])})();
   if(bestI)rows.push(['Best World Cup finish',esc(bestI.res)+' <small>('+bestI.y+')</small>']);
@@ -325,7 +327,7 @@ function viewTeam(t){
   if(DATA.coaches[t.name]){
     var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null,capt=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];
     var sqd=DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}),poss=[];sqd.forEach(function(p){if(poss.indexOf(p.pos)<0)poss.push(p.pos)});
-    h+='<h2 id="sq">Squad</h2><h3>Coaching staff</h3><table class="wt full"><tr><th>Role</th><th>Name</th><th>Details</th></tr><tr><td class="l">Head coach</td><td class="l">'+esc(DATA.coaches[t.name])+'</td><td class="l">'+(dc2?'Aged '+dc2.age+'; in charge since '+dc2.since+'; record '+cr[0]+' won, '+cr[1]+' lost':'\u2013')+'</td></tr><tr><td class="l">Captain</td><td class="l">'+PL(capt.id)+'</td><td class="l">'+esc(capt.pos)+', no. '+capt.num+'</td></tr></table>';
+    h+='<h2 id="sq">Squad</h2><h3>Coaching staff</h3><table class="wt full"><tr><th>Role</th><th>Name</th><th>Details</th></tr><tr><td class="l">Head coach (2030)</td><td class="l">'+esc(DATA.coaches[t.name])+'</td><td class="l">'+(dc2?'Aged '+dc2.age+'; in charge since '+dc2.since+'; record '+cr[0]+' won, '+cr[1]+' lost':'\u2013')+'</td></tr><tr><td class="l">Captain</td><td class="l">'+PL(capt.id)+'</td><td class="l">'+esc(capt.pos)+', no. '+capt.num+'</td></tr></table>';
     h+='<h3>Key players at the 2030 World Cup</h3><div class="pf"><button class="on" data-p="all">All</button>'+poss.map(function(p){return '<button data-p="'+p+'">'+p+'</button>'}).join('')+'</div><table class="wt full"><tr><th>No.</th><th>Player</th><th>Pos.</th><th>Age</th><th>Points</th><th>TD</th><th>FG</th></tr>'+sqd.map(function(p){return '<tr data-pos="'+p.pos+'"><td class="c">'+p.num+'</td><td class="l">'+PL(p.id)+'</td><td class="c">'+p.pos+'</td><td class="c">'+p.age+'</td><td class="c">'+p.pts+'</td><td class="c">'+p.td+'</td><td class="c">'+p.fg+'</td></tr>'}).join('')+'</table>';
   }
   return h+footer();

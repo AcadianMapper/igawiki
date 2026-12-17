@@ -108,14 +108,6 @@ function pagerFor(hsh){
   return '';
 }
 function pg(a,b){return '<div class="pager"><span>'+(a?'<a href="#'+a[0]+'">← '+esc(a[1])+'</a>':'')+'</span><span>'+(b?'<a href="#'+b[0]+'">'+esc(b[1])+' →</a>':'')+'</span></div>'}
-function dedupeFlags(root){
-  // Wikipedia style: in running text a team's flag appears only at its first mention in a paragraph
-  root.querySelectorAll('p,li,dd').forEach(function(p){
-    if(p.closest('table,.infobox,.nbx,#crumbs,.bk'))return;
-    var seen={};
-    p.querySelectorAll('a[href] > img.fl').forEach(function(im){var k=im.parentNode.getAttribute('href');if(seen[k])im.remove();else seen[k]=1});
-  });
-}
 function catsFor(hsh){
   var c=[];
   var m;
@@ -199,7 +191,7 @@ function chrome(hsh){
   var f=main.querySelector('footer');
   if(f)f.insertAdjacentHTML('beforebegin',extra);else main.insertAdjacentHTML('beforeend',extra);
   var h1b=main.querySelector('h1.t');document.title=(h1b?h1b.textContent:'IGAwiki')+' – IGAwiki';
-  dedupeFlags(main);buildToc();sortable(main);
+  buildToc();sortable(main);
   main.querySelectorAll('table.wt').forEach(function(tb){if(tb.closest('.scroll'))return;var w=document.createElement('div');w.className='scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb)});
   spy();
   (function(){

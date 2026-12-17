@@ -5,7 +5,7 @@ var CHANGES=[
  ['New all-time World Cup records: medal table, all-time team table, match records and career player leaders.','iga-wcrecords','World Cup records'],
  ['Every World Cup nation has its own "at the World Cup" page with its record, results and leading scorers.','wcteam-Palestine','Example: Palestine'],
  ['Search finds all ten World Cups, every World Cup player and head-to-head pages ("Mexico v Brazil").','iga-wchist','World Cup history'],
- ['Categories on most pages, plain year strips and flags shown once per paragraph.','iga-wc2038','2038 World Cup']]],
+ ['Categories on most pages and plain year strips.','iga-wc2038','2038 World Cup']]],
 ['2026-12-17','Squads, awards and coaches to 2038',[
  ['Every World Cup from 2002 to 2038 now has 28-man squads, adding the offensive line, a punter and backups to the eleven key players.','wcsq-2038','2038 squads'],
  ['2038 World Cup player awards, all-tournament team and statistical leaders.','wcaw-2038','2038 awards'],

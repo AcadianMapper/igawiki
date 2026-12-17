@@ -1,0 +1,31 @@
+# IGAwiki working notes
+
+## Repo and deploy
+- Clone: AcadianMapper/igawiki, branch main. Work on a branch and open a pull request; Pages update 1-2 minutes after merge.
+
+## Test method
+- Serve locally: python3 -m http.server 8766 in the repo folder.
+- Playwright on http://localhost:8766/index.html#route, reload, wait about 1.5 s, collect pageerror, check #main text for "undefined", "NaN", "No article". Phone check: viewport 390 px, scrollWidth must be 390.
+- JS syntax check: for f in js/*.js; do node --check $f; done
+- Team slugs are capitalised with hyphens, e.g. Canada, United-States.
+
+## Code layout (scripts load in this order)
+core, views, matches, then js/pages/ (confed, gov, cross, history, extra, n38, alltime, changes), then chrome, app.
+- js/app.js: loads every file in data/ (see README for what each holds) and route().
+- js/matches.js: buildAll() builds ALLM (every match) and the Elo replay; rat(name, year); honours(); compSpec(key) for match pages.
+- js/chrome.js: breadcrumbs, year strips, navboxes, sidebar highlight.
+- Match pages: route gm-<key>-<n>, data in data/matches/<type>/<key>.json (compPath() in js/views.js). Keys: wcYYYY, cupYYYYC, regN (regional/), frYYYY (friendlies/), srYYYY (series/), icYYYY, gcYYYY, qual2033C, qual2037C.
+- data/match-dates.json holds per-match dates for tournaments, used by ALLM.
+
+## Generators (in tools/; some also need the original /home/claude/map workspace files)
+All file locations come from tools/paths.py: P('extra.json') gives the new path for an old flat name, comp(key) gives a match file. Scripts still use the old names in comments and variable names.
+NEVER re-run (they overwrite data): more34.py, cycle34.py, early.py, wc.py, regional.py, export.py
+Safe to re-run (deterministic): past98.py, venues_past.py, players_old.py, venues34.py, cups_past.py, fs_past.py, cross.py, cross_venues.py, gov.py, scorers.py, mgr.py, hist_agg.py
+Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.json, governance.json and coaches.json from commit 9a5e5ac (old flat names inside that commit), so it is safe to re-run from the repo root; do not run players_old.py, scorers.py, gov.py or mgr.py again, they would drop this work.
+2035-2038 additions: wc38.py (2037 qualifying + 2038 World Cup, Palestine's rating arc), ext38.py (friendlies, series, annual, regional, 2036 cups, GC 2035, IC 2037), wc38_venues.py (match details), redate.py / redate_d.py (match dates).
+Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> hist_agg.py
+
+## Known limits
+- Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
+- Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
+- Head coach spells ending 2039 mean "present". Ratings for 1998-2025 are a reconstructed replay. Names are invented.

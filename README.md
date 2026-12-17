@@ -4,11 +4,32 @@ A fictional encyclopedia for the International Gridiron Association. Static site
 
 ## Layout
 
-- `index.html` – page shell and sidebar
-- `style.css` – all styles
-- `js/` – scripts, loaded in order: `core`, `views`, `matches`, `confed`, `gov`, `cross`, `history`, `extra`, `n38`, `alltime`, `changes`, `chrome`, `app`
-  - `app.js` loads the data and holds the hash router, `route()`
-  - `chrome.js` adds breadcrumbs, year strips, navboxes, categories and the sidebar highlight
-  - `alltime.js` builds the all-time World Cup records and the "at the World Cup" team pages
-- `*.json` – generated data (members, matches, players, governance, venues, ranking history, dates)
-- `d/` – per-tournament match details, one file per competition key (e.g. `d/wc2038.json`)
+```
+index.html            page shell and sidebar
+css/style.css         all styles
+js/                   core scripts, loaded in order: core, views, matches, (pages), chrome, app
+js/pages/             article builders: confed, gov, cross, history, extra, n38, alltime, changes
+data/                 site data (generated, see below)
+data/matches/<type>/  one file per competition: wc, cup, qual, regional, friendlies, series, ic, gc
+tools/                Python generators that write data/ (paths set in tools/paths.py)
+NOTES.md              working notes: test method, which generators are safe to re-run
+```
+
+## Data files
+
+| File | Contents |
+|---|---|
+| `members-and-wc2034.json` | Confederations, the 250 members, and the 2034 World Cup (groups, knockout, awards, cups, qualifying) |
+| `wc2034-details.json` | 2034 World Cup match details, squads, stadiums and coaches |
+| `flags.json` | Flag images by country code |
+| `matches-1998-2025.json` | Friendlies, regional cups, series and annual championships, 1998-2025 |
+| `matches-2026-2038.json` | The same for 2026-2038, plus 2038 World Cup cycle data |
+| `players.json` | Players and individual awards |
+| `coaches.json` | Head coaches and their spells |
+| `governance.json` | Presidents, committees, congresses and rulings |
+| `cross-confederation.json` | Cross-confederation events (IC, GC) and their pairings |
+| `venues-and-officials.json` | Stadium and referee records |
+| `match-index.json` | Index of every competition match file |
+| `match-dates.json` | Per-match dates |
+| `match-scorers.json` | Per-match scorers |
+| `home-stadiums.json` | Each team's home stadiums |

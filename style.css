@@ -64,11 +64,11 @@ details.col>div{padding:2px 8px 6px}
 table.wt td.nw{white-space:nowrap}
 .qs{white-space:nowrap;font-size:12px}
 table.wt.std td.l{width:100%}
-.estrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px;font-size:13px}
-.estrip b{margin-right:4px}
-.estrip a,.estrip span{border:1px solid var(--bd);background:var(--soft);padding:4px 10px;border-radius:2px}
-.estrip b{border:0;background:none;padding:0}
-.estrip span.on{background:var(--head);font-weight:700}
+.estrip{margin:8px 0 14px;padding:5px 10px;font-size:13px;line-height:1.9;background:var(--soft);border:1px solid var(--head)}
+.estrip b{margin-right:6px}
+.estrip a,.estrip span{white-space:nowrap}
+.estrip a+a::before,.estrip a+span::before,.estrip span+a::before,.estrip span+span::before{content:"\00b7";color:var(--muted);margin:0 7px;display:inline-block}
+.estrip span.on{font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:0 18px}.grid2>*{min-width:0}
 footer{margin-top:30px;border-top:1px solid var(--bd);padding-top:10px;color:var(--muted);font-size:12px}
 .red{color:#ba0000}

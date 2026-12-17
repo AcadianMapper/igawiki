@@ -176,6 +176,8 @@ function viewBorn(t){
 
 function hsh_(){return location.hash.slice(1)}
 var FINRANK={'Champions':0,'Runners-up':1,'Third place':2,'Fourth place':3,'Quarter-finals':4,'Round of 16':5,'Round of 32':6,'Group stage':7};
+function finPhrase(r){return r==='Champions'?'where it won the title':r==='Runners-up'?'where it finished as runners-up':r==='Third place'?'where it finished third':r==='Fourth place'?'where it finished fourth':r==='Group stage'?'where it went out in the group stage':'where it reached the '+esc(r.charAt(0).toLowerCase()+r.slice(1))}
+function cupFin36(c,n){var cu=EX.next38.cups[c];if(cu.champ===n)return 'Champions';if(cu.runner===n)return 'Runners-up';for(var i=cu.ko.length-1;i>=0;i--){if(cu.ko[i].games.some(function(g){return g[0]===n||g[1]===n}))return cu.ko[i].round}return 'Did not qualify'}
 function wcFinishIn(w,n){
   if(w.teams.indexOf(n)<0)return null;
   if(w.champ===n)return 'Champions';if(w.runner===n)return 'Runners-up';
@@ -262,13 +264,14 @@ function viewTeam(t){
   rows.push({h:'Competitions'});
   (function(){var a=wcApps(t.name);rows.push(['World Cup appearances',a.n+(a.ti?' ('+a.ti+' title'+(a.ti>1?'s':'')+')':'')])})();
   if(bestI)rows.push(['Best World Cup finish',esc(bestI.res)+' <small>('+bestI.y+')</small>']);
-  rows.push(['World Cup 2030',t.wc?esc(t.wc):'Did not qualify']);
-  if(t.confed!=='NONE')rows.push(['Confed. championship 2028',esc(t.cup||'Did not enter')]);
+  if(apI.length)rows.push(['World Cup record','<a href="#wcteam-'+t.slug+'">Full record</a>']);
+  rows.push(['World Cup 2038',esc(wcFinishIn(EX.next38.wc,t.name)||'Did not qualify')]);
+  if(EX.next38.cups[t.cur])rows.push([esc(t.cur)+' championship 2036',esc(cupFin36(t.cur,t.name))]);
   if(firstM)rows.push(['First recorded match',fdate(firstM.d)]);
   h+=box(esc(t.name),'<div style="font-size:0">'+(t.flag&&FLAGS[t.flag]?'<img alt="Flag of '+esc(t.name)+'" style="width:140px;border:1px solid var(--bd)" src="'+(fcache[t.flag]||(fcache[t.flag]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FLAGS[t.flag])))+'">':'')+'</div>',rows);
   var HN0=honours()[t.name],tr0=teamMatches(t.name).length?teamRecord(t.name):null;
   h+='<p><b>'+esc(t.name)+'</b> is a '+esc(t.status.toLowerCase())+' member of the '+C(t.cur)+(isNew(t)?' (it was unassigned until 2030)':'')+(RANK34[t.name]?' and is ranked '+ord(RANK34[t.name])+' in the IGA ranking with '+AFTER34[t.name]+' points (end of 2038).':'.');
-  if(t.wc)h+=' The team played at the <a href="#iga-wc2030">2030 IGA World Cup</a>, finishing as <b>'+esc(t.wc.toLowerCase())+'</b>.';
+  if(apI.length){var lw=apI[apI.length-1];h+=' Its most recent World Cup was <a href="#'+lw.link+'">in '+lw.y+'</a>, '+finPhrase(lw.res)+'.'}
   h+='</p>';
   h+='<h2 id="hi">History</h2>'+teamHistory(t,tr0,HN0,wcRows(t.name))+formStrip(t.name)+(HR[t.name]?rankHist(t.name):'');
   if(t.gone)h+='<p>From 2035 the federation is no longer a single member. It was divided into '+t.into.map(function(n){return T(n)}).join(', ')+', which are now separate members of the '+C(t.cur)+'. Everything on this page, including the 2032 and 2033 results, was achieved by the combined federation.</p>';
@@ -289,7 +292,7 @@ function viewTeam(t){
   function first(a){for(var i=0;i<a.length;i++)if(ids[a[i]])return a[i];return null}
   var tabs=[['hi','History'],[first(['wc','cup','reg']),'Competitions'],[first(['ho']),'Honours'],[first(['rc','mr']),'Records'],[first(['an','se','fr']),'Fixtures'],[first(['sq']),'Squad']].filter(function(x){return x[0]});
   h=h.replace('<h2 id="hi">','<div class="snav">'+tabs.map(function(x){return '<a href="#'+hsh_()+'" data-sc="'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div><h2 id="hi">');
-  h+='<h2 id="wc">World Cup</h2>'+(function(){var rr=wcRows(t.name);return '<table class="wt full"><tr><th>Year</th><th>Host</th><th>Result</th></tr>'+rr.map(function(x){return '<tr><td class="c"><a href="#'+x.link+'">'+x.y+'</a></td><td class="l">'+T(x.host)+(x.host===t.name?' <small>(hosts)</small>':'')+'</td><td class="l"'+(x.res==='Champions'?' style="font-weight:700"':!x.res?' style="color:var(--muted)"':'')+'>'+(x.res?esc(x.res):'Did not qualify')+'</td></tr>'}).join('')+'</table>'})();
+  h+='<h2 id="wc">World Cup</h2>'+(wcAll().T[t.name]?'<div class="hatnote">Main article: <a href="#wcteam-'+t.slug+'">'+esc(t.name)+' at the IGA World Cup</a></div>':'')+(function(){var rr=wcRows(t.name);return '<table class="wt full"><tr><th>Year</th><th>Host</th><th>Result</th></tr>'+rr.map(function(x){return '<tr><td class="c"><a href="#'+x.link+'">'+x.y+'</a></td><td class="l">'+T(x.host)+(x.host===t.name?' <small>(hosts)</small>':'')+'</td><td class="l"'+(x.res==='Champions'?' style="font-weight:700"':!x.res?' style="color:var(--muted)"':'')+'>'+(x.res?esc(x.res):'Did not qualify')+'</td></tr>'}).join('')+'</table>'})();
   if(q||t.name===DATA.host){
     var qb_='';
     if(t.name===DATA.host&&!q)qb_='<p>As hosts, the team qualified automatically.</p>';
@@ -408,7 +411,7 @@ function viewWCKo(){
 }
 function viewWCAwards(){
   var A=DATA.awards;
-  var h='<h1 class="t">2030 IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>All players are fictional. Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2.</p>';
+  var h='<h1 class="t">2030 IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2.</p>';
   h+='<h2>Awards</h2><table class="wt"><tr><th>Award</th><th>Player</th><th>Team</th></tr><tr><td class="l">Most valuable player</td><td class="l">'+esc(A.mvp.name)+'</td><td class="l">'+T(A.mvp.team)+'</td></tr><tr><td class="l">Top scorer</td><td class="l">'+esc(A.topPts[0].name)+'</td><td class="l">'+T(A.topPts[0].team)+'</td></tr><tr><td class="l">Best quarterback</td><td class="l">'+esc(A.topQb[0].name)+'</td><td class="l">'+T(A.topQb[0].team)+'</td></tr><tr><td class="l">Best defensive player</td><td class="l">'+esc(A.defp.name)+'</td><td class="l">'+T(A.defp.team)+'</td></tr></table>';
   h+='<h2>All-tournament team</h2><table class="wt"><tr><th>Pos.</th><th>Player</th><th>Team</th></tr>'+A.allt.map(function(x){return '<tr><td class="c">'+x[0]+'</td><td class="l">'+esc(x[1].name)+'</td><td class="l">'+T(x[1].team)+'</td></tr>'}).join('')+'</table>';
   h+='<h2>Top scorers</h2>'+statRows(A.topPts,[['Pts','pts'],['TD','td'],['FG','fg']]);

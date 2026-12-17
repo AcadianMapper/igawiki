@@ -173,7 +173,7 @@ function ordw(n){return ['','first','second','third','fourth','fifth','sixth','s
 function viewWC2034(){
   var N=EX.next.wc,f=N.ko[N.ko.length-1].games[0];
   var h='<h1 class="t">2034 IGA World Cup</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+=box('2034 IGA World Cup','',[['Host',T(N.host)],['Teams',48],['Edition','9 of 9'],['Champions',T(N.champ)],['Runners-up',T(N.runner)],['Third place',T(N.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
+  h+=box('2034 IGA World Cup','',[['Host',T(N.host)],['Teams',48],['Edition','9 of 10'],['Champions',T(N.champ)],['Runners-up',T(N.runner)],['Third place',T(N.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
   h+='<p>The <b>2034 IGA World Cup</b> was the ninth edition of the tournament and the first played with nine confederations. It was held in '+T(N.host)+' with 48 teams. '+T(N.champ)+' won the title, beating '+T(N.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final. '+T(N.thirdTeam)+' finished third. See also the <a href="#iga-wc2034-qual">qualifying competition</a> and the <a href="#iga-wchist">World Cup history</a>.</p>';
   h+=toc([['hv','Host selection'],['qt','Qualified teams'],['gs','Group stage'],['ko','Knockout stage'],['aw','Awards'],['vn','Venues and attendance']]);
   h+='<h2 id="hv">Host selection</h2><p>The IGA Congress voted on four bids. '+T(N.host)+' won the vote.</p><table class="wt"><tr><th>Bid</th><th>Votes</th></tr>'+EX.next.hostvote.map(function(v){return '<tr><td class="l">'+T(v[0])+'</td><td class="c">'+v[1]+'</td></tr>'}).join('')+'</table>';
@@ -248,7 +248,7 @@ function viewGM(key,n){
   var D=DX.c[key],g=D.g[n],v=D.v[g[1]],I=DX.idx,rf=I.refs[g[6]];
   h+=box(esc(ttl)+' '+esc(e.st),'',[['Competition','<a href="#'+lnk+'">'+esc(ttl)+'</a>'],['Stage',esc(e.st)],['Date',fdate(g[0])],['Stadium',stadLink(v.n,v.c)],['City',esc(v.c)],['Attendance',g[2].toLocaleString('en-US')],['Score',T(a)+' '+sc(pa,pb,ot)+' '+T(b)],['Kick-off',g[3]+' local'],['Weather',I.conds[g[4]]+(g[4]===6?'':', '+g[5]+' °C')],['Referee','<a href="#ref-'+g[6]+'">'+esc(rf)+'</a>'+' ('+T(I.refc[g[6]])+')']]);
   var win=pa>pb?a:b;
-  h+='<p>The <b>'+esc(a)+' vs '+esc(b)+'</b> match of the <a href="#'+lnk+'">'+esc(ttl)+'</a> ('+esc(e.st.toLowerCase())+') was played on '+fdate(g[0])+' at '+esc(v.n)+' in '+esc(v.c)+' in front of '+g[2].toLocaleString('en-US')+' spectators. '+T(win)+' won '+Math.max(pa,pb)+'–'+Math.min(pa,pb)+(ot?' in overtime':'')+'.</p>';
+  h+='<p>The <b>'+esc(a)+' vs '+esc(b)+'</b> match of the <a href="#'+lnk+'">'+esc(ttl)+'</a> ('+esc(/^Group /.test(e.st)?e.st:e.st.charAt(0).toLowerCase()+e.st.slice(1))+') was played on '+fdate(g[0])+' at '+esc(v.n)+' in '+esc(v.c)+' in front of '+g[2].toLocaleString('en-US')+' spectators. '+T(win)+' won '+Math.max(pa,pb)+'–'+Math.min(pa,pb)+(ot?' in overtime':'')+'.</p>';
   h+='<h2>Match report</h2><p>'+gmRecap(a,b,g[7],g[8],ot,e.st)+'</p>';
   var cols=['1','2','3','4'].concat(ot?['OT']:[]).concat(['Total']);
   h+='<h2>Scoring by quarter</h2><table class="wt"><tr><th>Team</th>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr><tr><td class="l">'+T(a)+'</td>'+g[7].map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+pa+'</b></td></tr><tr><td class="l">'+T(b)+'</td>'+g[8].map(function(x){return '<td class="c">'+x+'</td>'}).join('')+'<td class="c"><b>'+pb+'</b></td></tr></table>';
@@ -322,7 +322,7 @@ function viewOPlayer(i){
   if(c.fg)rows.push(['Field goals',c.fg]);if(c.ptd)rows.push(['TD passes',c.ptd]);if(c.ds)rows.push(['Defensive scores',c.ds]);
   if(hon.length){rows.push({h:'Honours'});rows.push(['Awards',hon.length+' ('+hon.slice(0,3).map(function(x){return esc(x.replace(' World Cup',''))}).join('; ')+(hon.length>3?'…':'')+')'])}
   h+=box(esc(p.n),flagImg(tm.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),rows);
-  h+='<p><b>'+esc(p.n)+'</b> (born '+born+') is a fictional '+POSN[p.pos]+' who played for <a href="#'+tm.slug+'">'+esc(p.t)+'</a> at '+(ys.length>1?ys.length+' IGA World Cups, between '+ys[0]+' and '+ys[ys.length-1]:'the '+ys[0]+' IGA World Cup')+'. '+(c.pts===0?'The player made '+c.g+' appearance'+(c.g===1?'':'s')+' in the finals'+(p.d?' as a member of the squad beyond the eleven key players':'')+' and did not score':'Over '+c.g+' matches the player scored '+c.pts+' points')+(c.td?', including '+c.td+' touchdowns':'')+(c.fg?(c.td?' and ':', including ')+c.fg+' field goals':'')+'.'+(c.ptd?' As quarterback '+esc(p.n)+' threw '+c.ptd+' touchdown passes.':'')+'</p>';
+  h+='<p><b>'+esc(p.n)+'</b> (born '+born+') is a '+POSN[p.pos]+' who played for <a href="#'+tm.slug+'">'+esc(p.t)+'</a> at '+(ys.length>1?ys.length+' IGA World Cups, between '+ys[0]+' and '+ys[ys.length-1]:'the '+ys[0]+' IGA World Cup')+'. '+(c.pts===0?'The player made '+c.g+' appearance'+(c.g===1?'':'s')+' in the finals'+(p.d?' as a member of the squad beyond the eleven key players':'')+' and did not score':'Over '+c.g+' matches the player scored '+c.pts+' points')+(c.td?', including '+c.td+' touchdowns':'')+(c.fg?(c.td?' and ':', including ')+c.fg+' field goals':'')+'.'+(c.ptd?' As quarterback '+esc(p.n)+' threw '+c.ptd+' touchdown passes.':'')+'</p>';
   if(hon.length)h+='<h2>Honours</h2><ul>'+hon.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
   h+='<h2>World Cup record</h2><table class="wt full"><tr><th>Tournament</th><th>Team result</th><th>No.</th><th>Matches</th><th>Points</th><th>TD</th><th>FG</th><th>TD passes</th></tr>'+p.e.map(function(e){var y=e[0],lk=wcLink(y);return '<tr><td class="c"><a href="#'+lk+'">'+y+'</a></td><td class="l">'+esc(opFinish(p.t,y))+'</td><td class="c">'+e[1]+'</td><td class="c">'+e[2]+'</td><td class="c">'+e[3]+'</td><td class="c">'+e[4]+'</td><td class="c">'+e[5]+'</td><td class="c">'+e[6]+'</td></tr>'}).join('')+'</table>';
   h+='<p>Squads: '+ys.map(function(y){return '<a href="#wcsq-'+y+'-'+tm.slug+'">'+y+'</a>'}).join(' \u00b7 ')+'.</p>';
@@ -337,7 +337,7 @@ function viewWCAw(y){
   var a=PO.aw[String(y)];if(!a)return '<h1 class="t">No article</h1>'+footer();
   function ent(i){return PO.p[i].e.filter(function(e){return e[0]===y})[0]}
   function lst(ids,cols){return '<table class="wt full"><tr><th>#</th><th>Player</th><th>Team</th>'+cols.map(function(c){return '<th>'+c[0]+'</th>'}).join('')+'</tr>'+ids.map(function(i,k){var e=ent(i);return '<tr><td class="c">'+(k+1)+'</td><td class="l">'+OP(i)+'</td><td class="l">'+T(PO.p[i].t)+'</td>'+cols.map(function(c){return '<td class="c">'+e[c[1]]+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
-  var h='<h1 class="t">'+y+' IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Part of the <a href="#'+wcLink(y)+'">'+y+' IGA World Cup</a>. All players are fictional. Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2. Each team named a squad of 28 players; see the <a href="#wcsq-'+y+'">'+y+' World Cup squads</a>.</p>';
+  var h='<h1 class="t">'+y+' IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Part of the <a href="#'+wcLink(y)+'">'+y+' IGA World Cup</a>. Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2. Each team named a squad of 28 players; see the <a href="#wcsq-'+y+'">'+y+' World Cup squads</a>.</p>';
   h+=awardsBlock(y).replace(/<p><a href="#wcaw[^]*$/,'');
   h+='<h2>All-tournament team</h2><table class="wt full"><tr><th>Pos.</th><th>Player</th><th>Team</th><th>Points</th></tr>'+a.allt.map(function(x){var e=ent(x[1]);return '<tr><td class="c">'+x[0]+'</td><td class="l">'+OP(x[1])+'</td><td class="l">'+T(PO.p[x[1]].t)+'</td><td class="c">'+e[3]+'</td></tr>'}).join('')+'</table>';
   h+='<h2>Top scorers</h2>'+lst(a.pts,[['Pts',3],['TD',4],['FG',5]]);
@@ -354,7 +354,7 @@ function viewWCEd(y){
   var w=EX.early.wc.filter(function(x){return x.year===y})[0];if(!w)return '<h1 class="t">No article</h1>'+footer();
   var f=w.ko[w.ko.length-1].games[0],k=EX.early.wc.indexOf(w)+1;
   var h='<h1 class="t">'+y+' IGA World Cup</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+=box(y+' IGA World Cup','',[['Host',T(w.host)],['Teams',w.n],['Edition',k+' of 9'],['Champions',T(w.champ)],['Runners-up',T(w.runner)],['Third place',T(w.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
+  h+=box(y+' IGA World Cup','',[['Host',T(w.host)],['Teams',w.n],['Edition',k+' of '+WCYEARS.length],['Champions',T(w.champ)],['Runners-up',T(w.runner)],['Third place',T(w.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
   h+='<p>The <b>'+y+' IGA World Cup</b> was the '+ordw(k)+' edition of the tournament. It was held in '+T(w.host)+' with '+w.n+' teams. '+T(w.champ)+' won the title, beating '+T(w.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final, and '+T(w.thirdTeam)+' finished third. See the <a href="#iga-wchist">World Cup history</a> for all editions.</p>';
   h+=toc([['gs','Group stage'],['ko','Knockout stage'],['aw','Awards'],['vn','Venues and attendance']]);
   var adv={};w.ko[0].games.forEach(function(g){adv[g[0]]=1;adv[g[1]]=1});
@@ -377,7 +377,8 @@ function viewGlossary(){
 function didYouKnow(){
   var G=DATA.games,f=[],big=G.slice().sort(function(a,b){return Math.abs(b.pa-b.pb)-Math.abs(a.pa-a.pb)})[0],att=G.slice().sort(function(a,b){return b.att-a.att})[0],H=honours(),best=Object.keys(H).sort(function(a,b){var x=H[a],y=H[b];return (y.wc.length+y.cup.length+y.reg.length+y.ann.length+y.ser.length+y.x.length)-(x.wc.length+x.cup.length+x.reg.length+x.ann.length+x.ser.length+x.x.length)})[0];
   f.push('... that the biggest win at the 2030 World Cup was <a href="#match-'+big.i+'">'+esc(big.a)+' '+sc(big.pa,big.pb,big.ot)+' '+esc(big.b)+'</a>?');
-  f.push('... that the biggest crowd at the World Cup was '+att.att.toLocaleString('en-US')+' for <a href="#match-'+att.i+'">'+esc(att.a)+' vs '+esc(att.b)+'</a>?');
+  (function(){var A=wcAll(),b=A.G.slice().sort(function(x,y){return Math.abs(y.pa-y.pb)-Math.abs(x.pa-x.pb)})[0];f.push('... that the largest winning margin in World Cup history is '+Math.abs(b.pa-b.pb)+' points, in <a href="#'+b.lk+'">'+esc(b.a)+' '+sc(b.pa,b.pb,b.ot)+' '+esc(b.b)+'</a> in '+b.y+'?')})();
+  f.push('... that the biggest crowd at the 2030 World Cup was '+att.att.toLocaleString('en-US')+' for <a href="#match-'+att.i+'">'+esc(att.a)+' vs '+esc(att.b)+'</a>?');
   f.push('... that '+TL(best)+' have won more IGA titles than any other federation (see <a href="#iga-honours">honours</a>)?');
   f.push('... that the IGA has recognised '+EX.regional.length+' regional tournaments and '+EX.friendlies.length+' friendlies?');
   var up=oldTeams().sort(function(a,b){return (AFTER[b.name]-b.rating)-(AFTER[a.name]-a.rating)})[0];
@@ -404,14 +405,14 @@ function viewWCSquads(y,slug){
     var t=BYSLUG[slug];if(!t||tms.indexOf(t.name)<0)return null;
     var L=sqList(y,t.name),res=opFinish(t.name,y);
     h='<h1 class="t">'+esc(t.name)+' squad, '+y+' World Cup</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-    h+='<p>'+T(t.name)+' named a squad of '+L.length+' players for the <a href="#'+lk+'">'+y+' IGA World Cup</a>'+(res?' and finished: '+esc(res.charAt(0).toLowerCase()+res.slice(1)):'')+'. Players marked <i>key</i> are the eleven tracked in the scoring records of earlier tournaments. All players are fictional.</p>';
+    h+='<p>'+T(t.name)+' named a squad of '+L.length+' players for the <a href="#'+lk+'">'+y+' IGA World Cup</a>.'+(res?' Result: '+esc(res)+'.':'')+' Players marked <i>key</i> are the eleven tracked in the scoring records of earlier tournaments.</p>';
     h+=sqTable(y,t.name);
     var ys=sqYears(t.name);
     h+='<p>Other squads: '+ys.filter(function(q){return q!==y}).map(function(q){return '<a href="#wcsq-'+q+'-'+slug+'">'+q+'</a>'}).join(' \u00b7 ')+' \u00b7 <a href="#wcsq-'+y+'">All '+y+' squads</a></p>';
     return h+'<p><a href="#'+t.slug+'">'+esc(t.name)+'</a></p>'+footer();
   }
   h='<h1 class="t">'+y+' IGA World Cup squads</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<p>Each of the '+tms.length+' teams at the <a href="#'+lk+'">'+y+' IGA World Cup</a> named a squad of 28 players: the eleven key players and seventeen others, including the offensive line and a punter. '+(y<2038?'Scoring records cover the eleven key players only, so the other members of the squad show appearances but no points.':'Every scoring play of the tournament is recorded, including those by players outside the eleven key positions.')+' All players are fictional.</p>';
+  h+='<p>Each of the '+tms.length+' teams at the <a href="#'+lk+'">'+y+' IGA World Cup</a> named a squad of 28 players: the eleven key players and seventeen others, including the offensive line and a punter. '+(y<2038?'Scoring records cover the eleven key players only, so the other members of the squad show appearances but no points.':'Every scoring play of the tournament is recorded, including those by players outside the eleven key positions.')+'</p>';
   h+=toc(tms.map(function(n,i){return ['s'+i,n]}));
   tms.forEach(function(n,i){h+='<h2 id="s'+i+'">'+esc(n)+'</h2><p><small><a href="#wcsq-'+y+'-'+TEAM[n].slug+'">Squad page</a> \u00b7 result: '+esc(opFinish(n,y)||'\u2013')+'</small></p>'+sqTable(y,n)});
   return h+footer();

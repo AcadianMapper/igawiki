@@ -11,6 +11,8 @@ function route(){
   else if(hsh==='iga-gov')h=viewGov();
   else if(hsh==='iga-committees')h=viewCommittees();
   else if(hsh==='iga-discipline')h=viewDiscipline();
+  else if(hsh==='iga-controversies')h=viewControversies();
+  else if(/^ctrv-[\w-]+$/.test(hsh)&&dmById(hsh.slice(5)))h=viewDrama(hsh.slice(5));
   else if(hsh==='iga-halloffame')h=viewHoF();
   else if(/^gm-\w+-\d+$/.test(hsh)){var gmm=hsh.match(/^gm-(\w+)-(\d+)$/);h=viewGM(gmm[1],+gmm[2])}
   else if(/^cup2032-\w+$/.test(hsh)&&EX.next.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8),2032);
@@ -99,6 +101,7 @@ function search(){
   EX.series.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'series-'+r.id])});
   EX.regional.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'reg-'+r.id])});
   DATA.stadiums.forEach(function(x){if(x.name.toLowerCase().indexOf(v)>=0||x.city.toLowerCase().indexOf(v)>=0)pages.push([x.name,'stadium-'+x.slug])});
+  DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
   ['UGOA','EAGU'].forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   Object.keys(EX.next38.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2036-'+c])});

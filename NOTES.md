@@ -30,3 +30,7 @@ Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
 - Head coach spells ending 2039 mean "present". Ratings for 1998-2025 are a reconstructed replay. Names are invented.
+
+## Pictures, logos and charts
+- `js/media.js` draws every logo, diagram and chart as SVG at page load from the data; no image files to regenerate except the map.
+- `tools/confed_map.js` redraws `img/confederation-map.svg` (safe: it only reads data). Run with `NODE_MODULES=<folder with world-atlas, d3-geo, topojson-client, i18n-iso-countries> node tools/confed_map.js`.

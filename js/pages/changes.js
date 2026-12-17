@@ -1,5 +1,11 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-17','Logos, pictures and charts',[
+ ['Emblems for the IGA, the nine confederations, every World Cup, the confederation cups and the cross-confederation competitions.','iga','About the IGA'],
+ ['A new map of the nine confederations.','iga-members','Member federations'],
+ ['Charts of World Cup medals, titles by confederation and points per match.','iga-wchist','World Cup history'],
+ ['Rating trends for every confederation and each nation\u2019s World Cup finishes by edition.','iga-ranking','IGA ranking'],
+ ['Stadium diagrams, a field diagram and running-score charts on match pages.','iga-rules','Laws of play']]],
 ['2026-12-17','Controversies and politics',[
  ['Eight new articles on scandals and disputes, collected in a list of IGA controversies.','iga-controversies','IGA controversies'],
  ['The Lima affair explains the 2012 resignation of President Zofia Lima.','ctrv-lima-affair','Lima affair'],

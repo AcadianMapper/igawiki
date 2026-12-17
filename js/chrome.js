@@ -47,7 +47,7 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^wc-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',null)}
   else if(m=hsh.match(/^wcgroup-([A-L])$/)){A('2030 World Cup','iga-wc2030');A('Groups','iga-wc2030-groups');A('Group '+m[1],null)}
   else{
-    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-venues':'Stadiums','iga-onthisday':'On this day','iga-rivalries':'Rivalries','iga-referees':'Referees','iga-managers':'Head coaches','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
+    var L={'iga':'About the IGA','iga-rules':'Laws of play','iga-members':'Member federations','iga-ranking':'IGA ranking','iga-cups':'Confederation cups','iga-regional':'Regional tournaments','iga-series':'Friendly series','iga-annual':'Annual friendlies','iga-friendlies':'Friendlies','iga-stadiums':'Stadiums','iga-players':'Players','iga-records':'Records and statistics','iga-wc2030':'2030 World Cup','iga-wchist':'World Cup history','iga-gov':'Presidents and congresses','iga-venues':'Stadiums','iga-onthisday':'On this day','iga-rivalries':'Rivalries','iga-referees':'Referees','iga-managers':'Head coaches','iga-committees':'Committees','iga-discipline':'Disciplinary rulings','iga-halloffame':'Hall of fame','iga-wc2034':'2034 World Cup','iga-wc2034-qual':'2034 qualifying','iga-wc2038':'2038 World Cup','iga-wc2038-qual':'2038 qualifying','iga-wc2030-groups':'Groups','iga-wc2030-ko':'Knockout stage','iga-wc2030-awards':'Awards','iga-wc2030-qual':'Qualification'};
     if(/^iga-wc2030-/.test(hsh)||hsh==='iga-stadiums'||hsh==='iga-players'||hsh==='iga-records'){A('2030 World Cup','iga-wc2030')}
     if(/^iga-ranking-\d{4}$/.test(hsh)){A('IGA ranking','iga-ranking');A(hsh.slice(12),null)}
     else if(/^iga-friendlies-/.test(hsh)){A('Friendlies','iga-friendlies');A(hsh.slice(15),null)}
@@ -58,9 +58,9 @@ function crumbOf(hsh){
 
 function famOf(hsh){
   var m,L,r;
-  if(/^wc-\d{4}$/.test(hsh)||hsh==='iga-wc2030'||hsh==='iga-wc2034'){
+  if(/^wc-\d{4}$/.test(hsh)||hsh==='iga-wc2030'||hsh==='iga-wc2034'||hsh==='iga-wc2038'){
     L=EX.early.wc.map(function(w){return {k:'wc-'+w.year,l:String(w.year),n:w.year+' World Cup'}});
-    L.push({k:'iga-wc2030',l:'2030',n:'2030 World Cup'});L.push({k:'iga-wc2034',l:'2034',n:'2034 World Cup'});
+    L.push({k:'iga-wc2030',l:'2030',n:'2030 World Cup'});L.push({k:'iga-wc2034',l:'2034',n:'2034 World Cup'});L.push({k:'iga-wc2038',l:'2038',n:'2038 World Cup'});
     return {title:'World Cups',list:L};
   }
   if(m=hsh.match(/^cup(?:(\d{4})-|-)([A-Z]+)$/)){
@@ -178,6 +178,7 @@ function chrome(hsh){
     if(t)h2='conf-'+t.cur;
     else if(/^wc-\d{4}$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)&&!/^gm-wc2034/.test(hsh))h2='iga-wchist';
     else if(/^gm-wc2034/.test(hsh))h2='iga-wc2034';
+    else if(/^gm-wc2038/.test(hsh))h2='iga-wc2038';
     else if(/^(reg|gm-reg)/.test(hsh))h2='iga-regional';
     else if(/^gm-fr/.test(hsh))h2='iga-friendlies';
     else if(/^gm-sr/.test(hsh))h2='iga-series';

@@ -186,7 +186,7 @@ function wcRows(n){
   var r=[],H=TEAM[n];
   EX.early.wc.forEach(function(w){r.push({y:w.year,host:w.host,res:wcFinishIn(w,n),link:'wc-'+w.year})});
   r.push({y:2030,host:DATA.host,res:H.wc||null,link:'iga-wc2030'});
-  var N=EX.next.wc;r.push({y:2034,host:N.host,res:wcFinishIn(N,n),link:'iga-wc2034'});
+  var N=EX.next.wc;r.push({y:2034,host:N.host,res:wcFinishIn(N,n),link:'iga-wc2034'});r.push({y:2038,host:EX.next38.wc.host,res:wcFinishIn(EX.next38.wc,n),link:'iga-wc2038'});
   return r;
 }
 function teamHistory(t,tr,HN,wr){
@@ -304,7 +304,7 @@ function viewTeam(t){
     var seen={},uniq=star2.filter(function(p){if(seen[p.name])return false;seen[p.name]=1;return true});
     if(uniq.length)h+='<p>Players from this team in the statistical leaders: '+uniq.map(function(p){return esc(p.name)+' ('+p.pos+', '+p.pts+' points)'}).join(', ')+'.</p>';
   }
-  h+=(OPT[t.name]?pastStars(t.name):'')+crossSection(t.name)+managersSection(t.name);
+  h+=(OPT[t.name]?pastStars(t.name):'')+palSection(t.name)+crossSection(t.name)+managersSection(t.name);
   if(t.cup&&t.cup!=='Did not enter'){
     var cu=DATA.cups[t.confed];
     h+='<h2 id="cup">Confederation championship</h2><p>At the <a href="#cup-'+t.confed+'">'+esc(cu.name)+' 2028</a> the team finished: <b>'+esc(t.cup.toLowerCase())+'</b>.</p>';

@@ -29,9 +29,9 @@ function viewDiscipline(){
 }
 function viewHoF(){
   var L=[];
-  PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=Math.max(last+4,last+4);if(y<=2035)L.push({i:i,p:p,c:c,n:hon.length,y:y})}});
+  PO.p.forEach(function(p,i){var c=opCareer(p),hon=opHonours(i),last=p.e[p.e.length-1][0];if(hon.length>=2||c.pts>=120){var y=Math.max(last+4,last+4);if(y<=2038)L.push({i:i,p:p,c:c,n:hon.length,y:y})}});
   L.sort(function(a,b){return a.y-b.y||b.n-a.n||b.c.pts-a.c.pts});
-  var h='<h1 class="t">IGA Hall of Fame</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA Hall of Fame</b> honours players of the World Cup. A player becomes eligible four years after his last tournament and is inducted if he won two or more World Cup awards or scored at least 120 points in the finals. Only the eleven key players of each squad are tracked, so the list covers '+L.length+' players.</p>';
+  var h='<h1 class="t">IGA Hall of Fame</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA Hall of Fame</b> honours players of the World Cup. A player becomes eligible four years after his last tournament and is inducted if he won two or more World Cup awards or scored at least 120 points in the finals. Awards and points come from the eleven key players of each squad, so the list covers '+L.length+' players.</p>';
   h+='<div class="scroll"><table class="wt full"><tr><th>Inducted</th><th>Player</th><th>Pos.</th><th>Team</th><th>World Cups</th><th>Awards</th><th>Points</th></tr>'+L.map(function(x){return '<tr><td>'+x.y+'</td><td class="l">'+OP(x.i)+'</td><td>'+x.p.pos+'</td><td class="l">'+T(x.p.t)+'</td><td>'+x.p.e.map(function(e){return e[0]}).join(', ')+'</td><td>'+x.n+'</td><td>'+x.c.pts+'</td></tr>'}).join('')+'</table></div>';
   return h+footer();
 }
@@ -119,7 +119,7 @@ function viewPlayer(id){
   return h+footer();
 }
 function viewPlayers(){
-  var h='<h1 class="t">List of 2030 World Cup players</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>All players are fictional. Each team lists its 11 key players.</p><table class="wt"><tr><th>Team</th><th>Players</th></tr>';
+  var h='<h1 class="t">List of 2030 World Cup players</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>All players are fictional. Each team lists its 11 key players; the full 28-man squads are on the <a href="#wcsq-2030">2030 World Cup squads</a> page.</p><table class="wt"><tr><th>Team</th><th>Players</th></tr>';
   DATA.field.forEach(function(t){h+='<tr><td class="l">'+T(t)+'</td><td class="l">'+DATA.players.filter(function(p){return p.team===t}).map(function(p){return PL(p.id)+' ('+p.pos+')'}).join(', ')+'</td></tr>'});
   return h+'</table>'+footer();
 }
@@ -213,7 +213,7 @@ function newBox(hsh){
   }
   else if(m=hsh.match(/^wcaw-(\d{4})$/)){
     var a=PO.aw[m[1]];if(!a)return '';
-    title=m[1]+' World Cup awards';rows=[['Tournament','<a href="#'+(+m[1]===2034?'iga-wc2034':'wc-'+m[1])+'">'+m[1]+' IGA World Cup</a>'],['Most valuable player',OP(a.mvp)],['Top scorer',OP(a.pts[0])+' ('+PO.p[a.pts[0]].t+')'],['Best quarterback',OP(a.qb[0])],['Best offence',T(a.off[0])],['Best defence',T(a.dfn[0])]];
+    title=m[1]+' World Cup awards';rows=[['Tournament','<a href="#'+wcLink(m[1])+'">'+m[1]+' IGA World Cup</a>'],['Most valuable player',OP(a.mvp)],['Top scorer',OP(a.pts[0])+' ('+PO.p[a.pts[0]].t+')'],['Best quarterback',OP(a.qb[0])],['Best offence',T(a.off[0])],['Best defence',T(a.dfn[0])]];
   }
   else return '';
   return box(esc(title),img,rows);
@@ -232,12 +232,13 @@ function chronoRows(hsh){
 function ctxNavbox(hsh){
   var m,out='';
   function A(k,l){return '<a href="#'+k+'">'+l+'</a>'}
-  if(/^(wc-\d{4}|iga-wc20(30|34|38)(-\w+)?|wcaw-\d{4}|wcgroup-[A-L]|opl-\d+|iga-wchist|iga-records|iga-stadiums|iga-players|match-\d+|pl-\d+)$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)||/^stadium-/.test(hsh)){
+  if(/^(wc-\d{4}|iga-wc20(30|34|38)(-\w+)?|wcaw-\d{4}|wcsq-\d{4}(-.+)?|wcgroup-[A-L]|opl-\d+|iga-wchist|iga-records|iga-stadiums|iga-players|match-\d+|pl-\d+)$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)||/^stadium-/.test(hsh)){
     var E=wcEds();
     out+=nbx(A('iga-wchist','IGA World Cup'),[
       ['Editions',E.map(function(e){return A(e.link,e.y)}).join('')],
       ['Champions',E.map(function(e){return A(e.link,e.y+': '+esc(e.champ))}).join('')],
       ['Awards',Object.keys(PO.aw).sort().map(function(y){return A(+y===2030?'iga-wc2030-awards':'wcaw-'+y,y)}).join('')+A('iga-wc2030-awards','2030')],
+      ['Squads',E.map(function(e){return A('wcsq-'+e.y,e.y)}).join('')],
       ['2030 tournament',A('iga-wc2030','Overview')+A('iga-wc2030-qual','Qualification')+A('iga-wc2030-groups','Groups')+A('iga-wc2030-ko','Knockout')+A('iga-records','Records')+A('iga-stadiums','Stadiums')+A('iga-players','Players')],
       ['2034 tournament',A('iga-wc2034','Overview')+A('iga-wc2034-qual','Qualification')],
       ['2038 tournament',A('iga-wc2038','Overview')+A('iga-wc2038-qual','Qualification')]

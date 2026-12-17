@@ -66,6 +66,7 @@ function route(){
   else if(/^pl-\d+$/.test(hsh)&&DATA.players[+hsh.slice(3)])h=viewPlayer(+hsh.slice(3));
   else if(/^opl-\d+$/.test(hsh)&&PO.p[+hsh.slice(4)])h=viewOPlayer(+hsh.slice(4));
   else if(/^wcaw-\d{4}$/.test(hsh)&&PO.aw[hsh.slice(5)])h=viewWCAw(+hsh.slice(5));
+  else if(/^wcsq-\d{4}(-.+)?$/.test(hsh)&&(h=viewWCSquads(+hsh.slice(5,9),hsh.slice(10)||null))){}
   else if(/^wcgroup-[A-L]$/.test(hsh))h=viewWCGroup(hsh.slice(8));
   else if(hsh==='iga-random'){var t=DATA.teams[Math.floor(Math.random()*DATA.teams.length)];location.hash=t.slug;return}
   else if(hsh.indexOf('conf-')===0&&DATA.confeds[hsh.slice(5)])h=viewConf(hsh.slice(5));

@@ -263,7 +263,7 @@ function cupAwards(key,year,games,champ,runner){
   games.forEach(function(g){[[g[0],g[2],g[3]],[g[1],g[3],g[2]]].forEach(function(x){pf[x[0]]=(pf[x[0]]||0)+x[1];pa[x[0]]=(pa[x[0]]||0)+x[2];n[x[0]]=(n[x[0]]||0)+1})});
   var seed=0;for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))%9973;
   function pick(team,pos,k){
-    var c=(OPT[team]||[]).filter(function(i){var p=PO.p[i];return pos.indexOf(p.pos)>=0&&p.e.some(function(e){return Math.abs(e[0]-year)<=6})});
+    var c=(OPT[team]||[]).filter(function(i){var p=PO.p[i];return !p.d&&(year>=2036||p.e[0][0]<2038)&&pos.indexOf(p.pos)>=0&&p.e.some(function(e){return Math.abs(e[0]-year)<=6})});
     return c.length?c[(seed+k*7)%c.length]:null;
   }
   var tn=Object.keys(pf),offT=tn.filter(function(t){return n[t]>=2}).sort(function(a,b){return pf[b]/n[b]-pf[a]/n[a]})[0],defT=tn.filter(function(t){return n[t]>=2}).sort(function(a,b){return pa[a]/n[a]-pa[b]/n[b]})[0];
@@ -300,7 +300,9 @@ function viewCup32(c,Y){
   return h+'<p><a href="#conf-'+c+'">'+esc(cname(c))+'</a> · <a href="#iga-cups">All confederation cups</a></p>'+footer();
 }
 
-var POSN={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',K:'kicker',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety'};
+var POSN={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',OL:'offensive lineman',K:'kicker',P:'punter',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety'};
+var POSO=['QB','RB','WR','TE','OL','K','P','DL','LB','CB','S'];
+function wcLink(y){y=+y;return y===2030?'iga-wc2030':y===2034?'iga-wc2034':y===2038?'iga-wc2038':'wc-'+y}
 function OP(i){var p=PO.p[i];return '<a href="#opl-'+i+'">'+esc(p.n)+'</a>'}
 function opBorn(p){if(p.p30!==null&&DET.players&&DET.players[p.p30])return +DET.players[p.p30].born.slice(0,4);return p.b}
 function opCareer(p){var r={g:0,pts:0,td:0,fg:0,ptd:0,ds:0};p.e.forEach(function(e){r.g+=e[2];r.pts+=e[3];r.td+=e[4];r.fg+=e[5];r.ptd+=e[6];r.ds+=e[7]});return r}
@@ -320,21 +322,22 @@ function viewOPlayer(i){
   if(c.fg)rows.push(['Field goals',c.fg]);if(c.ptd)rows.push(['TD passes',c.ptd]);if(c.ds)rows.push(['Defensive scores',c.ds]);
   if(hon.length){rows.push({h:'Honours'});rows.push(['Awards',hon.length+' ('+hon.slice(0,3).map(function(x){return esc(x.replace(' World Cup',''))}).join('; ')+(hon.length>3?'…':'')+')'])}
   h+=box(esc(p.n),flagImg(tm.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),rows);
-  h+='<p><b>'+esc(p.n)+'</b> (born '+born+') is a fictional '+POSN[p.pos]+' who played for <a href="#'+tm.slug+'">'+esc(p.t)+'</a> at '+(ys.length>1?ys.length+' IGA World Cups, between '+ys[0]+' and '+ys[ys.length-1]:'the '+ys[0]+' IGA World Cup')+'. Over '+c.g+' matches the player scored '+c.pts+' points'+(c.td?', including '+c.td+' touchdowns':'')+(c.fg?(c.td?' and ':', including ')+c.fg+' field goals':'')+'.'+(c.ptd?' As quarterback '+esc(p.n)+' threw '+c.ptd+' touchdown passes.':'')+'</p>';
+  h+='<p><b>'+esc(p.n)+'</b> (born '+born+') is a fictional '+POSN[p.pos]+' who played for <a href="#'+tm.slug+'">'+esc(p.t)+'</a> at '+(ys.length>1?ys.length+' IGA World Cups, between '+ys[0]+' and '+ys[ys.length-1]:'the '+ys[0]+' IGA World Cup')+'. '+(c.pts===0?'The player made '+c.g+' appearance'+(c.g===1?'':'s')+' in the finals'+(p.d?' as a member of the squad beyond the eleven key players':'')+' and did not score':'Over '+c.g+' matches the player scored '+c.pts+' points')+(c.td?', including '+c.td+' touchdowns':'')+(c.fg?(c.td?' and ':', including ')+c.fg+' field goals':'')+'.'+(c.ptd?' As quarterback '+esc(p.n)+' threw '+c.ptd+' touchdown passes.':'')+'</p>';
   if(hon.length)h+='<h2>Honours</h2><ul>'+hon.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
-  h+='<h2>World Cup record</h2><table class="wt full"><tr><th>Tournament</th><th>Team result</th><th>No.</th><th>Matches</th><th>Points</th><th>TD</th><th>FG</th><th>TD passes</th></tr>'+p.e.map(function(e){var y=e[0],lk=y===2030?'iga-wc2030':y===2034?'iga-wc2034':'wc-'+y;return '<tr><td class="c"><a href="#'+lk+'">'+y+'</a></td><td class="l">'+esc(opFinish(p.t,y))+'</td><td class="c">'+e[1]+'</td><td class="c">'+e[2]+'</td><td class="c">'+e[3]+'</td><td class="c">'+e[4]+'</td><td class="c">'+e[5]+'</td><td class="c">'+e[6]+'</td></tr>'}).join('')+'</table>';
+  h+='<h2>World Cup record</h2><table class="wt full"><tr><th>Tournament</th><th>Team result</th><th>No.</th><th>Matches</th><th>Points</th><th>TD</th><th>FG</th><th>TD passes</th></tr>'+p.e.map(function(e){var y=e[0],lk=wcLink(y);return '<tr><td class="c"><a href="#'+lk+'">'+y+'</a></td><td class="l">'+esc(opFinish(p.t,y))+'</td><td class="c">'+e[1]+'</td><td class="c">'+e[2]+'</td><td class="c">'+e[3]+'</td><td class="c">'+e[4]+'</td><td class="c">'+e[5]+'</td><td class="c">'+e[6]+'</td></tr>'}).join('')+'</table>';
+  h+='<p>Squads: '+ys.map(function(y){return '<a href="#wcsq-'+y+'-'+tm.slug+'">'+y+'</a>'}).join(' \u00b7 ')+'.</p>';
   if(p.p30!==null)h+='<p>See also: <a href="#pl-'+p.p30+'">2030 World Cup scoring log</a>.</p>';
   return h+'<p><a href="#'+tm.slug+'">'+esc(p.t)+'</a></p>'+footer();
 }
 function awardsBlock(y){
   var a=PO.aw[String(y)];if(!a)return '';
-  return '<h2 id="aw">Awards</h2><table class="wt full"><tr><th>Award</th><th>Winner</th></tr><tr><td class="l">Most valuable player</td><td class="l">'+OP(a.mvp)+', '+T(PO.p[a.mvp].t)+'</td></tr><tr><td class="l">Top scorer</td><td class="l">'+OP(a.pts[0])+', '+T(PO.p[a.pts[0]].t)+' ('+PO.p[a.pts[0]].e.filter(function(e){return e[0]===y})[0][3]+' points)</td></tr><tr><td class="l">Best quarterback</td><td class="l">'+OP(a.qb[0])+', '+T(PO.p[a.qb[0]].t)+'</td></tr><tr><td class="l">Best defensive player</td><td class="l">'+OP(a.df)+', '+T(PO.p[a.df].t)+'</td></tr><tr><td class="l">Best offence</td><td class="l">'+T(a.off[0])+' ('+a.off[1]+' points per match)</td></tr><tr><td class="l">Best defence</td><td class="l">'+T(a.dfn[0])+' ('+a.dfn[1]+' points allowed per match)</td></tr></table><p><a href="#wcaw-'+y+'">Full awards, all-tournament team and statistical leaders</a>.</p>';
+  return '<h2 id="aw">Awards</h2><table class="wt full"><tr><th>Award</th><th>Winner</th></tr><tr><td class="l">Most valuable player</td><td class="l">'+OP(a.mvp)+', '+T(PO.p[a.mvp].t)+'</td></tr><tr><td class="l">Top scorer</td><td class="l">'+OP(a.pts[0])+', '+T(PO.p[a.pts[0]].t)+' ('+PO.p[a.pts[0]].e.filter(function(e){return e[0]===y})[0][3]+' points)</td></tr><tr><td class="l">Best quarterback</td><td class="l">'+OP(a.qb[0])+', '+T(PO.p[a.qb[0]].t)+'</td></tr><tr><td class="l">Best defensive player</td><td class="l">'+OP(a.df)+', '+T(PO.p[a.df].t)+'</td></tr><tr><td class="l">Best offence</td><td class="l">'+T(a.off[0])+' ('+a.off[1]+' points per match)</td></tr><tr><td class="l">Best defence</td><td class="l">'+T(a.dfn[0])+' ('+a.dfn[1]+' points allowed per match)</td></tr></table><p><a href="#wcaw-'+y+'">Full awards, all-tournament team and statistical leaders</a> \u00b7 <a href="#wcsq-'+y+'">Squads</a>.</p>';
 }
 function viewWCAw(y){
   var a=PO.aw[String(y)];if(!a)return '<h1 class="t">No article</h1>'+footer();
   function ent(i){return PO.p[i].e.filter(function(e){return e[0]===y})[0]}
   function lst(ids,cols){return '<table class="wt full"><tr><th>#</th><th>Player</th><th>Team</th>'+cols.map(function(c){return '<th>'+c[0]+'</th>'}).join('')+'</tr>'+ids.map(function(i,k){var e=ent(i);return '<tr><td class="c">'+(k+1)+'</td><td class="l">'+OP(i)+'</td><td class="l">'+T(PO.p[i].t)+'</td>'+cols.map(function(c){return '<td class="c">'+e[c[1]]+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
-  var h='<h1 class="t">'+y+' IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Part of the <a href="#'+(y===2034?'iga-wc2034':'wc-'+y)+'">'+y+' IGA World Cup</a>. All players are fictional. Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2. Only the 11 key players of each squad are listed.</p>';
+  var h='<h1 class="t">'+y+' IGA World Cup awards and statistics</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Part of the <a href="#'+wcLink(y)+'">'+y+' IGA World Cup</a>. All players are fictional. Points: touchdown 6, kick 1, two-point try 2, field goal 3, safety 2. Each team named a squad of 28 players; see the <a href="#wcsq-'+y+'">'+y+' World Cup squads</a>.</p>';
   h+=awardsBlock(y).replace(/<p><a href="#wcaw[^]*$/,'');
   h+='<h2>All-tournament team</h2><table class="wt full"><tr><th>Pos.</th><th>Player</th><th>Team</th><th>Points</th></tr>'+a.allt.map(function(x){var e=ent(x[1]);return '<tr><td class="c">'+x[0]+'</td><td class="l">'+OP(x[1])+'</td><td class="l">'+T(PO.p[x[1]].t)+'</td><td class="c">'+e[3]+'</td></tr>'}).join('')+'</table>';
   h+='<h2>Top scorers</h2>'+lst(a.pts,[['Pts',3],['TD',4],['FG',5]]);
@@ -345,7 +348,7 @@ function viewWCAw(y){
 function pastStars(n){
   var L=(OPT[n]||[]).map(function(i){return {i:i,c:opCareer(PO.p[i])}}).sort(function(a,b){return b.c.pts-a.c.pts}).slice(0,10);
   if(!L.length)return '';
-  return collapse('World Cup players since 2002 (top 10 of '+OPT[n].length+' by career points)','<table class="wt full"><tr><th>Player</th><th>Pos.</th><th>World Cups</th><th>Points</th><th>TD</th></tr>'+L.map(function(x){var p=PO.p[x.i];return '<tr><td class="l">'+OP(x.i)+'</td><td class="c">'+p.pos+'</td><td class="l"><small>'+p.e.map(function(e){return e[0]}).join(', ')+'</small></td><td class="c">'+x.c.pts+'</td><td class="c">'+x.c.td+'</td></tr>'}).join('')+'</table>',false);
+  return collapse('World Cup players since 2002 (top 10 of '+OPT[n].length+' by career points)','<table class="wt full"><tr><th>Player</th><th>Pos.</th><th>World Cups</th><th>Points</th><th>TD</th></tr>'+L.map(function(x){var p=PO.p[x.i];return '<tr><td class="l">'+OP(x.i)+'</td><td class="c">'+p.pos+'</td><td class="l"><small>'+p.e.map(function(e){return e[0]}).join(', ')+'</small></td><td class="c">'+x.c.pts+'</td><td class="c">'+x.c.td+'</td></tr>'}).join('')+'</table><p>World Cup squads: '+sqYears(n).map(function(y){return '<a href="#wcsq-'+y+'-'+TEAM[n].slug+'">'+y+'</a>'}).join(' \u00b7 ')+'</p>',false);
 }
 function viewWCEd(y){
   var w=EX.early.wc.filter(function(x){return x.year===y})[0];if(!w)return '<h1 class="t">No article</h1>'+footer();
@@ -382,3 +385,34 @@ function didYouKnow(){
   return '<ul>'+f.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
 }
 
+
+/* ---------------- World Cup squads ---------------- */
+function sqYears(n){var y={};(OPT[n]||[]).forEach(function(i){PO.p[i].e.forEach(function(e){y[e[0]]=1})});return Object.keys(y).map(Number).sort()}
+function sqList(y,n){
+  var L=(OPT[n]||[]).filter(function(i){return PO.p[i].e.some(function(e){return e[0]===y})}).map(function(i){return {i:i,p:PO.p[i],e:PO.p[i].e.filter(function(e){return e[0]===y})[0]}});
+  L.sort(function(a,b){return POSO.indexOf(a.p.pos)-POSO.indexOf(b.p.pos)||(a.p.d?1:0)-(b.p.d?1:0)||a.e[1]-b.e[1]});return L;
+}
+function sqTable(y,n){
+  var L=sqList(y,n);
+  return '<div class="scroll"><table class="wt full"><tr><th>No.</th><th>Pos.</th><th>Player</th><th>Born</th><th>Matches</th><th>Points</th><th>TD</th><th>FG</th></tr>'+L.map(function(x){return '<tr><td class="c">'+x.e[1]+'</td><td class="c">'+x.p.pos+'</td><td class="l">'+OP(x.i)+(x.p.d?'':' <small>(key)</small>')+'</td><td class="c">'+opBorn(x.p)+'</td><td class="c">'+x.e[2]+'</td><td class="c">'+x.e[3]+'</td><td class="c">'+x.e[4]+'</td><td class="c">'+x.e[5]+'</td></tr>'}).join('')+'</table></div>';
+}
+function sqTeams(y){var t={};PO.p.forEach(function(p){if(p.e.some(function(e){return e[0]===y}))t[p.t]=1});return Object.keys(t).sort()}
+function viewWCSquads(y,slug){
+  var tms=sqTeams(y);if(!tms.length)return null;
+  var lk=wcLink(y),h;
+  if(slug){
+    var t=BYSLUG[slug];if(!t||tms.indexOf(t.name)<0)return null;
+    var L=sqList(y,t.name),res=opFinish(t.name,y);
+    h='<h1 class="t">'+esc(t.name)+' squad, '+y+' World Cup</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+    h+='<p>'+T(t.name)+' named a squad of '+L.length+' players for the <a href="#'+lk+'">'+y+' IGA World Cup</a>'+(res?' and finished: '+esc(res.charAt(0).toLowerCase()+res.slice(1)):'')+'. Players marked <i>key</i> are the eleven tracked in the scoring records of earlier tournaments. All players are fictional.</p>';
+    h+=sqTable(y,t.name);
+    var ys=sqYears(t.name);
+    h+='<p>Other squads: '+ys.filter(function(q){return q!==y}).map(function(q){return '<a href="#wcsq-'+q+'-'+slug+'">'+q+'</a>'}).join(' \u00b7 ')+' \u00b7 <a href="#wcsq-'+y+'">All '+y+' squads</a></p>';
+    return h+'<p><a href="#'+t.slug+'">'+esc(t.name)+'</a></p>'+footer();
+  }
+  h='<h1 class="t">'+y+' IGA World Cup squads</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+  h+='<p>Each of the '+tms.length+' teams at the <a href="#'+lk+'">'+y+' IGA World Cup</a> named a squad of 28 players: the eleven key players and seventeen others, including the offensive line and a punter. '+(y<2038?'Scoring records cover the eleven key players only, so the other members of the squad show appearances but no points.':'Every scoring play of the tournament is recorded, including those by players outside the eleven key positions.')+' All players are fictional.</p>';
+  h+=toc(tms.map(function(n,i){return ['s'+i,n]}));
+  tms.forEach(function(n,i){h+='<h2 id="s'+i+'">'+esc(n)+'</h2><p><small><a href="#wcsq-'+y+'-'+TEAM[n].slug+'">Squad page</a> \u00b7 result: '+esc(opFinish(n,y)||'\u2013')+'</small></p>'+sqTable(y,n)});
+  return h+footer();
+}

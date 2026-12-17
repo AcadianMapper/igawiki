@@ -38,7 +38,8 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^ann-(\d+)$/)){A('Annual friendlies','iga-annual');A(EX.annual.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^match-(\d+)$/)){var g=DATA.games[+m[1]];A('2030 World Cup','iga-wc2030');A(g.stage==='Group'?'Group '+g.group:g.stage,g.stage==='Group'?'wcgroup-'+g.group:'iga-wc2030-ko');A(g.a+' vs '+g.b,null)}
   else if(m=hsh.match(/^opl-(\d+)$/)){var op=PO.p[+m[1]],q2=tm(op.t);A('World Cup history','iga-wchist');A(q2[0],q2[1]);A(op.n,null)}
-  else if(m=hsh.match(/^wcaw-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',+m[1]===2034?'iga-wc2034':'wc-'+m[1]);A('Awards',null)}
+  else if(m=hsh.match(/^wcaw-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',wcLink(m[1]));A('Awards',null)}
+  else if(m=hsh.match(/^wcsq-(\d{4})(?:-(.+))?$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',wcLink(m[1]));if(m[2]&&BYSLUG[m[2]]){A('Squads','wcsq-'+m[1]);A(BYSLUG[m[2]].name,null)}else A('Squads',null)}
   else if(m=hsh.match(/^pl-(\d+)$/)){var p=DATA.players[+m[1]];A('2030 World Cup','iga-wc2030');A('Players','iga-players');var q=tm(p.team);A(q[0],q[1]);A(p.name,null)}
   else if(hsh.indexOf('stadium-')===0){A('2030 World Cup','iga-wc2030');A('Stadiums','iga-stadiums');A(DATA.stadiums.filter(function(x){return x.slug===hsh.slice(8)})[0].name,null)}
   else if(m=hsh.match(/^gm-(\w+)-(\d+)$/)){var sp3=compSpec(m[1]);if(sp3){A(sp3.title,sp3.link);var e3=sp3.G[+m[2]];if(e3)A(e3.r[0]+' vs '+e3.r[1],null)}else A('Match',null)}

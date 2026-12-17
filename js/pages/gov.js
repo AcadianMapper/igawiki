@@ -2,9 +2,9 @@
 function govP(p){return esc(p.n)+' ('+T(p.t)+')'}
 function viewGov(){
   var h='<h1 class="t">IGA presidents and congresses</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>International Gridiron Association</b> is governed by its member federations, which meet each year in a <b>congress</b>. The congress elects a president for a four-year term and approves the budget, new members and changes to the laws.</p>';
-  h+=toc([['pr','Presidents'],['cg','Congresses'],['ex','Executive Committee']]);
+  h+=toc([['pr','Presidents'],['cg','Congresses'],['ex','Executive Committee'],['ctrv','Controversies']]);
   h+='<h2 id="pr">Presidents</h2><table class="wt full"><tr><th>#</th><th>President</th><th>Federation</th><th>Term</th><th>Notes</th></tr>';
-  GOV.pres.forEach(function(p,i){var cur=p.to===null;h+='<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(p.n)+'</b></td><td class="l">'+T(p.t)+'</td><td>'+p.from+'–'+(cur?'present':p.to)+'</td><td class="l">'+(p.acting?'Acting president after the resignation of the previous holder':cur?'Incumbent':(i===0?'First president, elected at the founding congress':'Elected at the '+p.from+' congress'))+'</td></tr>'});
+  GOV.pres.forEach(function(p,i){var cur=p.to===null;h+='<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(p.n)+'</b></td><td class="l">'+T(p.t)+'</td><td>'+p.from+'–'+(cur?'present':p.to)+'</td><td class="l">'+(p.n==='Zofia Lima'?'Resigned in 2012; see <a href="#ctrv-lima-affair">Lima affair</a>':p.acting?'Acting president after the resignation of the previous holder':cur?'Incumbent':(i===0?'First president, elected at the founding congress':'Elected at the '+p.from+' congress'))+'</td></tr>'});
   h+='</table><h2 id="cg">Congresses</h2><p>The congress has met every year since the founding of the IGA in 1997.</p><table class="wt full"><tr><th>Year</th><th>Host</th><th>Items</th></tr>';
   var firstY={};DATA.teams.forEach(function(t){if(t.confed!=='NONE')(firstY[t.aff]=firstY[t.aff]||[]).push(t.name)});
   GOV.cong.forEach(function(c){var it=[],pr=GOV.pres.filter(function(p){return p.from===c.y});if(pr.length)it.push('Election of '+esc(pr[0].n));if(c.y===1997)it.push('Founding of the IGA');
@@ -12,6 +12,7 @@ function viewGov(){
     if(c.y===2031)it.push('Split of the UAFA into UGOA and EAGU');if(c.y===2035)it.push('Caribbean Netherlands and Saint Helena split');
     h+='<tr><td>'+c.y+'</td><td class="l">'+T(c.host)+'</td><td class="l">'+(it.join('; ')||'Routine business')+'</td></tr>'});
   h+='</table><h2 id="ex">Executive Committee</h2><p>Between congresses the IGA is run by the <a href="#iga-committees">Executive Committee</a>, chaired by the president.</p>';
+  h+=dmLinks({gov:1},'Controversies')+'<p>See also <a href="#ctrv-presidential-elections">IGA presidential elections</a> and the <a href="#iga-controversies">list of controversies</a>.</p>';
   return h+footer();
 }
 function viewCommittees(){
@@ -21,7 +22,7 @@ function viewCommittees(){
   return h+footer();
 }
 function viewDiscipline(){
-  var h='<h1 class="t">Disciplinary rulings</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The Disciplinary Committee has published '+GOV.cases.length+' rulings since 1999. Cases are invented for the simulation.</p>';
+  var h='<h1 class="t">Disciplinary rulings</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The Disciplinary Committee has published '+GOV.cases.length+' rulings since 1999. Cases are invented for the simulation. Larger affairs, such as the <a href="#ctrv-noumea-fixing">Nouméa spot-fixing scandal</a> and the <a href="#ctrv-england-bids">2022 and 2026 bidding scandal</a>, are covered in the <a href="#iga-controversies">list of controversies</a>.</p>';
   var types={};GOV.cases.forEach(function(c){types[c.type]=(types[c.type]||0)+1});
   h+='<h2>Rulings by type</h2><table class="wt"><tr><th>Type</th><th>Cases</th></tr>'+Object.keys(types).sort(function(a,b){return types[b]-types[a]}).map(function(k){return '<tr><td class="l">'+esc(k)+'</td><td>'+types[k]+'</td></tr>'}).join('')+'</table>';
   h+='<h2>All rulings</h2><div class="scroll"><table class="wt full"><tr><th>Year</th><th>Federation</th><th>Offence</th><th>Finding</th><th>Sanction</th></tr>'+GOV.cases.map(function(c){return '<tr><td>'+c.y+'</td><td class="l">'+T(c.t)+'</td><td class="l">'+esc(c.type)+'</td><td class="l">'+esc(c.detail.charAt(0).toUpperCase()+c.detail.slice(1))+'.</td><td class="l">'+esc(c.sanction.charAt(0).toUpperCase()+c.sanction.slice(1))+'.</td></tr>'}).join('')+'</table></div>';

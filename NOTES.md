@@ -10,7 +10,8 @@
 - Team slugs are capitalised with hyphens, e.g. Canada, United-States.
 
 ## Code layout (scripts load in this order)
-core, views, matches, then js/pages/ (confed, gov, cross, history, extra, n38, alltime, changes), then chrome, app.
+core, views, matches, then js/pages/ (confed, gov, cross, history, extra, n38, alltime, changes, drama), then chrome, app.
+- js/pages/drama.js: controversies (routes iga-controversies and ctrv-<id>). Article text is in the DRAMA object at the top; [[Team]] links a team, [[#route|label]] links a page, '''bold'''. dmLinks({y}|{t}|{gov}) lists related articles on year, team and governance pages.
 - js/app.js: loads every file in data/ (see README for what each holds) and route().
 - js/matches.js: buildAll() builds ALLM (every match) and the Elo replay; rat(name, year); honours(); compSpec(key) for match pages.
 - js/chrome.js: breadcrumbs, year strips, navboxes, sidebar highlight.

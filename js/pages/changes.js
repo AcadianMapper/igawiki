@@ -6,6 +6,12 @@ var CHANGES=[
  ['Charts of World Cup medals, titles by confederation and points per match.','iga-wchist','World Cup history'],
  ['Rating trends for every confederation and each nation\u2019s World Cup finishes by edition.','iga-ranking','IGA ranking'],
  ['Stadium diagrams, a field diagram and running-score charts on match pages.','iga-rules','Laws of play']]],
+['2026-12-17','Controversies and politics',[
+ ['Eight new articles on scandals and disputes, collected in a list of IGA controversies.','iga-controversies','IGA controversies'],
+ ['The Lima affair explains the 2012 resignation of President Zofia Lima.','ctrv-lima-affair','Lima affair'],
+ ['Results of every presidential election, including the disputed 2029 vote.','ctrv-presidential-elections','Presidential elections'],
+ ['The bidding scandal behind England\'s back-to-back World Cups, the split of the UAFA, the 2035 membership dispute, Palestine\'s membership history, the Nouméa spot-fixing case and the 2027 Global Challenge boycott.','ctrv-uafa-split','Split of the UAFA'],
+ ['Year, governance and team pages link to the controversies that involve them.','year-2031','Example: 2031']]],
 ['2026-12-17','Main page and records brought up to 2038',[
  ['The main page features the 2038 World Cup, with 2038 World Cup teams and 2036 champions for each confederation.','home','Main page'],
  ['New all-time World Cup records: medal table, all-time team table, match records and career player leaders.','iga-wcrecords','World Cup records'],

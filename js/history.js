@@ -10,6 +10,7 @@ function cupChampsAt(y){
     if(e)o.push([c,e.champ,e.runner,'cup'+y+'-'+c]);
     else if(y===2028&&DATA.cups[c])o.push([c,DATA.cups[c].champ,DATA.cups[c].runner,'cup-'+c]);
     else if(y===2032&&EX.next.cups[c])o.push([c,EX.next.cups[c].champ,EX.next.cups[c].runner,'cup2032-'+c]);
+    else if(y===2036&&EX.next38.cups[c])o.push([c,EX.next38.cups[c].champ,EX.next38.cups[c].runner,'cup2036-'+c]);
   });
   return o;
 }
@@ -50,19 +51,19 @@ function viewYear(y){
   if(an.length)cp+='<li>Annual friendly championships: '+an.map(function(x){return '<a href="#ann-'+x[0].id+'">'+esc(x[0].name)+'</a> ('+T(x[1].champ)+')'}).join(', ')+'.</li>';
   if(fr.length)cp+='<li><a href="#iga-friendlies-'+y+'">'+fr.length+' international friendlies</a> were played.</li>';
   if(cp)h+='<h2 id="comp">Competitions</h2><ul>'+cp+'</ul>';
-  if(y>=1998&&y<=2034){var nm=Object.keys(RANKY[y]).sort(function(a,b){return RANKY[y][a]-RANKY[y][b]});h+='<h2 id="rk">Ranking</h2><p>At the end of the year the <a href="#'+(y===2034?'iga-ranking':'iga-ranking-'+y)+'">IGA ranking</a> was led by '+T(nm[0])+', followed by '+T(nm[1])+' and '+T(nm[2])+'.</p>'}
+  if(y>=1998&&y<=2038){var nm=Object.keys(RANKY[y]).sort(function(a,b){return RANKY[y][a]-RANKY[y][b]});h+='<h2 id="rk">Ranking</h2><p>At the end of the year the <a href="#'+(y===2038?'iga-ranking':'iga-ranking-'+y)+'">IGA ranking</a> was led by '+T(nm[0])+', followed by '+T(nm[1])+' and '+T(nm[2])+'.</p>'}
   return h+footer();
 }
 function viewHistory(){
   var h='<h1 class="t">History of the IGA</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var E=wcEds(),ch={};E.forEach(function(e){ch[e.champ]=(ch[e.champ]||0)+1});var top=topOf(ch,1)[0];
   h+='<p>The <b>International Gridiron Association</b> was founded in 1997 and has grown to '+nowTeams().length+' member federations in nine confederations. This page follows its history from the founding congress to the ninth World Cup. Each year also has its own page, linked from the table at the end.</p>';
-  h+=toc([['e1','Founding (1997–2001)'],['e2','First World Cups (2002–2012)'],['e3','Consolidation (2013–2025)'],['e4','Global game (2026–2034)'],['e5','Years']]);
+  h+=toc([['e1','Founding (1997–2001)'],['e2','First World Cups (2002–2012)'],['e3','Consolidation (2013–2025)'],['e4','Global game (2026–2038)'],['e5','Years']]);
   var f97=DATA.teams.filter(function(t){return t.aff===1997&&t.confed!=='NONE'}).length;
   h+='<h2 id="e1">Founding (1997–2001)</h2><p>The IGA was founded at a congress in 1997 by '+f97+' federations, led by '+T(GOV.pres[0].t)+'’s '+esc(GOV.pres[0].n)+' as the first president. Members were organised into regional confederations and joined in waves: '+membersAt(1997)+' at the end of 1997, '+membersAt(1998)+' in 1998, '+membersAt(1999)+' in 1999 and '+membersAt(2000)+' in 2000. The <a href="#iga-rules">laws of international play</a>, the <a href="#iga-committees">Executive, Laws and Disciplinary committees</a> and the first friendlies date from this period.</p>';
   h+='<h2 id="e2">First World Cups (2002–2012)</h2><p>The first <a href="#wc-2002">IGA World Cup</a> was played in 2002 in '+T(E[0].host)+' with 16 teams, and '+T(E[0].champ)+' won it. The first <a href="#iga-cups">confederation championships</a> followed in 2004, and in 2005 the <a href="#ic-2005">Intercontinental Cup</a> and the first <a href="#iga-cross">champions’ cups</a> brought continental champions together. The <a href="#gc-2007">Global Challenge</a> began in 2007. The World Cup grew to 32 teams in 2010, when '+T(E[2].champ)+' won in '+T(E[2].host)+'; the <a href="#iga-halloffame">Hall of Fame</a> opened the same year.</p>';
   h+='<h2 id="e3">Consolidation (2013–2025)</h2><p>The tournaments settled into a four-year rhythm. '+T(E[3].champ)+' won the 2014 World Cup, '+T(E[4].champ)+' the 2018 edition in '+T(E[4].host)+', and '+T(E[5].champ)+' the 2022 edition in '+T(E[5].host)+'. Regional tournaments, <a href="#iga-series">friendly series</a> and <a href="#iga-annual">annual friendly championships</a> filled the calendar. The ranking era began in 2026, when ratings started to be updated after every match.</p>';
-  h+='<h2 id="e4">Global game (2026–2034)</h2><p>The 2026 World Cup was won by '+T(E[6].champ)+'. The <a href="#iga-wc2030">2030 World Cup</a>, the first with 48 teams, was played in the '+esc(DATA.host)+' and won by '+T(E[7].champ)+'. In 2031 the UAFA was split into the UGOA and the EAGU, giving the IGA nine confederations, and the <a href="#iga-wc2034">2034 World Cup</a> in '+T(E[8].host)+' was won by '+T(E[8].champ)+'. In 2035 two more members, the Caribbean Netherlands and Saint Helena, were divided. '+T(top)+' is the most successful World Cup team with '+ch[top]+' titles.</p>';
-  h+='<h2 id="e5">Years</h2><table class="wt"><tr><th>Decade</th><th>Years</th></tr>'+[1990,2000,2010,2020,2030].map(function(d){var s='';for(var y=Math.max(d,1997);y<d+10&&y<=2034;y++)s+='<a href="#year-'+y+'">'+y+'</a> ';return '<tr><td class="c">'+d+'s</td><td class="l">'+s+'</td></tr>'}).join('')+'</table>';
+  h+='<h2 id="e4">Global game (2026–2038)</h2><p>The 2026 World Cup was won by '+T(E[6].champ)+'. The <a href="#iga-wc2030">2030 World Cup</a>, the first with 48 teams, was played in the '+esc(DATA.host)+' and won by '+T(E[7].champ)+'. In 2031 the UAFA was split into the UGOA and the EAGU, giving the IGA nine confederations, and the <a href="#iga-wc2034">2034 World Cup</a> in '+T(E[8].host)+' was won by '+T(E[8].champ)+'. In 2035 two more members, the Caribbean Netherlands and Saint Helena, were divided. '+T(top)+' is the most successful World Cup team with '+ch[top]+' titles. The <a href="#iga-wc2038">2038 World Cup</a> in '+T(EX.next38.wc.host)+' was won by '+T(EX.next38.wc.champ)+' and was the first for '+T('Palestine')+'.</p>';
+  h+='<h2 id="e5">Years</h2><table class="wt"><tr><th>Decade</th><th>Years</th></tr>'+[1990,2000,2010,2020,2030].map(function(d){var s='';for(var y=Math.max(d,1997);y<d+10&&y<=2038;y++)s+='<a href="#year-'+y+'">'+y+'</a> ';return '<tr><td class="c">'+d+'s</td><td class="l">'+s+'</td></tr>'}).join('')+'</table>';
   return h+footer();
 }

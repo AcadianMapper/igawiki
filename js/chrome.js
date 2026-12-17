@@ -43,7 +43,7 @@ function crumbOf(hsh){
   else if(hsh.indexOf('stadium-')===0){A('2030 World Cup','iga-wc2030');A('Stadiums','iga-stadiums');A(DATA.stadiums.filter(function(x){return x.slug===hsh.slice(8)})[0].name,null)}
   else if(m=hsh.match(/^gm-(\w+)-(\d+)$/)){var sp3=compSpec(m[1]);if(sp3){A(sp3.title,sp3.link);var e3=sp3.G[+m[2]];if(e3)A(e3.r[0]+' vs '+e3.r[1],null)}else A('Match',null)}
   else if(m=hsh.match(/^cup(20(?:0[48]|1[26]|2[04]))-([A-Z]+)$/)){A('Confederation cups','iga-cups');A(m[2],'conf-'+m[2]);A(m[1]+' championship',null)}
-  else if(m=hsh.match(/^cup2032-(\w+)$/)){A('Confederation cups','iga-cups');A(m[1],'conf-'+m[1]);A('2032 championship',null)}
+  else if(m=hsh.match(/^cup(2032|2036)-(\w+)$/)){A('Confederation cups','iga-cups');A(m[2],'conf-'+m[2]);A(m[1]+' championship',null)}
   else if(m=hsh.match(/^wc-(\d{4})$/)){A('World Cup history','iga-wchist');A(m[1]+' World Cup',null)}
   else if(m=hsh.match(/^wcgroup-([A-L])$/)){A('2030 World Cup','iga-wc2030');A('Groups','iga-wc2030-groups');A('Group '+m[1],null)}
   else{
@@ -67,18 +67,19 @@ function famOf(hsh){
     var cc=m[2];L=(EX.early.cups[cc]||[]).map(function(e){return {k:'cup'+e.year+'-'+cc,l:String(e.year)}});
     if(DATA.cups[cc])L.push({k:'cup-'+cc,l:'2028'});
     if(EX.next.cups[cc])L.push({k:'cup2032-'+cc,l:'2032'});
+    if(EX.next38.cups[cc])L.push({k:'cup2036-'+cc,l:'2036'});
     return {title:cupName(cc),list:L};
   }
-  if(/^year-\d{4}$/.test(hsh)){L=[];for(var yq=1997;yq<=2034;yq++)L.push({k:'year-'+yq,l:String(yq),n:yq+' in the IGA'});return {title:'Years',list:L}}
+  if(/^year-\d{4}$/.test(hsh)){L=[];for(var yq=1997;yq<=2038;yq++)L.push({k:'year-'+yq,l:String(yq),n:yq+' in the IGA'});return {title:'Years',list:L}}
   if(m=hsh.match(/^(ic|gc)-(\d{4})$/)){return {title:m[1]==='ic'?'Intercontinental Cup':'Global Challenge',list:XC[m[1]].map(function(e){return {k:m[1]+'-'+e.year,l:String(e.year),n:e.year+(m[1]==='ic'?' Intercontinental Cup':' Global Challenge')}})}}
   if(m=hsh.match(/^xc-(\d+)$/)){return {title:'Champions\u2019 cups',list:XC.pairs.map(function(p){return {k:'xc-'+p.id,l:p.name,n:p.name}})}}
   if(m=hsh.match(/^reg-(\d+)$/)){r=EX.regional.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.series.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'series-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
-  if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[];for(var yy=1998;yy<=2033;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:'2034',n:'Ranking 2034'});return {title:'Year-end ranking',list:L}}
+  if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[];for(var yy=1998;yy<=2037;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:'2038',n:'Ranking 2038'});return {title:'Year-end ranking',list:L}}
   if(hsh==='iga-friendlies'||/^iga-friendlies-\d{4}$/.test(hsh)){
-    L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=1998;y<=2034;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
+    L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=1998;y<=2038;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
     return {title:'Years',list:L};
   }
   return null;
@@ -176,7 +177,7 @@ function chrome(hsh){
   (function(){
     var h2=hsh,m,t=BYSLUG[hsh];
     if(t)h2='conf-'+t.cur;
-    else if(/^wc-\d{4}$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)&&!/^gm-wc2034/.test(hsh))h2='iga-wchist';
+    else if(/^wc-\d{4}$/.test(hsh)||/^gm-wc\d{4}-/.test(hsh)&&!/^gm-wc203[48]/.test(hsh))h2='iga-wchist';
     else if(/^gm-wc2034/.test(hsh))h2='iga-wc2034';
     else if(/^gm-wc2038/.test(hsh))h2='iga-wc2038';
     else if(/^(reg|gm-reg)/.test(hsh))h2='iga-regional';
@@ -192,6 +193,7 @@ function chrome(hsh){
     else if(/^series-/.test(hsh))h2='iga-series';
     else if(/^ann-/.test(hsh))h2='iga-annual';
     else if(/^(cup|gm-cup)/.test(hsh))h2='iga-cups';
+    else if(/^gm-qual2037/.test(hsh))h2='iga-wc2038-qual';
     else if(/^gm-qual/.test(hsh))h2='iga-wc2034-qual';
     else if(/^match-/.test(hsh))h2='iga-wc2030';
     else if(/^pl-/.test(hsh))h2='iga-players';

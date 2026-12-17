@@ -12,7 +12,7 @@ function viewHome(){
   });
   var cu0=DATA.cups.UAFA;h+='<tr><td class="l"><span class="sw" style="background:'+ccol('UAFA')+'"></span>'+C('UAFA')+' <small>(until 2030)</small></td><td class="l">'+esc(cname('UAFA'))+'</td><td class="c">'+hmembers('UAFA').length+'</td><td class="c">'+DATA.qual.UAFA.slots+'</td><td class="l"><a href="#cup-UAFA">'+esc(cu0.name)+'</a>: '+T(cu0.champ)+'</td></tr>';
   h+='</table>';
-  h+='<h2>Top of the IGA ranking (end of 2034)</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';
+  h+='<h2>Top of the IGA ranking (end of 2038)</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';
   oldTeams().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}).slice(0,10).forEach(function(t,i){h+='<tr><td class="c">'+(i+1)+'</td><td class="l">'+T(t.name)+'</td><td class="c">'+C(t.cur)+'</td><td class="c">'+AFTER34[t.name]+'</td></tr>'});
   h+='</table><p><a href="#iga-ranking">Full ranking</a></p>';
   h+='<h2>Did you know…</h2>'+didYouKnow();
@@ -103,8 +103,8 @@ function viewReg(id){
 }
 function viewFriendlies(y){
   var L=EX.friendlies.filter(function(f){return !y||f[0].slice(0,4)===y}),yrs=[];
-  for(var q=1998;q<=2034;q++)yrs.push(q);
-  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played in four windows a year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 1998 to 2034. ')+'Home team listed first.</p>';
+  for(var q=1998;q<=2038;q++)yrs.push(q);
+  var h='<h1 class="t">International friendlies'+(y?' '+y:'')+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Friendly matches between IGA members are played on dates spread throughout the year. '+(y?'':'The simulation contains '+EX.friendlies.length+' friendlies from 1998 to 2034. ')+'Home team listed first.</p>';
   if(!y){
     var by={};EX.friendlies.forEach(function(f){var k=f[0].slice(0,4);by[k]=(by[k]||0)+1});
     return h+'<table class="wt"><tr><th>Year</th><th>Friendlies</th></tr>'+yrs.map(function(a){return '<tr><td class="c"><a href="#iga-friendlies-'+a+'">'+a+'</a></td><td class="c">'+(by[a]||0)+'</td></tr>'}).join('')+'</table>'+footer();

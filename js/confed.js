@@ -98,12 +98,12 @@ function viewConfModern(c){
   h+='</table>';
   h+='<h2 id="wc">World Cup</h2><p>Current members of the '+c+' have qualified for '+rows.reduce(function(a,r){return a+r.q.length},0)+' World Cup places in total'+(wcTitles?' and won the title '+wcTitles+' time'+(wcTitles>1?'s':''):' without yet winning the title')+'.</p>';
   h+='<table class="wt full"><tr><th>Year</th><th>Teams</th><th>Best result</th><th>Best-placed member</th></tr>'+rows.map(function(r){return '<tr><td class="c"><a href="#'+r.link+'">'+r.y+'</a></td><td class="c">'+r.q.length+'</td><td class="l"'+(r.best&&r.best.f==='Champions'?' style="font-weight:700"':'')+'>'+(r.best?esc(r.best.f):'Did not qualify')+'</td><td class="l">'+(r.best?T(r.best.n):'–')+'</td></tr>'}).join('')+'</table>';
-  var entN={};q2.groups.forEach(function(g){g.teams.forEach(function(x){entN[x]=1})});h+='<h3>2034 qualifying</h3><p>'+Object.keys(entN).length+' teams entered qualifying for '+q2.qualified.length+' places. Qualified: '+q2.qualified.map(function(t){return T(t)}).join(', ')+'. See the <a href="#iga-wc2034-qual">full qualifying competition</a>.</p>';
+  var entN={};q2.groups.forEach(function(g){g.teams.forEach(function(x){entN[x]=1})});h+='<h3>2034 qualifying</h3><p>'+Object.keys(entN).length+' teams entered qualifying for '+q2.qualified.length+' places. Qualified: '+q2.qualified.map(function(t){return T(t)}).join(', ')+'. See the <a href="#iga-wc2034-qual">full qualifying competition</a>.</p>';h+=(function(){var q8=EX.next38.qual[c];return '<h3>2038 qualifying</h3><p>The '+esc(cupName(c))+' was won in 2036 by '+T(EX.next38.cups[c].champ)+'. In 2037 the confederation sent '+q8.qualified.length+' teams to the <a href="#iga-wc2038">2038 World Cup</a>: '+q8.qualified.map(function(t){return T(t)}).join(', ')+'. See the <a href="#iga-wc2038-qual">qualifying competition</a>.</p>'})();
   if(DATA.qual[c]&&DATA.cups[c]){var q=DATA.qual[c];
     h+='<h3>2030 qualifying</h3>'+collapse('Show the 2030 qualifying groups',(q.prelim.length?'<p><b>Preliminary round:</b> '+q.prelim.map(esc).join('; ')+'.</p>':'')+'<div class="grid2">'+q.groups.map(function(g){return '<div><h3>Group '+g.name+'</h3>'+standings(g,{adv:function(t){return directQ(c).indexOf(t)>=0?'adv':''}})+results(g.res)+'</div>'}).join('')+'</div>',false);
   }else h+='<p>The 2030 qualifying competition was played as part of the '+C('UAFA')+'. <a href="#iga-wc2030-qual">Read about it</a>.</p>';
   h+='<h2 id="co">Competitions</h2><table class="wt full"><tr><th>Competition</th><th>Format</th><th>Latest champions</th></tr>';
-  h+='<tr><td class="l"><a href="#cup2032-'+c+'">'+esc(cupName(c))+'</a></td><td class="l">Top-tier championship, '+n2.size+' teams</td><td class="l">'+T(n2.champ)+' <small>(2032)</small></td></tr>';
+  h+='<tr><td class="l"><a href="#cup2032-'+c+'">'+esc(cupName(c))+'</a></td><td class="l">Top-tier championship, '+n2.size+' teams</td><td class="l">'+T(n2.champ)+' <small>(2032)</small>, '+T(EX.next38.cups[c].champ)+' <small>(2036)</small></td></tr>';
   if(M2){
     h+='<tr><td class="l"><a href="#nl-'+c+'">'+c+' Nations League</a></td><td class="l">League in '+M2.nl.leagues.length+' tiers of 2028 members</td><td class="l">'+T(M2.nl.champ)+'</td></tr>';
     if(M2.challenge)h+='<tr><td class="l"><a href="#cc-'+c+'">'+esc(M2.challenge.name)+'</a></td><td class="l">Second-tier cup, '+M2.challenge.teams.length+' teams</td><td class="l">'+T(M2.challenge.champ)+'</td></tr>';
@@ -211,10 +211,10 @@ function teamHistory(t,tr,HN,wr){
 }
 function rankHist(n){
   var r=HR[n];if(!r)return '';
-  var best=1e9,by=0,YS=[];for(var y0=1998;y0<=2034;y0++)YS.push(y0);YS.forEach(function(y){var k=RANKY[y][n];if(k&&k<best){best=k;by=y}});
+  var best=1e9,by=0,YS=[];for(var y0=1998;y0<=2038;y0++)YS.push(y0);YS.forEach(function(y){var k=RANKY[y][n];if(k&&k<best){best=k;by=y}});
   var near=oldTeams().slice().sort(function(a,b){return AFTER34[b.name]-AFTER34[a.name]}),i=near.findIndex(function(x){return x.name===n}),pick=[n];
   [i-1,i+1,i-2].forEach(function(k){if(k>=0&&k<near.length&&pick.length<3)pick.push(near[k].name)});
-  return collapse('Rating history \u2013 rank by year-end: '+YS.filter(function(y){return y%4===2||y===2034}).map(function(y){return "'"+String(y).slice(2)+' #'+(RANKY[y][n]||'\u2013')}).join(', '),'<p>Highest ranking: '+ord(best)+' (end of '+by+'). The chart compares the team with its closest neighbours in the 2034 ranking. <a href="#iga-ranking">Full ranking</a></p>'+ratingChart(pick,240,n),false);
+  return collapse('Rating history \u2013 rank by year-end: '+YS.filter(function(y){return y%4===2||y===2038}).map(function(y){return "'"+String(y).slice(2)+' #'+(RANKY[y][n]||'\u2013')}).join(', '),'<p>Highest ranking: '+ord(best)+' (end of '+by+'). The chart compares the team with its closest neighbours in the 2034 ranking. <a href="#iga-ranking">Full ranking</a></p>'+ratingChart(pick,240,n),false);
 }
 function formStrip(n){
   var L=teamMatches(n).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).slice(-10);
@@ -265,7 +265,7 @@ function viewTeam(t){
   if(firstM)rows.push(['First recorded match',fdate(firstM.d)]);
   h+=box(esc(t.name),'<div style="font-size:0">'+(t.flag&&FLAGS[t.flag]?'<img alt="Flag of '+esc(t.name)+'" style="width:140px;border:1px solid var(--bd)" src="'+(fcache[t.flag]||(fcache[t.flag]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FLAGS[t.flag])))+'">':'')+'</div>',rows);
   var HN0=honours()[t.name],tr0=teamMatches(t.name).length?teamRecord(t.name):null;
-  h+='<p><b>'+esc(t.name)+'</b> is a '+esc(t.status.toLowerCase())+' member of the '+C(t.cur)+(isNew(t)?' (it was unassigned until 2030)':'')+(RANK34[t.name]?' and is ranked '+ord(RANK34[t.name])+' in the IGA ranking with '+AFTER34[t.name]+' points (end of 2034).':'.');
+  h+='<p><b>'+esc(t.name)+'</b> is a '+esc(t.status.toLowerCase())+' member of the '+C(t.cur)+(isNew(t)?' (it was unassigned until 2030)':'')+(RANK34[t.name]?' and is ranked '+ord(RANK34[t.name])+' in the IGA ranking with '+AFTER34[t.name]+' points (end of 2038).':'.');
   if(t.wc)h+=' The team played at the <a href="#iga-wc2030">2030 IGA World Cup</a>, finishing as <b>'+esc(t.wc.toLowerCase())+'</b>.';
   h+='</p>';
   h+='<h2 id="hi">History</h2>'+teamHistory(t,tr0,HN0,wcRows(t.name))+formStrip(t.name)+(HR[t.name]?rankHist(t.name):'');
@@ -321,7 +321,7 @@ function viewTeam(t){
   if(an.length){h+='<h2 id="an">Annual friendly championships</h2><table class="wt full"><tr><th>Championship</th><th>Titles</th><th>Finishes by edition</th></tr>'+an.map(function(a){var pos0=a.editions.map(function(e){return '<span class="nw">'+e.year+': '+ord(e.order.indexOf(t.name)+1)+'</span>'}),pos=pos0.length>10?'<details><summary>'+pos0.length+' editions, latest: '+pos0[pos0.length-1].replace(/<[^>]+>/g,'')+'</summary>'+pos0.join(' \u00b7 ')+'</details>':pos0.join(' \u00b7 '),ti=a.editions.filter(function(e){return e.champ===t.name}).length;return '<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+ti+'</td><td class="l">'+pos+'</td></tr>'}).join('')+'</table>'}
   var se=SERT[t.name]||[];
   if(se.length){var sw=se.filter(function(r){return (r.a===t.name?r.wa>r.wb:r.wb>r.wa)}).length;h+='<h2 id="se">Friendly series</h2><p>'+esc(t.name)+' has taken part in '+se.length+' series, winning '+sw+' and losing '+(se.length-sw)+'.</p>'+collapse('Show all '+se.length+' series','<table class="wt full"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>',se.length<=6)}
-  if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and 2034, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
+  if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and 2038, winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
   if(DATA.coaches[t.name]){
     var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null,capt=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];
     var sqd=DATA.players.filter(function(p){return p.team===t.name}).sort(function(a,b){return a.num-b.num}),poss=[];sqd.forEach(function(p){if(poss.indexOf(p.pos)<0)poss.push(p.pos)});
@@ -338,7 +338,7 @@ function viewMembers(){
 }
 var RCOL=['#c0392b','#1f77b4','#2a8a3e','#9467bd','#e08a00','#17a2b8','#8c564b','#6b6f76'];
 function ratingChart(names,H,cur){
-  var W=760,Hh=H||300,L=44,R=120,Tp=14,B=28,labs=[],n=38;for(var q0=1997;q0<=2034;q0++)labs.push(q0);
+  var W=760,Hh=H||300,L=44,R=120,Tp=14,B=28,labs=[],n=42;for(var q0=1997;q0<=2038;q0++)labs.push(q0);
   var mn=1e9,mx=-1e9;names.forEach(function(nm){HRF[nm].forEach(function(v){if(v<mn)mn=v;if(v>mx)mx=v})});
   var pad=Math.max(20,(mx-mn)*0.08);mn=Math.floor((mn-pad)/50)*50;mx=Math.ceil((mx+pad)/50)*50;
   function X(i){return L+(W-L-R)*i/(n-1)}function Y(v){return Tp+(Hh-Tp-B)*(1-(v-mn)/(mx-mn))}
@@ -354,7 +354,7 @@ function ratingChart(names,H,cur){
   return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;max-width:'+W+'px;height:auto;color:var(--ink)" role="img" aria-label="Rating history">'+g+'</svg>';
 }
 function viewRanking(y){
-  y=y||2034;var tm=oldTeams().filter(function(t){return t.aff<=y});
+  y=y||2038;var tm=oldTeams().filter(function(t){return t.aff<=y});
   function val(t,yr){return rat(t.name,yr)}
   var rk={},prk={};
   tm.slice().sort(function(a,b){return val(b,y)-val(a,y)}).forEach(function(t,k){rk[t.name]=k+1});

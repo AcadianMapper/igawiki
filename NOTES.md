@@ -24,12 +24,13 @@ NEVER re-run (they overwrite data): more34.py, cycle34.py, early.py, wc.py, regi
 Safe to re-run (deterministic): past98.py, venues_past.py, players_old.py, venues34.py, cups_past.py, fs_past.py, cross.py, cross_venues.py, gov.py, scorers.py, mgr.py, hist_agg.py
 Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.json, governance.json and coaches.json from commit 9a5e5ac (old flat names inside that commit), so it is safe to re-run from the repo root; do not run players_old.py, scorers.py, gov.py or mgr.py again, they would drop this work.
 2035-2038 additions: wc38.py (2037 qualifying + 2038 World Cup, Palestine's rating arc), ext38.py (friendlies, series, annual, regional, 2036 cups, GC 2035, IC 2037), wc38_venues.py (match details), redate.py / redate_d.py (match dates).
+2039-2042 additions (run once, in this order): wc42.py (2041 qualifying + 2042 World Cup; record 20 debutants via the IGA Forward rating lift; safe to re-run), ext42.py (2039-2042 friendlies, series, annual, regional, 2040 cups, GC 2039, IC 2041; appends, so restore data from git before re-running), venues42.py (match details and dates for 2039+ only; safe), hist_agg.py, players42.py (2042 squads, scoring, awards; runs once), gov42.py (congresses, rulings, IGA Forward Committee, coaches to 2042; runs once). tools/ratings2038.json is the year-end 2038 rating table they start from.
 Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> hist_agg.py
 
 ## Known limits
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
-- Head coach spells ending 2039 mean "present". Ratings for 1998-2025 are a reconstructed replay. Names are invented.
+- Head coach spells ending 2043 mean "present" (LASTY+1; LASTY=2042 is set in js/core.js). Ratings for 1998-2025 are a reconstructed replay. Names are invented.
 
 ## Pictures, logos and charts
 - `js/media.js` draws every logo, diagram and chart as SVG at page load from the data; no image files to regenerate except the map.

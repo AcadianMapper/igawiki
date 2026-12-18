@@ -178,12 +178,12 @@ function figTitles(){
   var A=wcAll(),L=Object.keys(A.T).map(function(n){return A.T[n]}).filter(function(r){return r.g+r.s+r.b}).sort(function(a,b){return b.g-a.g||b.s-a.s||b.b-a.b||(a.n<b.n?-1:1)});
   var G='#c9a227',S='#9aa1a9',B='#a8662c';
   var rows=L.map(function(r){return {l:r.n,v:r.g+r.s+r.b,segs:[{v:r.g,c:G},{v:r.s,c:S},{v:r.b,c:B}],tip:r.n+': '+r.g+' title'+(r.g===1?'':'s')+', '+r.s+' runner-up, '+r.b+' third'}});
-  return fig(hbars(rows,{lw:110,w:440,step:1,axis:true,label:'World Cup top-three finishes by team'})+legend([['Champions',G],['Runners-up',S],['Third place',B]]),'Top-three finishes at the World Cup by team, 2002\u20132038.','',540);
+  return fig(hbars(rows,{lw:110,w:440,step:1,axis:true,label:'World Cup top-three finishes by team'})+legend([['Champions',G],['Runners-up',S],['Third place',B]]),'Top-three finishes at the World Cup by team, 2002\u2013'+LASTY+'.','',540);
 }
 function figWCPoints(){
   var pts=WCYEARS.map(function(y){var g=wcGames(y),t=g.reduce(function(s,x){return s+x.pa+x.pb},0);return [y,+(t/g.length).toFixed(1),y+': '+(t/g.length).toFixed(1)+' points per match over '+g.length+' matches']});
   var lo=Math.floor(Math.min.apply(null,pts.map(function(p){return p[1]}))/5)*5-5,hi=Math.ceil(Math.max.apply(null,pts.map(function(p){return p[1]}))/5)*5+5,yt=[];for(var v=lo;v<=hi;v+=5)yt.push(v);
-  return fig(lineChart([{n:'Points per match',c:'#2a6ab0',pts:pts}],{w:440,h:230,x0:2000,x1:2040,y0:lo,y1:hi,xt:WCYEARS.filter(function(y,i){return i%2===0}).concat([2038]),yt:yt,label:'Average points per World Cup match'}),'Average combined points per match at each World Cup.','',540);
+  return fig(lineChart([{n:'Points per match',c:'#2a6ab0',pts:pts}],{w:440,h:230,x0:2000,x1:2044,y0:lo,y1:hi,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:yt,label:'Average points per World Cup match'}),'Average combined points per match at each World Cup.','',540);
 }
 function figWCConf(){
   var by={};wcEds().forEach(function(e){var t=TEAM[e.champ],c=t?t.cur:'';by[c]=(by[c]||0)+1});
@@ -194,11 +194,11 @@ function figFinish(n){
   var ORD=['Champions','Runners-up','Third place','Fourth place','Quarter-finals','Round of 16','Round of 32','Group stage','Did not qualify'];
   var pts=[],A=wcAll(),r=A.T[n];if(!r)return '';
   WCYEARS.forEach(function(y){var f=r.ap[y]?opFinish(n,y):'Did not qualify';var k=ORD.indexOf(f);if(k<0)return;pts.push([y,8-k,y+': '+f])});
-  var W=560,H=250,L=104,s=lineChart([{n:n,c:'#2a6ab0',pts:pts}],{w:W,h:H,l:L,x0:2000,x1:2040,y0:0,y1:8,xt:WCYEARS.filter(function(y,i){return i%2===0}).concat([2038]),yt:[0,1,2,3,4,5,6,7,8],yf:function(v){return ORD[8-v]},label:n+' World Cup finishes by edition'});
+  var W=560,H=250,L=104,s=lineChart([{n:n,c:'#2a6ab0',pts:pts}],{w:W,h:H,l:L,x0:2000,x1:2044,y0:0,y1:8,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:[0,1,2,3,4,5,6,7,8],yf:function(v){return ORD[8-v]},label:n+' World Cup finishes by edition'});
   return fig(s,'Finishing position of '+esc(n)+' at each World Cup. The 32-team round began in 2010 and was the first knockout round from then on.','wide');
 }
 function figConfRatings(y){
-  var YS=[];for(var k=1998;k<=2038;k++)YS.push(k);
+  var YS=[];for(var k=1998;k<=LASTY;k++)YS.push(k);
   var avg={};DATA.corder.forEach(function(c){avg[c]=[]});
   YS.forEach(function(yy){var sum={},cnt={};oldTeams().forEach(function(t){if(t.aff>yy||!HR[t.name])return;var v=rat(t.name,yy);if(typeof v!=='number'||isNaN(v))return;var c=t.cur;if(!avg[c])return;sum[c]=(sum[c]||0)+v;cnt[c]=(cnt[c]||0)+1});DATA.corder.forEach(function(c){if(cnt[c])avg[c].push([yy,Math.round(sum[c]/cnt[c]),cname(c)+', '+yy+': average '+Math.round(sum[c]/cnt[c])+' ('+cnt[c]+' members)'])})});
   var all=[];DATA.corder.forEach(function(c){avg[c].forEach(function(p){all.push(p[1])})});
@@ -207,15 +207,15 @@ function figConfRatings(y){
     var ser=DATA.corder.filter(function(o){return o!==c}).map(function(o){return {n:o,c:'var(--bd)',w:1,pts:avg[o],dots:false}});
     ser.push({n:c,c:mcol(c),w:2.4,pts:avg[c],dots:false});
     var last=avg[c][avg[c].length-1];
-    return '<div><b><a href="#conf-'+c+'">'+esc(c)+'</a></b> <span class="mmut">'+(last?last[1]:'')+'</span>'+lineChart(ser,{w:220,h:130,l:36,r:16,x0:1998,x1:2038,y0:lo,y1:hi,xt:[2000,2020,2038],yt:yt,mark:y,label:cname(c)+' average rating 1998\u20132038'})+'</div>';
+    return '<div><b><a href="#conf-'+c+'">'+esc(c)+'</a></b> <span class="mmut">'+(last?last[1]:'')+'</span>'+lineChart(ser,{w:220,h:130,l:36,r:16,x0:1998,x1:LASTY,y0:lo,y1:hi,xt:[2000,2020,LASTY],yt:yt,mark:y,label:cname(c)+' average rating 1998\u20132038'})+'</div>';
   });
-  return fig('<div class="msm">'+panels.join('')+'</div>','Average rating of each confederation\u2019s members, 1998\u20132038, shown against the other eight (grey). The number is the latest average; the dashed line marks the year shown in the table.','wide');
+  return fig('<div class="msm">'+panels.join('')+'</div>','Average rating of each confederation\u2019s members, 1998\u2013'+LASTY+', shown against the other eight (grey). The number is the latest average; the dashed line marks the year shown in the table.','wide');
 }
 function figConfTop(c){
-  var L=members(c).filter(function(t){return HR[t.name]}).map(function(t){return {t:t,v:rat(t.name,2038)}}).sort(function(a,b){return b.v-a.v}).slice(0,12);
+  var L=members(c).filter(function(t){return HR[t.name]}).map(function(t){return {t:t,v:rat(t.name,LASTY)}}).sort(function(a,b){return b.v-a.v}).slice(0,12);
   if(L.length<3)return '';
   var mx=Math.ceil(L[0].v/250)*250;
-  return fig(hbars(L.map(function(x){return {l:x.t.name,v:x.v,c:mcol(c),tip:x.t.name+': '+x.v+' rating points (end of 2038)'}}),{lw:150,w:520,max:mx,axis:true,step:500,label:'Highest-rated members of '+c}),'The '+L.length+' highest-rated members of the '+esc(c)+' at the end of 2038.','',540);
+  return fig(hbars(L.map(function(x){return {l:x.t.name,v:x.v,c:mcol(c),tip:x.t.name+': '+x.v+' rating points (end of '+LASTY+')'}}),{lw:150,w:520,max:mx,axis:true,step:500,label:'Highest-rated members of '+c}),'The '+L.length+' highest-rated members of the '+esc(c)+' at the end of 2038.','',540);
 }
 function figGame(a,b,qa,qb,ot){
   var ca=[0],cb=[0];qa.forEach(function(x,i){ca.push(ca[i]+x)});qb.forEach(function(x,i){cb.push(cb[i]+x)});
@@ -236,6 +236,7 @@ function mediaFor(h){
   if(h==='iga-wc2030')return logoWC(2030,DATA.host);
   if(h==='iga-wc2034')return logoWC(2034,EX.next.wc.host);
   if(h==='iga-wc2038')return logoWC(2038,EX.next38.wc.host);
+  if(h==='iga-wc2042')return logoWC(2042,EX.next42.wc.host);
   if((m=h.match(/^wc-(\d{4})$/))){var e=wcEds().filter(function(x){return x.y===+m[1]})[0];if(e)return logoWC(e.y,e.host)}
   if((m=h.match(/^cup-(\w+)$/))&&DATA.confeds[m[1]])return logoCup(m[1],2028);
   if((m=h.match(/^cup(\d{4})-(\w+)$/))&&DATA.confeds[m[2]])return logoCup(m[2],+m[1]);
@@ -268,7 +269,7 @@ function addMedia(h){
   else if(h==='iga-wchist'){mPut(main,fig(logoTrophy(150),'The IGA World Cup trophy, awarded to the champions since 2002.','right',180),'table.wt');mPut(main,'<div class="mrow">'+figTitles()+'<div class="mcol">'+figWCConf()+figWCPoints()+'</div></div>','h2 ~ .scroll, h2 ~ table.wt','afterend')}
   else if(h==='iga-wcrecords')mPut(main,figTitles(),'h2#md','afterend');
   else if((m=h.match(/^wcteam-(.+)$/))&&BYSLUG[m[1]])mPut(main,figFinish(BYSLUG[m[1]].name),'h2#ed');
-  else if(/^iga-ranking(-\d{4})?$/.test(h)){var ry=h.match(/(\d{4})$/);mPut(main,figConfRatings(ry?+ry[1]:2038),'table.wt')}
+  else if(/^iga-ranking(-\d{4})?$/.test(h)){var ry=h.match(/(\d{4})$/);mPut(main,figConfRatings(ry?+ry[1]:LASTY),'table.wt')}
   else if((m=h.match(/^conf-(\w+)$/))&&DATA.order.indexOf(m[1])>=0||m&&(m[1]==='UGOA'||m[1]==='EAGU')){var ft=figConfTop(m[1]);if(ft)mPut(main,ft,'h2')}
   else if(h==='iga-rules')mPut(main,fig(fieldDiagram(),'The field of play: 100 yards between the goal lines, with a 10-yard end zone at each end. The IGA uses the standard gridiron field.','wide'),'h2#sc');
   else if((m=h.match(/^match-(\d+)$/))&&DATA.games[+m[1]]){var g=DATA.games[+m[1]];mPut(main,figGame(g.a,g.b,g.qa,g.qb,g.ot),'h2')}

@@ -11,7 +11,7 @@ FILES = {
     'data.json': 'members-and-wc2034.json',
     'detail2.json': 'wc2034-details.json',
     'flags.json': 'flags.json',
-    'extra.json': 'matches-2026-2038.json',
+    'extra.json': 'matches-2026-2042.json',
     'past.json': 'matches-1998-2025.json',
     'players.json': 'players.json',
     'gov.json': 'governance.json',

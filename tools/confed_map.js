@@ -4,7 +4,7 @@
 const fs=require('fs'),path=(process.env.NODE_MODULES||'node_modules')+'/';
 const d3=require(path+'d3-geo'),topo=require(path+'topojson-client'),iso=require(path+'i18n-iso-countries');
 const R=require('path').join(__dirname,'..')+'/';
-const D=JSON.parse(fs.readFileSync(R+'data/members-and-wc2034.json')),E=JSON.parse(fs.readFileSync(R+'data/matches-2026-2038.json'));
+const D=JSON.parse(fs.readFileSync(R+'data/members-and-wc2034.json')),E=JSON.parse(fs.readFileSync(R+'data/matches-2026-2042.json'));
 const born=new Set(E.split.teams.map(t=>t.born));
 const T=D.teams.filter(t=>!born.has(t.name)).concat(E.split.teams);
 const col={};for(const c in D.confeds)col[c]=D.confeds[c].color;

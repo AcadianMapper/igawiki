@@ -23,7 +23,7 @@ NOTES.md              working notes: test method, which generators are safe to r
 | `wc2034-details.json` | 2034 World Cup match details, squads, stadiums and coaches |
 | `flags.json` | Flag images by country code |
 | `matches-1998-2025.json` | Friendlies, regional cups, series and annual championships, 1998-2025 |
-| `matches-2026-2038.json` | The same for 2026-2038, plus 2038 World Cup cycle data |
+| `matches-2026-2042.json` | The same for 2026-2042, plus the 2034, 2038 and 2042 World Cup cycles (`next`, `next38`, `next42`) |
 | `players.json` | Players and individual awards |
 | `coaches.json` | Head coaches and their spells |
 | `governance.json` | Presidents, committees, congresses and rulings |

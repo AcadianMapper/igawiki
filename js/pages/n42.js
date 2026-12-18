@@ -5,6 +5,7 @@ function viewWC2042(){
   h+=box('2042 IGA World Cup','',[['Host',T(N.host)],['Teams',48],['Edition','11 of '+WCYEARS.length],['Champions',T(N.champ)],['Runners-up',T(N.runner)],['Third place',T(N.thirdTeam)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])],['Debutants','<a href="#iga-wcdebuts">'+DB.length+' (record)</a>']]);
   h+='<p>The <b>2042 IGA World Cup</b> was the eleventh edition of the tournament. It was held in '+T(N.host)+' with 48 teams. '+T(N.champ)+' won the title, beating '+T(N.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final. '+T(N.thirdTeam)+' finished third.</p>';
   h+='<p>The tournament had <b>'+DB.length+' debutants</b>, the most of any World Cup and '+(DB.length-rec.prev.n)+' more than the previous record of '+rec.prev.n+', set in '+rec.prev.y+'. '+T(N.host)+' were among them, playing at the finals for the first time as hosts. Most of the newcomers had been supported by IGA Forward, a development fund the IGA set up in 2039 for the leading members that had never qualified. '+debutBest(DB,N)+' See also the <a href="#iga-wc2042-qual">qualifying competition</a>, the <a href="#iga-wcdebuts">list of World Cup debutants</a> and the <a href="#iga-wchist">World Cup history</a>.</p>';
+  h+='<p>'+topFour(N)+'</p>';
   h+=toc([['hv','Host selection'],['qt','Qualified teams'],['db','Debutants'],['gs','Group stage'],['ko','Knockout stage']].concat(PO.aw['2042']?[['aw','Awards']]:[]).concat([['vn','Venues and attendance']]));
   h+='<h2 id="hv">Host selection</h2><p>The IGA Congress chose the host in 2039 from four bids. '+T(N.host)+', which had never played at a World Cup, won the vote; the hosts qualify automatically.</p><table class="wt"><tr><th>Bid</th><th>Votes</th></tr>'+P.hostvote.map(function(v){return '<tr><td class="l">'+T(v[0])+'</td><td class="c">'+v[1]+'</td></tr>'}).join('')+'</table>';
   h+='<h2 id="qt">Qualified teams</h2><table class="wt"><tr><th>Confederation</th><th>Places</th><th>Teams</th><th>Debutants</th></tr>'+DATA.corder.map(function(c){var q=P.qual[c];if(!q)return '';var d=q.qualified.filter(function(t){return DB.indexOf(t)>=0});return '<tr><td class="l">'+C(c)+'</td><td class="c">'+q.qualified.length+'</td><td class="l">'+q.qualified.map(function(t){return DB.indexOf(t)>=0?'<i>'+T(t)+'</i>':T(t)}).join(', ')+'</td><td class="c">'+d.length+'</td></tr>'}).join('')+'</table><p><small>Debutants in italics.</small></p>';
@@ -20,7 +21,7 @@ function debutBest(DB,N){
   DB.forEach(function(t){var f=wcFinishIn(N,t),k=R.indexOf(f);if(k>=0&&(best===null||k<best.k))best={t:t,f:f,k:k}});
   var ko=DB.filter(function(t){return R.indexOf(wcFinishIn(N,t))>=0}).length;
   if(!best)return 'None of them got past the group stage.';
-  return ko+' of them reached the knockout stage, and the best-placed was '+T(best.t)+', '+(best.k<=3?'who finished '+best.f.toLowerCase():'who reached the '+best.f.toLowerCase())+'.';
+  return ko+' of them reached the knockout stage, and the best-placed was '+T(best.t)+', '+(best.k<=3?'who finished '+best.f.toLowerCase().replace(' place',''):'who reached the '+best.f.toLowerCase())+'.';
 }
 function wcDebutRecord(){
   var D=wcDebuts(),prev={n:0,y:0};WCYEARS.forEach(function(y){if(y>2002&&y<2042&&D[y].length>prev.n)prev={n:D[y].length,y:y}});
@@ -42,3 +43,10 @@ function viewWCDebuts(){
   WCYEARS.slice().reverse().forEach(function(y){h+='<h2>'+y+'</h2><p>'+(D[y].length?D[y].map(function(t){return T(t)}).join(', ')+'.':'No debutants.')+'</p>'});
   return h+footer();
 }
+function topFour(N){
+  var sf=[];N.ko[N.ko.length-2].games.forEach(function(g){sf.push(g[0],g[1])});
+  var seen={};wcEds().forEach(function(e){if(e.y>=2042)return;var w=e.y===2030?DATA:wcOf(e.y);w.ko[w.ko.length-2].games.forEach(function(g){seen[g[0]]=1;seen[g[1]]=1})});
+  var nw=sf.filter(function(t){return !seen[t]}),ord4=[N.champ,N.runner,N.thirdTeam].concat(sf.filter(function(t){return [N.champ,N.runner,N.thirdTeam].indexOf(t)<0}));
+  return 'The top four of '+andList(ord4)+' had never been seen before at a World Cup'+(nw.length?': '+(nw.length===3?'three of them':nw.length===4?'all four':nw.length===1?'one of them':'two of them')+' ('+andList(nw)+') reached the semi-finals for the first time':'')+'.';
+}
+function andList(L){var a=L.map(function(t){return T(t)});return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}

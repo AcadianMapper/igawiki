@@ -110,7 +110,7 @@ def gstage(gt):
     order = sorted(gt, key=lambda t: (-S[t]['W'], -(S[t]['PF'] - S[t]['PA']), -S[t]['PF'], random.random()))
     return S, res, order
 
-def build(seed):
+def build(seed, fseed=None):
     out = {}
     r41 = ratings(2041, seed); r42 = ratings(2042, seed)
     random.seed(seed)
@@ -143,7 +143,7 @@ def build(seed):
     if len(qualified) != 48 or len(deb) < RECORD + 3: return None
     if any(t not in FORWARD and t != HOST for t in deb): return None   # every debutant is an IGA Forward member
     R.clear(); R.update(r42)
-    random.seed(seed + 1)
+    random.seed(seed + 1 if fseed is None else fseed)
     rk = sorted(qualified, key=lambda n: -r42[n]); pots = [rk[i * 12:(i + 1) * 12] for i in range(4)]
     for p in pots: random.shuffle(p)
     groups = []
@@ -177,6 +177,13 @@ def build(seed):
 def debut_ko(o):
     return sum(1 for g in o['wc']['ko'][0]['games'] for t in g[:2] if t in o['debuts'])
 
+# Semi-finalists of every World Cup before 2042 (2030 from data.json)
+PREV_SF = set()
+for w in EX['early']['wc'] + [EX['next']['wc'], EX['next38']['wc']]:
+    PREV_SF.update(t for g in w['ko'][-2]['games'] for t in g[:2])
+PREV_SF.update(t for g in W['ko'][-2]['games'] for t in g[:2])
+CHAMP = 'France'   # 2042 champions, with three first-time semi-finalists for a new top four
+
 if __name__ == '__main__':
     for seed in range(SEED, SEED + 4000):
         o = build(seed)
@@ -187,10 +194,23 @@ if __name__ == '__main__':
         break
     else:
         raise SystemExit('no seed')
+    # same qualifying and draw ratings; search the finals for the wanted top four
+    for fseed in range(1, 200000):
+        f = build(seed, fseed)
+        if not f: continue
+        w = f['wc']; sf = [t for g in w['ko'][-2]['games'] for t in g[:2]]
+        if w['champ'] != CHAMP: continue
+        if any(t in PREV_SF for t in sf if t != CHAMP): continue
+        if sum(t in f['debuts'] for t in sf) > 2: continue                     # at most two debutants in the last four
+        if debut_ko(f) < 6: continue
+        o = f; o['fseed'] = fseed; break
+    else:
+        raise SystemExit('no finals seed')
     o['seed'] = seed
     N42 = EX.setdefault('next42', {})
     N42.update(o)
     json.dump(EX, open(P('extra.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    print('seed', seed, 'debuts', len(o['debuts']), 'record before', RECORD, 'champ', o['wc']['champ'], 'runner', o['wc']['runner'])
-    print('debutants', o['debuts'])
+    w = o['wc']
+    print('seed', seed, 'fseed', o['fseed'], 'debuts', len(o['debuts']), 'champ', w['champ'], 'runner', w['runner'], 'third', w['thirdTeam'])
+    print('semi-finalists', [t for g in w['ko'][-2]['games'] for t in g[:2]])
     print('in round of 32', debut_ko(o))

@@ -223,3 +223,22 @@ footer p{margin:0 0 4px}
 }
 @media (max-width:480px){#tabs{display:none}}
 @media print{#top,#side,#tocr,#totop,.pager,.nbx{display:none!important}#main{border:0;margin:0}}
+/* user-created competitions */
+.cu-btn{display:inline-block;font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--bd);background:var(--soft);color:var(--link);cursor:pointer;border-radius:2px;margin:0 4px 4px 0}
+button.cu-btn{color:#fff;background:#36c;border-color:#36c;font-weight:700}
+.cu-acts{margin:10px 0}
+.cu-form input[type=text],.cu-form input:not([type]),.cu-form input[name=name]{width:100%;max-width:420px;font:inherit}
+.cu-form select{max-width:100%;font:inherit}.cu-form input[type=date],.cu-form input[type=search]{font:inherit;max-width:100%}
+.cu-help{color:var(--muted)}
+.cu-teams{display:block;margin:0 0 10px}
+.cu-src{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0}
+.cu-src select{max-width:260px}
+.cu-quick{margin:6px 0}
+.cu-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.cu-cols>div{min-width:0}
+.cu-list{border:1px solid var(--bd);background:var(--paper);height:300px;overflow-y:auto;padding:4px 6px;margin-top:4px}
+.cu-list p{margin:4px}.cu-list ol{margin:0;padding-left:28px}.cu-list li{padding:1px 0}
+.cu-row{display:block;padding:1px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-row:hover{background:var(--soft)}
+.cu-r{color:var(--muted);font-size:12px}
+.cu-x{text-decoration:none;font-weight:700;padding:0 4px;color:#ba0000}

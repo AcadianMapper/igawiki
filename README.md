@@ -8,7 +8,7 @@ A fictional encyclopedia for the International Gridiron Association. Static site
 index.html            page shell and sidebar
 css/style.css         all styles
 js/                   core scripts, loaded in order: core, views, matches, (pages), chrome, app
-js/pages/             article builders: confed, gov, cross, history, extra, n38, alltime, changes
+js/pages/             article builders: confed, gov, cross, history, extra, n38, alltime, changes, leagues, custom (user-created competitions)
 data/                 site data (generated, see below)
 data/matches/<type>/  one file per competition: wc, cup, qual, regional, friendlies, series, ic, gc
 tools/                Python generators that write data/ (paths set in tools/paths.py)

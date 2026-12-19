@@ -172,7 +172,7 @@ function viewBorn(t){
   h+='<h2 id="hi">History</h2><p>Until 2034 the territory was represented by the '+T(t.born)+' federation, which joined the IGA in '+P.aff+'. That federation played in the 2032 '+esc(cupName(P.cur))+' and in qualifying for the <a href="#iga-wc2034-qual">2034 World Cup</a>. Its record is kept on its own page. '+esc(t.name)+' starts its own history in 2035 with a rating of '+t.rating+' points.</p>';
   h+=lgTeamSection(t);
   h+=dmLinks({t:t.name},'Controversies and politics');
-  h+='<h2 id="co">Competitions</h2><p>The federation has not yet played a competition as a separate member.</p>';
+  h+='<h2 id="co">Competitions</h2>'+((TERT[t.name]||[]).length?'<p>Since 2039 the federation has entered competitions in its own right.</p>'+terTeamSection(t.name).replace(/<h2[^>]*>[^<]*<\/h2>/,'<h3>Territorial championships</h3>'):'<p>The federation has not yet played a competition as a separate member.</p>');
   return h+footer();
 }
 
@@ -233,7 +233,7 @@ function rivalTable(n){
   return '<h3>Main rivalries</h3><table class="wt full"><tr><th>Opponent</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Last meeting</th></tr>'+L.map(function(r){return '<tr><td class="l">'+T(r.n)+'</td><td class="c">'+r.P+'</td><td class="c">'+r.W+'</td><td class="c">'+r.L+'</td><td class="c">'+r.PF+'</td><td class="c">'+r.PA+'</td><td class="c nw">'+fdate(r.last)+'</td></tr>'}).join('')+'</table><p><a href="#iga-h2h">Compare with another federation</a></p>';
 }
 function honoursTable(HN){
-  var cats=[['World Cup',HN.wc],['Confederation',HN.cup],['Regional',HN.reg],['Annual friendly championships',HN.ann],['Friendly series',HN.ser],['Cross-confederation',HN.x]],h='<table class="wt full"><tr><th>Competition</th><th>Titles</th><th>Years</th></tr>';
+  var cats=[['World Cup',HN.wc],['Confederation',HN.cup],['Regional',HN.reg],['Annual friendly championships',HN.ann],['Friendly series',HN.ser],['Cross-confederation',HN.x],['Territorial championships',HN.ter||[]]],h='<table class="wt full"><tr><th>Competition</th><th>Titles</th><th>Years</th></tr>';
   cats.forEach(function(c){
     if(!c[1].length)return;
     var g={},ord_=[];c[1].forEach(function(lb){var m=lb.match(/^(\d{4}) (.+)$/),m2=lb.match(/^(.+) (\d{4})$/),nm,y;if(m){y=m[1];nm=m[2]}else if(m2){y=m2[2];nm=m2[1]}else{nm=lb;y=''}
@@ -294,6 +294,7 @@ function viewTeam(t){
   if(honours()[t.name])items.push(['ho','Honours']);
   if(teamMatches(t.name).length){items.push(['rc','Records']);items.push(['mr','Match record'])}
   if((ANNT[t.name]||[]).length)items.push(['an','Annual friendly championships']);
+  if((TERT[t.name]||[]).length)items.push(['tc','Territorial championships']);
   if((SERT[t.name]||[]).length)items.push(['se','Friendly series']);
   if((FRT[t.name]||[]).length)items.push(['fr','International friendlies']);
   if(hg&&hg.grounds)items.push(['hs','Home stadiums']);
@@ -332,11 +333,12 @@ function viewTeam(t){
   var HN=honours()[t.name];
   if(HN){h+='<h2 id="ho">Honours</h2>'+honoursTable(HN)}
   var tm=teamMatches(t.name);
-  if(tm.length){var kinds={q:'Qualifying and playoff',c:'Confederation cups',r:'Regional tournaments',f:'Friendlies',s:'Friendly series',a:'Annual friendlies',w:'World Cup'},agg={};tm.forEach(function(m){var k=agg[m.k]||(agg[m.k]={P:0,W:0,L:0,PF:0,PA:0});var me=m.a===t.name,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;k.P++;k.PF+=pf;k.PA+=pa;if(pf>pa)k.W++;else k.L++});
+  if(tm.length){var kinds={q:'Qualifying and playoff',c:'Confederation cups',r:'Regional tournaments',f:'Friendlies',s:'Friendly series',a:'Annual friendlies',t:'Territorial championships',w:'World Cup'},agg={};tm.forEach(function(m){var k=agg[m.k]||(agg[m.k]={P:0,W:0,L:0,PF:0,PA:0});var me=m.a===t.name,pf=me?m.pa:m.pb,pa=me?m.pb:m.pa;k.P++;k.PF+=pf;k.PA+=pa;if(pf>pa)k.W++;else k.L++});
     var tr=teamRecord(t.name);h+='<h2 id="rc">Records</h2><table class="wt full"><tr><th>Record</th><th>Detail</th></tr><tr><td class="l">Matches on record</td><td class="l">'+tr.n+' ('+tr.r.W+' won, '+tr.r.L+' lost; '+tr.r.PF+' points for, '+tr.r.PA+' against)</td></tr><tr><td class="l">Biggest win</td><td class="l">'+mline(tr.best,t.name)+'</td></tr><tr><td class="l">Biggest defeat</td><td class="l">'+mline(tr.worst,t.name)+'</td></tr><tr><td class="l">Most frequent opponent</td><td class="l">'+(tr.opp?T(tr.opp)+' ('+tr.oppn+' matches)':'–')+'</td></tr><tr><td class="l">Longest winning streak</td><td class="l">'+tr.streak+' matches</td></tr></table><p><small>Results cover the matches recorded in IGAwiki: friendlies, series, regional tournaments and cups from 1998, and World Cup matches from 2002.</small></p>'+rivalTable(t.name);
     h+='<h2 id="mr">Match record</h2><table class="wt full"><tr><th>Competition type</th><th>P</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'+Object.keys(kinds).filter(function(k){return agg[k]}).map(function(k){var a=agg[k];return '<tr><td class="l">'+kinds[k]+'</td><td class="c">'+a.P+'</td><td class="c">'+a.W+'</td><td class="c">'+a.L+'</td><td class="c">'+a.PF+'</td><td class="c">'+a.PA+'</td></tr>'}).join('')+'</table>'}
   var an=ANNT[t.name]||[];
   if(an.length){h+='<h2 id="an">Annual friendly championships</h2><table class="wt full"><tr><th>Championship</th><th>Titles</th><th>Finishes by edition</th></tr>'+an.map(function(a){var pos0=a.editions.map(function(e){return '<span class="nw">'+e.year+': '+ord(e.order.indexOf(t.name)+1)+'</span>'}),pos=pos0.length>10?'<details><summary>'+pos0.length+' editions, latest: '+pos0[pos0.length-1].replace(/<[^>]+>/g,'')+'</summary>'+pos0.join(' \u00b7 ')+'</details>':pos0.join(' \u00b7 '),ti=a.editions.filter(function(e){return e.champ===t.name}).length;return '<tr><td class="l"><a href="#ann-'+a.id+'">'+esc(a.name)+'</a></td><td class="c">'+ti+'</td><td class="l">'+pos+'</td></tr>'}).join('')+'</table>'}
+  h+=terTeamSection(t.name);
   var se=SERT[t.name]||[];
   if(se.length){var sw=se.filter(function(r){return (r.a===t.name?r.wa>r.wb:r.wb>r.wa)}).length;h+='<h2 id="se">Friendly series</h2><p>'+esc(t.name)+' has taken part in '+se.length+' series, winning '+sw+' and losing '+(se.length-sw)+'.</p>'+collapse('Show all '+se.length+' series','<table class="wt full"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>',se.length<=6)}
   if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and '+fr.reduce(function(m,f){return Math.max(m,+f.d.slice(0,4))},0)+', winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}

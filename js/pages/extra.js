@@ -4,7 +4,7 @@ function extraInit(){
   HIST.s.forEach(function(s){STID[s.n+'|'+s.c]=s.id});
   MGR.forEach(function(p){p.s.forEach(function(st){(MBYT[st[0]]=MBYT[st[0]]||[]).push({p:p,f:st[1],e:st[2]})})});
 }
-var CPN={wc:'World Cup',cup:'Confederation cups',reg:'Regional tournaments',fr:'Friendlies',sr:'Friendly series',ic:'Intercontinental Cup',gc:'Global Challenge',qual:'Qualifying',o:'Other'};
+var CPN={wc:'World Cup',cup:'Confederation cups',reg:'Regional tournaments',fr:'Friendlies',sr:'Friendly series',ic:'Intercontinental Cup',gc:'Global Challenge',qual:'Qualifying',ter:'Territorial championships',o:'Other'};
 function cpTable(cp){return '<table class="wt"><tr><th>Competition type</th><th>Matches</th></tr>'+Object.keys(cp).sort(function(a,b){return cp[b]-cp[a]}).map(function(k){return '<tr><td class="l">'+CPN[k]+'</td><td class="c">'+cp[k]+'</td></tr>'}).join('')+'</table>'}
 function matchRef(x){
   var sp=compSpec(x[0]),e=sp&&sp.G[x[1]];
@@ -85,7 +85,7 @@ function managersSection(name){
   return collapse('Head coaches ('+L.length+')','<table class="wt full"><tr><th>Coach</th><th>Years</th><th>Matches</th><th>Won</th><th>Lost</th><th>Win %</th></tr>'+L.map(function(x){var r=stRec(name,x.f,x.e);return '<tr><td class="l"><a href="#mgr-'+x.p.id+'">'+esc(x.p.n)+'</a></td><td class="c">'+yr(x.f,x.e)+'</td><td class="c">'+r.n+'</td><td class="c">'+r.W+'</td><td class="c">'+r.L+'</td><td class="c">'+(r.n?(100*r.W/r.n).toFixed(1)+'%':'\u2013')+'</td></tr>'}).join('')+'</table>',false);
 }
 /* rivalries */
-var KN={f:'Friendlies',s:'Friendly series',a:'Annual championships',r:'Regional tournaments',c:'Confederation and cup competitions',q:'Qualifying',w:'World Cups'};
+var KN={f:'Friendlies',s:'Friendly series',a:'Annual championships',t:'Territorial championships',r:'Regional tournaments',c:'Confederation and cup competitions',q:'Qualifying',w:'World Cups'};
 function vsUrl(a,b){return 'vs-'+TEAM[a].slug+'--'+TEAM[b].slug}
 function viewVs(a,b){
   var L=ALLM.filter(function(m){return (m.a===a&&m.b===b)||(m.a===b&&m.b===a)});

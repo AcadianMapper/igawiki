@@ -48,11 +48,12 @@ function buildAll(){
   Object.keys(EX.next46.qual).forEach(function(c){EX.next46.qual[c].groups.forEach(function(g){g.res.forEach(function(x){push('2045-03-15',c+' 2046 World Cup qualifying','iga-wc2046-qual',x[0],x[1],x[2],x[3],x[4],'q')})})});
   (function(){var N=EX.next42.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2042-06-10','2042 World Cup','iga-wc2042',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2042-07-05','2042 World Cup','iga-wc2042',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2042-07-12','2042 World Cup','iga-wc2042',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
   (function(){var N=EX.next46.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2046-06-10','2046 World Cup','iga-wc2046',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2046-07-05','2046 World Cup','iga-wc2046',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2046-07-12','2046 World Cup','iga-wc2046',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
+  terPush();
   ALLM.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
   var E={},K={f:12,s:14,a:14,r:16,c:24,q:24,w:36};
   DATA.teams.forEach(function(t){E[t.name]=t.rating});
   ALLM.forEach(function(m){
-    if(m.d>'2030-12-31'||m.pre)return;
+    if(m.d>'2030-12-31'||m.pre||m.nr)return;
     var ra=E[m.a],rb=E[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
     E[m.a]=ra+k*(w-ex);E[m.b]=rb-k*(w-ex);
   });
@@ -64,7 +65,7 @@ function buildAll(){
   var si=0;
   function snap(){ALLT.forEach(function(t){HR[t.name].push(Math.round(E2[t.name]))})}
   ALLM.forEach(function(m){
-    var y=+m.d.slice(0,4);if(y<2026||m.pre)return;
+    var y=+m.d.slice(0,4);if(y<2026||m.pre||m.nr)return;
     while(si<SNY.length&&y>SNY[si]){snap();si++}
     var ra=E2[m.a],rb=E2[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
     E2[m.a]=ra+k*(w-ex);E2[m.b]=rb-k*(w-ex);
@@ -76,7 +77,7 @@ function buildAll(){
   // history replay 1998-2025 (de-drifted so end-2025 equals the start-2026 ratings)
   var E3={},yrE={},si3=1998;DATA.teams.forEach(function(t){E3[t.name]=t.rating});
   function snap3(y){var o={};DATA.teams.forEach(function(t){o[t.name]=E3[t.name]});yrE[y]=o}
-  ALLM.forEach(function(m){var y=+m.d.slice(0,4);if(y>=2026||y<1998)return;while(si3<y){snap3(si3);si3++}
+  ALLM.forEach(function(m){var y=+m.d.slice(0,4);if(y>=2026||y<1998||m.nr)return;while(si3<y){snap3(si3);si3++}
     var ra=E3[m.a],rb=E3[m.b],ex=1/(1+Math.pow(10,(rb-ra)/400)),w=m.pa>m.pb?1:0,mg=Math.log(Math.abs(m.pa-m.pb)+1)*0.6+0.6,k=K[m.k]*mg;
     E3[m.a]=ra+k*(w-ex);E3[m.b]=rb-k*(w-ex)});
   while(si3<=2025){snap3(si3);si3++}
@@ -87,7 +88,7 @@ function buildAll(){
 function teamMatches(n){return ALLM.filter(function(m){return m.a===n||m.b===n})}
 function honours(){
   var H={};
-  function add(t,k,label){(H[t]=H[t]||{wc:[],cup:[],reg:[],ann:[],ser:[],x:[]})[k].push(label)}
+  function add(t,k,label){(H[t]=H[t]||{wc:[],cup:[],reg:[],ann:[],ser:[],x:[],ter:[]})[k].push(label)}
   add(DATA.champ,'wc','2030 IGA World Cup');
   EX.early.wc.forEach(function(w){add(w.champ,'wc',w.year+' IGA World Cup')});
   add(EX.next.wc.champ,'wc','2034 IGA World Cup');
@@ -108,6 +109,7 @@ function honours(){
   XC.pairs.forEach(function(p){p.eds.forEach(function(e){add(e.pa>e.pb?e.a:e.b,'x',p.name+' '+e.year)})});
   EX.annual.forEach(function(a){a.editions.forEach(function(e){add(e.champ,'ann',a.name+' '+e.year)})});
   EX.series.forEach(function(r){add(r.winner,'ser',r.name+' '+r.year)});
+  TER.forEach(function(c){c.editions.forEach(function(e){add(e.champ,'ter',c.name+' '+e.year)})});
   return H;
 }
 function viewH2H(){
@@ -130,9 +132,9 @@ function viewH2H(){
   return h+footer();
 }
 function viewHonours(){
-  var H=honours(),h='<h1 class="t">IGA honours</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Titles won in all IGA-recognised competitions. World Cups and confederation championships go back to 2002; friendlies, series, regional and cross-confederation competitions are recorded from 1998.</p><table class="wt"><tr><th>Team</th><th>World Cup</th><th>Confed. cups</th><th>Regional</th><th>Annual</th><th>Series</th><th>Cross-conf.</th><th>Total</th></tr>';
-  var L=Object.keys(H).map(function(t){var x=H[t];return {t:t,x:x,n:x.wc.length*5+x.cup.length*3+x.reg.length+x.ann.length+x.ser.length+x.x.length,tot:x.wc.length+x.cup.length+x.reg.length+x.ann.length+x.ser.length+x.x.length}}).sort(function(a,b){return b.n-a.n||b.tot-a.tot});
-  L.forEach(function(r){var x=r.x;h+='<tr><td class="l">'+T(r.t)+'</td><td class="c">'+x.wc.length+'</td><td class="c">'+x.cup.length+'</td><td class="c">'+x.reg.length+'</td><td class="c">'+x.ann.length+'</td><td class="c">'+x.ser.length+'</td><td class="c">'+x.x.length+'</td><td class="c"><b>'+r.tot+'</b></td></tr>'});
+  var H=honours(),h='<h1 class="t">IGA honours</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>Titles won in all IGA-recognised competitions. World Cups and confederation championships go back to 2002; friendlies, series, regional and cross-confederation competitions are recorded from 1998.</p><table class="wt"><tr><th>Team</th><th>World Cup</th><th>Confed. cups</th><th>Regional</th><th>Annual</th><th>Series</th><th>Cross-conf.</th><th>Territorial</th><th>Total</th></tr>';
+  var L=Object.keys(H).map(function(t){var x=H[t];return {t:t,x:x,n:x.wc.length*5+x.cup.length*3+x.reg.length+x.ann.length+x.ser.length+x.x.length+x.ter.length,tot:x.wc.length+x.cup.length+x.reg.length+x.ann.length+x.ser.length+x.x.length+x.ter.length}}).sort(function(a,b){return b.n-a.n||b.tot-a.tot});
+  L.forEach(function(r){var x=r.x;h+='<tr><td class="l">'+T(r.t)+'</td><td class="c">'+x.wc.length+'</td><td class="c">'+x.cup.length+'</td><td class="c">'+x.reg.length+'</td><td class="c">'+x.ann.length+'</td><td class="c">'+x.ser.length+'</td><td class="c">'+x.x.length+'</td><td class="c">'+x.ter.length+'</td><td class="c"><b>'+r.tot+'</b></td></tr>'});
   return h+'</table><p>Teams are ordered by a weighted count (World Cup 5, confederation cup 3, others 1).</p>'+footer();
 }
 
@@ -242,6 +244,7 @@ function compSpec(key){
   else if(m=key.match(/^ic(\d{4})$/)){var ice=icOf(+m[1]);if(!ice)return null;addK(ice.ko);title=m[1]+' Intercontinental Cup';link='ic-'+m[1]}
   else if(m=key.match(/^gc(\d{4})$/)){var gce=gcOf(+m[1]);if(!gce)return null;addG(gce.groups);addK(gce.ko);title=m[1]+' Global Challenge';link='gc-'+m[1]}
   else if(m=key.match(/^qual2033(\w+)$/)){var q=EX.next.qual[m[1]];if(!q)return null;addG(q.groups);title='2033 '+m[1]+' World Cup qualifying';link='iga-wc2034-qual'}
+  else if(/^ter\d+_\d{4}$/.test(key))return terSpec(key);
   else if(m=key.match(/^reg(\d+)$/)){var r=EX.regional.filter(function(x){return x.id===+m[1]})[0];if(!r)return null;addG(r.groups);addK(r.ko);title=r.name+' '+r.year;link='reg-'+r.id}
   else return null;
   return {G:G,title:title,link:link};

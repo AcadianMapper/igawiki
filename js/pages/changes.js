@@ -1,5 +1,12 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','The 2050 World Cup: Japan win in Spain',[
+ ['The 2050 World Cup in Spain, the thirteenth edition. Japan win their first title with eight wins out of eight, beating the holders Australia 17–14 in the final in Madrid; the hosts finish third and the debutants Madagascar reach the quarter-finals.','iga-wc2050','2050 World Cup'],
+ ['Two new controversy articles: the 2050 World Cup heat dispute and the proposed 64-team World Cup; the 2049 presidential election is added to the elections article.','iga-controversies','IGA controversies'],
+ ['2049 qualifying in all nine confederations, with eight debutants and Palestine qualifying for the second time.','iga-wc2050-qual','2050 qualifying'],
+ ['Friendlies, friendly series, annual championships and regional tournaments for 2047 to 2050, the 2048 confederation championships, the 2047 Global Challenge and the 2049 Intercontinental Cup.','year-2048','2048 in the IGA'],
+ ['The IGA ranking, year pages, domestic league seasons and territorial championships now run to 2050.','iga-ranking','IGA ranking'],
+ ['2050 squads, per-match scoring and awards, the Player Welfare Committee, congresses, rulings and head coaches to 2050.','wcaw-2050','2050 awards']]],
 ['2026-12-19','Continental club championships',[
  ['Each confederation now has an annual club championship fed by its domestic leagues, from 1999 to 2046: ten competitions, 379 editions and about 20,000 matches, including the UAFA\'s African Club Champions Cup until 2030.','iga-clubs','Continental club championships'],
  ['Every competition has its history, format, finals, records and association ranking; every edition has its entrants, qualifying rounds, groups, bracket and final; every match has its own page.','ccc-AGU','Example: AGU Champions League'],

@@ -1,5 +1,5 @@
 /* ---------------- all-time World Cup pages ---------------- */
-var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038,2042,2046],WCA=null;
+var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038,2042,2046,2050],WCA=null;
 function wcGames(y){
   var out=[];
   if(y===2030){DATA.games.forEach(function(g,i){out.push({y:y,st:g.stage==='Group'?'Group '+g.group:g.stage,a:g.a,b:g.b,pa:g.pa,pb:g.pb,ot:g.ot,lk:'match-'+i})});return out}

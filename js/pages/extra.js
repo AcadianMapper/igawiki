@@ -17,7 +17,7 @@ function stadLink(n,c){var id=STID[n+'|'+c];return id?'<a href="#stad-'+id+'">'+
 function scoreBlock(key,n,a,b){
   var S=SCR&&SCR[key]&&SCR[key][n];if(!S)return '<p><small>Player statistics are not recorded for this match.</small></p>';
   function ln(rows){return rows.length?rows.map(function(r){var p=[];if(r[1])p.push(r[1]+' TD');if(r[2])p.push(r[2]+' FG');if(r[3])p.push(r[3]+' extra point'+(r[3]>1?'s':''));if(r[4])p.push(r[4]+' two-point conversion'+(r[4]>1?'s':''));if(r[5])p.push(r[5]+' safety');return OP(r[0])+' ('+p.join(', ')+')'}).join('; '):'\u2013'}
-  return '<h2>Scoring summary</h2><table class="wt full"><tr><th>Team</th><th>Scorers</th></tr><tr><td class="l">'+T(a)+'</td><td class="l">'+ln(S[0])+'</td></tr><tr><td class="l">'+T(b)+'</td><td class="l">'+ln(S[1])+'</td></tr></table><p><small>'+(key==='wc2038'||key==='wc2042'||key==='wc2046'?'All scoring plays are recorded.':'Only scoring plays by the key players of each squad are recorded.')+'</small></p>';
+  return '<h2>Scoring summary</h2><table class="wt full"><tr><th>Team</th><th>Scorers</th></tr><tr><td class="l">'+T(a)+'</td><td class="l">'+ln(S[0])+'</td></tr><tr><td class="l">'+T(b)+'</td><td class="l">'+ln(S[1])+'</td></tr></table><p><small>'+(key==='wc2038'||key==='wc2042'||key==='wc2046'||key==='wc2050'?'All scoring plays are recorded.':'Only scoring plays by the key players of each squad are recorded.')+'</small></p>';
 }
 /* stadiums */
 function viewVenues(){

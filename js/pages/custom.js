@@ -365,7 +365,7 @@ function viewCuList(){
 function cuWCs(){
   var L=EX.early.wc.map(function(w){return {y:w.year,host:w.host,groups:w.groups.map(function(g){return g.teams}),thirds:0}});
   L.push({y:2030,host:DATA.host,groups:DATA.groups.map(function(g){return g.teams}),thirds:(DATA.thirds||[]).length?8:0});
-  [EX.next,EX.next38,EX.next42,EX.next46].forEach(function(N){var w=N.wc;L.push({y:w.year,host:w.host,groups:w.groups.map(function(g){return g.teams}),thirds:(w.best3||[]).length})});
+  [EX.next,EX.next38,EX.next42,EX.next46,EX.next50].forEach(function(N){var w=N.wc;L.push({y:w.year,host:w.host,groups:w.groups.map(function(g){return g.teams}),thirds:(w.best3||[]).length})});
   return L.sort(function(a,b){return b.y-a.y});
 }
 function cuTemplates(){

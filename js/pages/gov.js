@@ -244,7 +244,8 @@ function ctxNavbox(hsh){
       ['2034 tournament',A('iga-wc2034','Overview')+A('iga-wc2034-qual','Qualification')],
       ['2038 tournament',A('iga-wc2038','Overview')+A('iga-wc2038-qual','Qualification')],
       ['2042 tournament',A('iga-wc2042','Overview')+A('iga-wc2042-qual','Qualification')+A('iga-wcdebuts','Debutants')],
-      ['2046 tournament',A('iga-wc2046','Overview')+A('iga-wc2046-qual','Qualification')+A('iga-controversies','Controversies')]
+      ['2046 tournament',A('iga-wc2046','Overview')+A('iga-wc2046-qual','Qualification')+A('iga-controversies','Controversies')],
+      ['2050 tournament',A('iga-wc2050','Overview')+A('iga-wc2050-qual','Qualification')+A('ctrv-heat-2050','Heat dispute')]
     ],true);
   }
   if(m=hsh.match(/^cup(?:\d{4}-|-)([A-Z]+)$/)||hsh.match(/^(?:gm-cup\d{4})([A-Z]+)-\d+$/)){
@@ -254,6 +255,7 @@ function ctxNavbox(hsh){
     if(EX.next38.cups[c])eds.push({k:'cup2036-'+c,y:2036,ch:EX.next38.cups[c].champ});
     if(EX.next42.cups[c])eds.push({k:'cup2040-'+c,y:2040,ch:EX.next42.cups[c].champ});
     if(EX.next46.cups[c])eds.push({k:'cup2044-'+c,y:2044,ch:EX.next46.cups[c].champ});
+    if(EX.next50.cups[c])eds.push({k:'cup2048-'+c,y:2048,ch:EX.next50.cups[c].champ});
     var oth='';if(EX.more[c]){var M=EX.more[c];oth+=A('nl-'+c,esc(c)+' Nations League');if(M.challenge)oth+=A('cc-'+c,esc(M.challenge.name));if(M.supercup)oth+=A('sc-'+c,esc(M.supercup.name))}
     out+=nbx(A('conf-'+c,esc(cname(c)))+' championship',[['Editions',eds.map(function(e){return A(e.k,e.y)}).join('')],['Champions',eds.map(function(e){return A(e.k,e.y+': '+esc(e.ch))}).join('')]].concat(oth?[['Other competitions',oth]]:[]),true);
   }

@@ -15,7 +15,7 @@ from paths import P, DATA, REPO
 
 OUT = os.path.join(DATA, 'clubcups')
 os.makedirs(OUT, exist_ok=True)
-LAST = 2046
+LAST = 2050
 
 M = json.load(open(P('data.json')))
 X = json.load(open(P('extra.json')))

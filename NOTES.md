@@ -31,6 +31,8 @@ Home grounds (Dec 2026): tools/homegrounds.py adds a 'grounds' list (main, secon
 
 Domestic leagues (Dec 2026): tools/leagues.py writes data/leagues/index.json (league summaries, club names, players' club spells in `pc`, aligned with players.json) and data/leagues/<Slug>.json (clubs and every season). Deterministic and safe to re-run; needs `pip install geonamescache` for place names. Pages are in js/pages/leagues.js (routes iga-leagues, league-<Slug>, league-<Slug>-<year>, club-<Slug>-<n>); per-country files load on demand. Club numbers change if the generator logic changes, so links to club-<Slug>-<n> are only stable for a given run.
 
+User-created competitions (Dec 2026): js/pages/custom.js. Routes iga-custom (list, import, export), iga-custom-new and cust-edit-<id> (creator), cust-<id> (article), cust-<id>-<n> (match). Saved in the browser's localStorage under igawiki-custom-v1, with results stored so they stay fixed; export and import as JSON files. Uses the same scoring model as tools/wc.py (seeded, so 'Simulate again' just changes the seed). Nation strength is rat(name, year); club strength is the nation's rating plus the club's top-division record over the four seasons up to that year.
+
 ## Known limits
 - Regional ids are unique: the 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 456-527 (Dec 2026 fix). New editions must take max(id)+1 across both regional lists. Every match file's quarter totals equal the listed score; re-check with a scan after any data change.
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.

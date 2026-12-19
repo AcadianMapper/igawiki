@@ -1,5 +1,9 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','Recent changes in the Wikipedia style',[
+ ['Recent changes now lists individual edits by day, with diff and history links, byte counts, edit summaries, tags and the usual filters.','iga-changes','Recent changes'],
+ ['Every page has a revision history and every editor has a contributions list.','rchist-home','Example: Main page history'],
+ ['The old list of updates moved to IGAwiki updates.','iga-updates','IGAwiki updates']]],
 ['2026-12-17','The 2042 World Cup and a record 20 debutants',[
  ['The 2042 World Cup in Portugal, the eleventh edition, with 20 first-time teams, the most at any World Cup (the old record was 17, in 2010).','iga-wc2042','2042 World Cup'],
  ['France win the 2042 final against the Netherlands; Belgium and Kazakhstan complete a top four never seen before, with three teams in the semi-finals for the first time.','iga-wc2042','2042 World Cup'],
@@ -53,9 +57,9 @@ var CHANGES=[
  ['Cross-confederation tournaments, an IGA history page and year pages.','iga-cross','Cross-confederation tournaments'],
  ['Infoboxes, chronology rows and navboxes across the site; phone layout fixes and a condensed sidebar.','iga','About the IGA']]]
 ];
-function viewChanges(){
+function viewUpdates(){
   var n=0;CHANGES.forEach(function(d){n+=d[2].length});
-  var h='<h1 class="t">Recent changes</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>This page lists the updates made to IGAwiki, newest first. There are '+n+' entries over '+CHANGES.length+' days.</p>';
+  var h='<h1 class="t">IGAwiki updates</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><div class="hatnote">For every individual edit, see <a href="#iga-changes">Recent changes</a>.</div><p>This page summarises the major updates made to IGAwiki, newest first. There are '+n+' entries over '+CHANGES.length+' days.</p>';
   h+=toc(CHANGES.map(function(d,i){return ['rc'+i,fdate(d[0])+': '+d[1]]}));
   CHANGES.forEach(function(d,i){h+='<h2 id="rc'+i+'">'+fdate(d[0])+'</h2><p><b>'+esc(d[1])+'</b></p><ul>'+d[2].map(function(x){return '<li>'+esc(x[0])+' <small>(<a href="#'+x[1]+'">'+esc(x[2])+'</a>)</small></li>'}).join('')+'</ul>'});
   return h+footer();

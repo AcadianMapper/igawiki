@@ -179,7 +179,7 @@ function spy(){
   box.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.sc===cur)});
 }
 function tabsFor(hsh){
-  var m=hsh.match(/^(talk|rchist)-(.+)$/),base=m?m[2].replace(/\?.*$/,''):hsh,mode=m?m[1]:'read',special=/^(iga-changes|contribs-|rcdiff-|iga-random)/.test(base);
+  var m=hsh.match(/^(talk|rchist)-(.+)$/),base=m?m[2].replace(/\?.*$/,''):hsh,mode=m?m[1]:'read',special=/^(iga-changes|contribs-|rcdiff-|iga-random|iga-custom|cust-)/.test(base);
   if(special){$('#tabs').innerHTML='<a class="on">Special page</a>';$('#tabs2').innerHTML='';return}
   $('#tabs').innerHTML='<a href="#'+base+'"'+(mode!=='talk'?' class="on"':'')+'>'+(base==='home'?'Main Page':'Article')+'</a><a href="#talk-'+base+'"'+(mode==='talk'?' class="on"':'')+' title="Discussion about the content page">Talk</a>';
   $('#tabs2').innerHTML='<a href="#'+base+'"'+(mode==='read'?' class="on"':'')+'>Read</a><a href="#rchist-'+base+'" class="opt'+(mode==='rchist'?' on':'')+'">View history</a>';

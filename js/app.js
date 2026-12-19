@@ -8,6 +8,7 @@ function route(){
   if(/^rchist-/.test(hsh))hsh=hsh.replace(/\?.*$/,'');
   $('#main').innerHTML=h;
   chrome(hsh);
+  cuBind(hsh);
   window.scrollTo(0,0);
 }
 /* the HTML of any page, also used to rebuild an article's text for history diffs */
@@ -98,6 +99,7 @@ function pageHtml(hsh){
   else if(/^wcgroup-[A-L]$/.test(hsh))h=viewWCGroup(hsh.slice(8));
   else if(hsh.indexOf('conf-')===0&&DATA.confeds[hsh.slice(5)])h=viewConf(hsh.slice(5));
   else if(hsh.indexOf('cup-')===0&&DATA.cups[hsh.slice(4)])h=viewCup(hsh.slice(4));
+  else if((h=cuRoute(hsh))){}
   else if((h=lgRoute(hsh))){}
   else if(BYSLUG[hsh])h=BYSLUG[hsh].born?viewBorn(BYSLUG[hsh]):viewTeam(BYSLUG[hsh]);
   else h='<h1 class="t">No article</h1><p>There is no page with this title. Try the search box or the <a href="#home">main page</a>.</p>';
@@ -112,7 +114,7 @@ function search(){
   if(!v){s.style.display='none';return}
   var r=DATA.teams.filter(function(t){return t.name.toLowerCase().indexOf(v)>=0}).slice(0,10);
   var pl=[];if(v.length>=2)for(var pi=0;pi<PO.p.length&&pl.length<8;pi++){if(PO.p[pi].n.toLowerCase().indexOf(v)>=0)pl.push(pi)}
-  var pages=[['On this day','iga-onthisday'],['Random match','iga-randommatch'],['Rivalries','iga-rivalries'],['Stadiums','iga-venues'],['Referees','iga-referees'],['Head coaches','iga-managers'],['History of the IGA','iga-history'],['Cross-confederation tournaments','iga-cross'],['Intercontinental Cup','iga-cross'],['Global Challenge','iga-cross'],['Annual friendly championships','iga-annual'],['IGA presidents and congresses','iga-gov'],['IGA committees','iga-committees'],['Disciplinary rulings','iga-discipline'],['IGA Hall of Fame','iga-halloffame'],['Friendly series','iga-series'],['Regional tournaments','iga-regional'],['International friendlies','iga-friendlies'],['About the IGA','iga'],['Laws of international play','iga-rules'],['World Cup records and statistics','iga-wcrecords'],['All-time World Cup records','iga-wcrecords'],['World Cup medal table','iga-wcrecords'],['World Cup history','iga-wchist'],['2030 World Cup records','iga-records'],['World Cup stadiums','iga-stadiums'],['Confederation championships','iga-cups'],['IGA ranking','iga-ranking'],['List of member federations','iga-members']].filter(function(p){return p[0].toLowerCase().indexOf(v)>=0});
+  var pages=[['On this day','iga-onthisday'],['Random match','iga-randommatch'],['Rivalries','iga-rivalries'],['Stadiums','iga-venues'],['Referees','iga-referees'],['Head coaches','iga-managers'],['History of the IGA','iga-history'],['Cross-confederation tournaments','iga-cross'],['Intercontinental Cup','iga-cross'],['Global Challenge','iga-cross'],['Annual friendly championships','iga-annual'],['IGA presidents and congresses','iga-gov'],['IGA committees','iga-committees'],['Disciplinary rulings','iga-discipline'],['IGA Hall of Fame','iga-halloffame'],['Friendly series','iga-series'],['Regional tournaments','iga-regional'],['International friendlies','iga-friendlies'],['About the IGA','iga'],['Laws of international play','iga-rules'],['World Cup records and statistics','iga-wcrecords'],['All-time World Cup records','iga-wcrecords'],['World Cup medal table','iga-wcrecords'],['World Cup history','iga-wchist'],['2030 World Cup records','iga-records'],['World Cup stadiums','iga-stadiums'],['Confederation championships','iga-cups'],['IGA ranking','iga-ranking'],['List of member federations','iga-members'],['Create a competition','iga-custom-new'],['My competitions','iga-custom'],['Custom competitions','iga-custom']].filter(function(p){return p[0].toLowerCase().indexOf(v)>=0});
   EX.annual.forEach(function(a){if(a.name.toLowerCase().indexOf(v)>=0)pages.push([a.name,'ann-'+a.id])});
   WCYEARS.forEach(function(y){var lb=y+' IGA World Cup';if(lb.toLowerCase().indexOf(v)>=0||('world cup '+y).indexOf(v)>=0)pages.push([lb,wcLink(y)])});
   var vs=v.split(/\s+(?:vs?\.?|versus)\s+/);if(vs.length===2&&vs[0]&&vs[1]){var fa=function(q){return DATA.teams.filter(function(t){return t.name.toLowerCase().indexOf(q)===0})[0]},ta=fa(vs[0]),tb=fa(vs[1]);if(ta&&tb&&ta!==tb)pages.unshift([ta.name+' v '+tb.name+' (head-to-head)','vs-'+ta.slug+'--'+tb.slug])}
@@ -122,7 +124,7 @@ function search(){
   EX.series.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'series-'+r.id])});
   EX.regional.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'reg-'+r.id])});
   DATA.stadiums.forEach(function(x){if(x.name.toLowerCase().indexOf(v)>=0||x.city.toLowerCase().indexOf(v)>=0)pages.push([x.name,'stadium-'+x.slug])});
-  DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});lgSearch(v,pages);if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
+  DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});lgSearch(v,pages);cuAll().forEach(function(c){if(c.name.toLowerCase().indexOf(v)>=0)pages.push([c.name+' (my competition)','cust-'+c.id])});if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
   ['UGOA','EAGU'].forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   Object.keys(EX.next46.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2044-'+c])});

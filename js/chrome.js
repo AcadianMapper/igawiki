@@ -5,7 +5,7 @@ function nbx(title,rows,open){
 function igaNavbox(){
   return nbx('<a href="#iga">International Gridiron Association</a>',[
     ['About','<a href="#iga">About the IGA</a><a href="#iga-rules">Laws of play</a><a href="#iga-members">Federations</a><a href="#iga-ranking">Ranking</a>'],
-    ['Competitions','<a href="#iga-wc2030">World Cup</a><a href="#iga-cups">Confederation cups</a><a href="#iga-cross">Cross-confederation</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-series">Friendly series</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-friendlies">Friendlies</a>'],
+    ['Competitions','<a href="#iga-wc2030">World Cup</a><a href="#iga-cups">Confederation cups</a><a href="#iga-cross">Cross-confederation</a><a href="#iga-regional">Regional tournaments</a><a href="#iga-series">Friendly series</a><a href="#iga-annual">Annual friendlies</a><a href="#iga-territorial">Territorial championships</a><a href="#iga-friendlies">Friendlies</a>'],
     ['Confederations',DATA.corder.map(function(c){return '<a href="#conf-'+c+'">'+c+'</a>'}).join('')+'<a href="#conf-UAFA">UAFA (until 2030)</a>'],
     ['2030 World Cup','<a href="#iga-wc2030-groups">Groups</a><a href="#iga-wc2030-ko">Knockout</a><a href="#iga-wc2030-qual">Qualification</a><a href="#iga-wc2030-awards">Awards</a><a href="#iga-records">Records</a><a href="#iga-stadiums">Stadiums</a><a href="#iga-players">Players</a>']
   ],false);
@@ -39,6 +39,7 @@ function crumbOf(hsh){
   else if(m=hsh.match(/^(ic|gc)-(\d{4})$/)){A('Cross-confederation tournaments','iga-cross');A(m[2]+(m[1]==='ic'?' Intercontinental Cup':' Global Challenge'),null)}
   else if(m=hsh.match(/^xc-(\d+)$/)){A('Cross-confederation tournaments','iga-cross');A(XC.pairs.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^series-(\d+)$/)){A('Friendly series','iga-series');A(EX.series.filter(function(x){return x.id===+m[1]})[0].name,null)}
+  else if(terCrumb(hsh,A)){}
   else if(m=hsh.match(/^ann-(\d+)$/)){A('Annual friendlies','iga-annual');A(EX.annual.filter(function(x){return x.id===+m[1]})[0].name,null)}
   else if(m=hsh.match(/^match-(\d+)$/)){var g=DATA.games[+m[1]];A('2030 World Cup','iga-wc2030');A(g.stage==='Group'?'Group '+g.group:g.stage,g.stage==='Group'?'wcgroup-'+g.group:'iga-wc2030-ko');A(g.a+' vs '+g.b,null)}
   else if(m=hsh.match(/^opl-(\d+)$/)){var op=PO.p[+m[1]],q2=tm(op.t);A('World Cup history','iga-wchist');A(q2[0],q2[1]);A(op.n,null)}
@@ -85,6 +86,7 @@ function famOf(hsh){
     return {title:r.name,list:EX.regional.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'reg-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
   if(m=hsh.match(/^series-(\d+)$/)){r=EX.series.filter(function(x){return x.id===+m[1]})[0];
     return {title:r.name,list:EX.series.filter(function(x){return x.name===r.name}).sort(function(a,b){return a.year-b.year}).map(function(x){return {k:'series-'+x.id,l:String(x.year),n:x.name+' '+x.year}})}}
+  if(terFam(hsh))return terFam(hsh);
   if(/^iga-ranking(-\d{4})?$/.test(hsh)){L=[];for(var yy=1998;yy<LASTY;yy++)L.push({k:'iga-ranking-'+yy,l:String(yy),n:'Ranking '+yy});L.push({k:'iga-ranking',l:String(LASTY),n:'Ranking '+LASTY});return {title:'Year-end ranking',list:L}}
   if(hsh==='iga-friendlies'||/^iga-friendlies-\d{4}$/.test(hsh)){
     L=[{k:'iga-friendlies',l:'All',n:'All friendlies'}];for(var y=1998;y<=LASTY;y++)L.push({k:'iga-friendlies-'+y,l:String(y),n:'Friendlies '+y});
@@ -138,6 +140,7 @@ function catsFor(hsh){
   else if(/^reg-/.test(hsh))c.push(['Regional tournaments','iga-regional']);
   else if(/^series-/.test(hsh))c.push(['Friendly series','iga-series']);
   else if(/^ann-/.test(hsh))c.push(['Annual friendly championships','iga-annual']);
+  else if(/^ter-|^gm-ter/.test(hsh))c.push(['Territorial championships','iga-territorial']);
   else if(/^match-|^wcgroup-|^stadium-|^pl-|^iga-wc2030|^iga-records|^iga-stadiums|^iga-players/.test(hsh))c.push(['2030 IGA World Cup','iga-wc2030']);
   return c.length?'<div class="cats"><b>Categories:</b> '+c.map(function(x){return '<a href="#'+x[1]+'">'+esc(x[0])+'</a>'}).join('')+'</div>':'';
 }
@@ -228,6 +231,7 @@ function chrome(hsh){
     else if(/^(ic|gc|xc)-|^gm-(ic|gc)\d/.test(hsh))h2='iga-cross';
     else if(/^series-/.test(hsh))h2='iga-series';
     else if(/^ann-/.test(hsh))h2='iga-annual';
+    else if(/^ter-|^gm-ter/.test(hsh))h2='iga-territorial';
     else if(/^(cup|gm-cup)/.test(hsh))h2='iga-cups';
     else if(/^gm-qual2037/.test(hsh))h2='iga-wc2038-qual';
     else if(/^gm-qual2041/.test(hsh))h2='iga-wc2042-qual';

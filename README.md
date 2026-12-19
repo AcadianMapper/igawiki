@@ -10,7 +10,7 @@ css/style.css         all styles
 js/                   core scripts, loaded in order: core, views, matches, (pages), chrome, app
 js/pages/             article builders: confed, gov, cross, history, extra, n38, alltime, changes, leagues, custom (user-created competitions)
 data/                 site data (generated, see below)
-data/matches/<type>/  one file per competition: wc, cup, qual, regional, friendlies, series, ic, gc
+data/matches/<type>/  one file per competition: wc, cup, qual, regional, friendlies, series, ic, gc, territorial
 tools/                Python generators that write data/ (paths set in tools/paths.py)
 NOTES.md              working notes: test method, which generators are safe to re-run
 ```
@@ -29,6 +29,7 @@ NOTES.md              working notes: test method, which generators are safe to r
 | `governance.json` | Presidents, committees, congresses and rulings |
 | `cross-confederation.json` | Cross-confederation events (IC, GC) and their pairings |
 | `venues-and-officials.json` | Stadium and referee records |
+| `territorial.json` | Territorial championships: a nation and its territories (tools/territorial.py) |
 | `match-index.json` | Index of every competition match file |
 | `match-dates.json` | Per-match dates |
 | `match-scorers.json` | Per-match scorers |

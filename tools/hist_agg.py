@@ -7,7 +7,7 @@ json.dump(H,open(P('d/home.json'),'w'),ensure_ascii=False,separators=(',',':'))
 I=json.load(open(P('d/index.json')))
 agg={};ref={}
 def typ(k):
-    for p in ('wc','cup','reg','fr','sr','ic','gc','qual'):
+    for p in ('wc','cup','reg','fr','sr','ic','gc','qual','ter'):
         if k.startswith(p):return p
     return 'o'
 fixed=0

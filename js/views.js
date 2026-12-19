@@ -141,7 +141,7 @@ function viewFriendlies(y){
 
 var DET={},DX={idx:null,home:{},c:{},w:{}};
 var PO=null,OPT={},OPL30={},GOV=null;
-var COMP_DIR={wc:'wc',cup:'cup',qual:'qual',reg:'regional',fr:'friendlies',sr:'series',ic:'ic',gc:'gc'};
+var COMP_DIR={wc:'wc',cup:'cup',qual:'qual',reg:'regional',fr:'friendlies',sr:'series',ic:'ic',gc:'gc',ter:'territorial'};
 function compPath(key){return 'data/matches/'+COMP_DIR[key.match(/^[a-z]+/)[0]]+'/'+key+'.json'}
 function loadComp(key,cb){if(DX.c[key]){cb();return}if(DX.w[key]){DX.w[key].push(cb);return}DX.w[key]=[cb];fetch(compPath(key)).then(function(r){return r.json()}).then(function(d){DX.c[key]=d;var w=DX.w[key];delete DX.w[key];w.forEach(function(f){f()})})}
 function fillAsync(id,key,fn){loadComp(key,function(){var el=document.getElementById(id);if(el)el.innerHTML=fn(DX.c[key])})}

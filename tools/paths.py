@@ -24,7 +24,7 @@ FILES = {
     'd/home.json': 'home-stadiums.json',
 }
 COMP_DIR = {'wc': 'wc', 'cup': 'cup', 'qual': 'qual', 'reg': 'regional',
-            'fr': 'friendlies', 'sr': 'series', 'ic': 'ic', 'gc': 'gc'}
+            'fr': 'friendlies', 'sr': 'series', 'ic': 'ic', 'gc': 'gc', 'ter': 'territorial'}
 
 
 def P(old):

@@ -242,3 +242,11 @@ button.cu-btn{color:#fff;background:#36c;border-color:#36c;font-weight:700}
 .cu-row:hover{background:var(--soft)}
 .cu-r{color:var(--muted);font-size:12px}
 .cu-x{text-decoration:none;font-weight:700;padding:0 4px;color:#ba0000}
+.bk .m.by{border-style:dashed;background:transparent}.bk .m.by>div{color:var(--muted)}.bk .m.by b{font-style:italic;font-size:12px}
+.bk .m.sp{visibility:hidden;border:0;min-height:1px}
+.cu-share{display:flex;gap:6px;flex-wrap:wrap}.cu-share input{flex:1 1 220px;min-width:0;font:inherit;font-size:12px;padding:3px 5px}
+button.cu-btn.cu-sec,.cu-btn.cu-sec{background:var(--soft);color:var(--link);border-color:var(--bd);font-weight:400}
+.cu-list li{display:flex;justify-content:space-between;align-items:center;gap:6px}.cu-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-ed{white-space:nowrap;flex:0 0 auto}
+.cu-adj{width:64px;font:inherit;font-size:12px;padding:1px 3px}
+.cu-lg svg{width:34px;height:auto;display:block;margin:auto}
+.bk .hc .pr.e::after,.bk .hc .pr.e::before{display:none}

@@ -1,0 +1,23 @@
+{
+ "note": "Published user-created competitions, built by tools/custom_index.py",
+ "competitions": [
+  {
+   "id": "nationsleague",
+   "file": "nations-league.json",
+   "name": "Nations League",
+   "type": "twodiv",
+   "year": 2046,
+   "teams": 16,
+   "champ": "Mexico"
+  },
+  {
+   "id": "wc2046rerun",
+   "file": "wc2046-rerun.json",
+   "name": "2046 World Cup (re-run)",
+   "type": "groups",
+   "year": 2045,
+   "teams": 48,
+   "champ": "Japan"
+  }
+ ]
+}

@@ -1,6 +1,19 @@
 /* ---------------- router ---------------- */
 function route(){
-  var hsh=location.hash.slice(1)||'home',h='',title='IGAwiki';
+  var hsh=location.hash.slice(1)||'home';
+  if(hsh==='iga-randommatch'){randomMatch();return}
+  if(hsh==='iga-random'){var t=DATA.teams[Math.floor(Math.random()*DATA.teams.length)];location.hash=t.slug;return}
+  var h=pageHtml(hsh);
+  if(/^iga-changes(\?|$)/.test(hsh))hsh='iga-changes';
+  if(/^rchist-/.test(hsh))hsh=hsh.replace(/\?.*$/,'');
+  $('#main').innerHTML=h;
+  chrome(hsh);
+  cuBind(hsh);
+  window.scrollTo(0,0);
+}
+/* the HTML of any page, also used to rebuild an article's text for history diffs */
+function pageHtml(hsh){
+  var h='';
   if(hsh==='home')h=viewHome();
   else if(hsh==='iga-members')h=viewMembers();
   else if(/^iga-ranking(-\d{4})?$/.test(hsh)){var ry=hsh.match(/(\d{4})$/);h=viewRanking(ry?+ry[1]:LASTY)}
@@ -37,7 +50,6 @@ function route(){
   else if(hsh==='iga-champcup')h=viewChampCup();
   else if(hsh==='iga-cross')h=viewCross();
   else if(/^iga-onthisday(-\d\d-\d\d)?$/.test(hsh))h=viewOnThisDay(hsh.length>14?hsh.slice(14):null);
-  else if(hsh==='iga-randommatch'){randomMatch();return}
   else if(hsh==='iga-venues')h=viewVenues();
   else if(/^stad-\d+$/.test(hsh))h=viewVenue(+hsh.slice(5))||'';
   else if(hsh==='iga-referees')h=viewRefs();
@@ -58,12 +70,12 @@ function route(){
   else if(hsh==='iga-honours')h=viewHonours();
   else if(hsh==='iga-timeline')h=viewTimeline();
   else if(hsh==='iga-glossary')h=viewGlossary();
-  else if(/^iga-changes(\?|$)/.test(hsh)){h=viewChanges(hsh.slice(11));hsh='iga-changes'}
+  else if(/^iga-changes(\?|$)/.test(hsh))h=viewChanges(hsh.slice(11));
   else if(hsh==='iga-updates')h=viewUpdates();
   else if(/^rchist-.+/.test(hsh))h=viewPageHist(hsh.slice(7));
   else if(/^talk-.+/.test(hsh))h=viewTalk(hsh.slice(5));
   else if(/^contribs-.+/.test(hsh))h=viewContribs(hsh.slice(9));
-  else if(/^rcdiff-\d+$/.test(hsh)&&(h=viewRcDiff(+hsh.slice(7)))){}
+  else if(/^rcdiff-\d+(\/.+)?$/.test(hsh)&&(h=viewRcDiff(+hsh.slice(7).split('/')[0],hsh.split('/').slice(1).join('/')||null))){}
   else if(hsh==='iga-annual')h=viewAnnIndex();
   else if(/^ann-\d+$/.test(hsh)&&EX.annual.some(function(x){return x.id===+hsh.slice(4)}))h=viewAnn(+hsh.slice(4));
   else if(hsh==='iga-series')h=viewSeriesIndex();
@@ -85,17 +97,13 @@ function route(){
   else if(/^wcaw-\d{4}$/.test(hsh)&&PO.aw[hsh.slice(5)])h=viewWCAw(+hsh.slice(5));
   else if(/^wcsq-\d{4}(-.+)?$/.test(hsh)&&(h=viewWCSquads(+hsh.slice(5,9),hsh.slice(10)||null))){}
   else if(/^wcgroup-[A-L]$/.test(hsh))h=viewWCGroup(hsh.slice(8));
-  else if(hsh==='iga-random'){var t=DATA.teams[Math.floor(Math.random()*DATA.teams.length)];location.hash=t.slug;return}
   else if(hsh.indexOf('conf-')===0&&DATA.confeds[hsh.slice(5)])h=viewConf(hsh.slice(5));
   else if(hsh.indexOf('cup-')===0&&DATA.cups[hsh.slice(4)])h=viewCup(hsh.slice(4));
   else if((h=cuRoute(hsh))){}
   else if((h=lgRoute(hsh))){}
   else if(BYSLUG[hsh])h=BYSLUG[hsh].born?viewBorn(BYSLUG[hsh]):viewTeam(BYSLUG[hsh]);
   else h='<h1 class="t">No article</h1><p>There is no page with this title. Try the search box or the <a href="#home">main page</a>.</p>';
-  $('#main').innerHTML=h;
-  chrome(hsh);
-  cuBind(hsh);
-  window.scrollTo(0,0);
+  return h;
 }
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a[data-sc]');

@@ -35,7 +35,7 @@ function rcPool(){
   function add(list,w){if(list.length){P.push(list);W.push(w)}}
   add(DATA.teams.filter(function(t){return !t.gone}).map(function(t){return {r:t.slug,k:'team'}}),34);
   add(PO.p.map(function(p,i){return {r:'opl-'+i,k:'player'}}).filter(function(x,i){return i%3===0}),16);
-  var gm=[];['wc2042','wc2038'].forEach(function(key){var sp=compSpec(key);if(sp)sp.G.forEach(function(g,i){gm.push({r:'gm-'+key+'-'+i,k:'match'})})});add(gm,10);
+  var gm=[];['wc2050','wc2046'].forEach(function(key){var sp=compSpec(key);if(sp)sp.G.forEach(function(g,i){gm.push({r:'gm-'+key+'-'+i,k:'match'})})});add(gm,10);
   add(WCYEARS.map(function(y){return {r:wcLink(y),k:'wc'}}),8);
   add(MGR.filter(function(m){return m.s&&m.s.length&&m.s[m.s.length-1][2]>=2036}).map(function(m){return {r:'mgr-'+m.id,k:'coach'}}),7);
   add(HIST.s.filter(function(s){return s.id!=null}).map(function(s){return {r:'stad-'+s.id,k:'stadium'}}),5);
@@ -48,16 +48,16 @@ function rcPool(){
 }
 var RC_SUM={
   team:[['Head coach','updated'],['Results','added recent results'],['Kit','fixed colours'],['History',''],['Honours',''],['Rivalries','added source'],['Records',''],['World Cup record','table fix'],['Stadium','capacity per federation website'],['',"Updated IGA ranking position"],['','copyedit'],['','Fixed typo'],['Players','updated caps'],['Nicknames','rm unsourced']],
-  player:[['Career statistics','updated'],['Club career','expanded'],['','Added birthplace'],['Honours',''],['','Fixed infobox'],['','Stub sorting'],['International career','2042 World Cup'],['','ce'],['Personal life','rm unsourced claim'],['','Added height and weight']],
+  player:[['Career statistics','updated'],['Club career','expanded'],['','Added birthplace'],['Honours',''],['','Fixed infobox'],['','Stub sorting'],['International career','2050 World Cup'],['','ce'],['Personal life','rm unsourced claim'],['','Added height and weight']],
   match:[['Summary','expanded'],['','Fixed attendance per match report'],['Scoring summary',''],['','Added referee'],['Match details','fix quarter scores'],['Aftermath','']],
   wc:[['Group stage','fixed table'],['Knockout stage',''],['Venues','added map'],['Broadcasting',''],['Statistics','top scorers updated'],['','ce lead'],['Squads','link'],['Discipline','']],
-  coach:[['Managerial statistics','updated'],['','Added nationality'],['Career','2042 World Cup'],['','ce'],['Honours','']],
-  stadium:[['History','renovation'],['','Updated capacity'],['Notable matches','added 2042'],['','Added coordinates'],['Transport','']],
+  coach:[['Managerial statistics','updated'],['','Added nationality'],['Career','2050 World Cup'],['','ce'],['Honours','']],
+  stadium:[['History','renovation'],['','Updated capacity'],['Notable matches','added 2050'],['','Added coordinates'],['Transport','']],
   year:[['Events','added'],['Results',''],['Deaths','rm, not notable'],['','ce'],['Congress','']],
   ctrv:[['Background','ce'],['Aftermath','expanded'],['','Added citation'],['Reactions',''],['','Neutral wording']],
   conf:[['Members','updated'],['Competitions',''],['Presidents','list'],['','ce'],['Ranking','']],
   misc:[['','ce'],['','Fixed link'],['See also',''],['References','fix cite'],['','Wording']],
-  ref:[['','Added nationality'],['Matches','2042'],['','ce']]
+  ref:[['','Added nationality'],['Matches','2050'],['','ce']]
 };
 var RC_BOT=[['IGAStatsBot','Bot: Updating IGA ranking table'],['IGAStatsBot','Bot: Updating career statistics'],['LinkTidyBot','Bot: Fixing double redirect'],['LinkTidyBot','Bot: Bypassing redirect'],['CiteCheckBot','Bot: Rescuing 2 sources and tagging 0 as dead'],['CiteCheckBot','Bot: Fixing date formats in citations'],['CategoryBot','Bot: Adding [[Category:IGA World Cup players]]'],['CategoryBot','Bot: Sorting categories']];
 var RC_USERS=['Gridiron Archivist','Touchback88','RedZoneReader','Fourth&Long','Nkemdirim.O','PolarSnap','Line of Scrimmage','Kestrel-NZ','OaxacaPunter','Hermes1907','Statto Lucía','Two-Point Try','Midfield Stripe','Ballon d\u2019Ovale','Sahel Sweep','Varga J.','Coffin Corner','Pitchside Pedant','Tuilagi99','Esbjerg Endzone'];
@@ -72,7 +72,7 @@ function rcBuild(){
   function push(e){sz(e.r);rev=Math.max(rev+1,rcRid(e.t,null));e.id=rev;e.title=e.title||rcTitle(e.r);var before=e.n?0:sz(e.r);e.size=Math.max(40,before+e.d);e.d=e.size-before;size[e.r]=e.size;e.prev=last[e.r]||null;last[e.r]=e;E.push(e);return e}
   var W=rcWin(),d0=W[0],d1=W[1];
   var real={};CHANGES.forEach(function(c){var k=rcShiftD(c[0]);(real[k]=real[k]||[]).push(c)});
-  var newp=PO.p.map(function(p,i){return i}).filter(function(i){var p=PO.p[i];return i%3===1&&p.e[p.e.length-1][0]===2046});
+  var newp=PO.p.map(function(p,i){return i}).filter(function(i){var p=PO.p[i];return i%3===1&&p.e[p.e.length-1][0]===LASTY});
   for(var day=d0;day<=d1;day+=864e5){
     var key=new Date(day).toISOString().slice(0,10),evs=[],j;
     // the site's own updates, during the working day

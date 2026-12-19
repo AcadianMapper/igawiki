@@ -12,7 +12,8 @@ from paths import P, DATA, REPO
 
 OUT = os.path.join(DATA, 'leagues')
 os.makedirs(OUT, exist_ok=True)
-LAST = 2046
+LAST = 2050
+SHAPE_LAST = 2046   # league structure (expansions, second tier) was planned up to 2046; kept so earlier seasons do not change
 
 M = json.load(open(P('data.json')))
 X = json.load(open(P('extra.json')))
@@ -204,7 +205,7 @@ def club_name(city, lang, r, used, closed_us, cc):
 def surname_pool(team):
     out = []
     for p in PL['p']:
-        if p['t'] == team:
+        if p['t'] == team and min(e[0] for e in p['e']) <= SHAPE_LAST:   # later players do not rename existing clubs
             s = p['n'].split('. ', 1)[-1]
             if s not in out: out.append(s)
     return out or ['Memorial']
@@ -389,7 +390,7 @@ def build(t):
     seasons = []
     first_n = max(2, min(n1, int(round(n1 * 0.6)) if n1 > 6 else n1))
     if first_n % 2 and first_n < n1: first_n += 1
-    span = (end or LAST) - founded
+    span = (end or SHAPE_LAST) - founded
     exp_years = []
     steps = (n1 - first_n)
     if steps > 0:
@@ -397,7 +398,7 @@ def build(t):
         for j in range(k):
             exp_years.append(founded + int(span * (j + 1) / (k + 1)) + r.randint(-2, 2))
     t2_start = founded + r.randint(8, 18) if n2 else None
-    if t2_start and t2_start > (end or LAST) - 3: t2_start = None; n2 = 0
+    if t2_start and t2_start > (end or SHAPE_LAST) - 3: t2_start = None; n2 = 0
     # order the pool: biggest cities first join tier 1 (club seniority)
     order = sorted(range(len(clubs)), key=lambda i: (-(clubs[i]['pop'] ** 0.5) * (1 + r.random())))
     top = order[:first_n]; reserve = order[first_n:]
@@ -412,6 +413,7 @@ def build(t):
     boost = {}
     tier2_order = []
     spread = 1.0 if level == 'Professional' else 1.25 if level == 'Semi-professional' else 1.5
+    snap = None
     for y in range(founded, (end or LAST) + 1):
         # expansion
         new_in = []
@@ -463,6 +465,8 @@ def build(t):
                 for c in up: tier2.remove(c); top.append(c); joined.setdefault(c, y + 1)
         else:
             tier2_order = []
+        # random state as it was when the seasons ended in 2046, so club details drawn after the loop do not change
+        if end is None and y == SHAPE_LAST: snap = r.getstate()
         # amateur folding
         if not tier2 and not closed and level != 'Professional' and y < (end or LAST) and y > founded + 4 and reserve:
             last = table[-1][0]
@@ -471,11 +475,13 @@ def build(t):
                 c = reserve.pop(0); top.append(c); joined.setdefault(c, y + 1)
                 season['fold'] = [last]; season['join'] = [c]
         seasons.append(season)
+    if snap is not None: r.setstate(snap)
     for i in range(len(clubs)):
         if i in joined:
             j = joined[i]
-            clubs[i]['f'] = j - r.randint(0, 30 if level == 'Professional' else 12)
-            if born and i in joined: clubs[i]['f'] = j - r.randint(5, 25)
+            rc = r if j <= SHAPE_LAST else rng_for('club-founded', name, i)
+            clubs[i]['f'] = j - rc.randint(0, 30 if level == 'Professional' else 12)
+            if born and i in joined: clubs[i]['f'] = j - rc.randint(5, 25)
         if i in folded: clubs[i]['end'] = folded[i]
     used = sorted(joined, key=lambda i: (joined[i], i))
     remap = {old: new for new, old in enumerate(used)}

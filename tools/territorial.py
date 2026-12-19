@@ -70,10 +70,10 @@ COMPS = [
  dict(id=8, slug='Interport-Cup', name='Interport Cup', parent='China', fmt='double', month=12,
       top=['China'], terr=['Hong Kong', 'Macau'], first=1999),
 ]
-LAST = 2045
+LAST = 2049
 
 def rating(n, y):
-    r = RAT[n]; y = max(1998, min(2046, y - 1))
+    r = RAT[n]; y = max(1998, min(2050, y - 1))
     return r.get(str(y)) or r.get(y)
 
 def active(n, y):

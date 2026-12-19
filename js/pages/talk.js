@@ -191,12 +191,12 @@ function tkGeneric(r,I,R,start){
   var out=[],pick=function(a){return a[Math.floor(R()*a.length)]};
   function when(y0,y1){var a=Math.max(start,Date.UTC(y0,0,1)),b=Math.min(rcWin()[0]-864e5*3,Date.UTC(y1,11,31));if(b<=a)return null;var t=a+Math.floor(R()*(b-a)/6e4)*6e4;return new Date(t).toISOString().slice(0,16).replace('T',' ')}
   function T(h,d,c,extra){if(!d)return;var o={h:h,d:d,c:c};for(var k in extra)o[k]=extra[k];out.push(o)}
-  var nowY=2046,cy=new Date(start).getUTCFullYear();
+  var nowY=LASTY,cy=new Date(start).getUTCFullYear();
   if(I.k==='team'){
-    var t=I.t,n=t.name,A=wcAll().T[n],det=DET.teams&&DET.teams[n],hg=DX.home[n],rk=RANKY[2045]||{},rk6=RANKY[2046]||{};
-    var co=MGR.filter(function(m){return m.s.some(function(s){return s[0]===n&&s[2]>=2046})})[0];
+    var t=I.t,n=t.name,A=wcAll().T[n],det=DET.teams&&DET.teams[n],hg=DX.home[n],rk=RANKY[LASTY-1]||{},rk6=RANKY[LASTY]||{};
+    var co=MGR.filter(function(m){return m.s.some(function(s){return s[0]===n&&s[2]>=LASTY})})[0];
     if(det&&det.nick)T('Nickname',when(cy,nowY),[[0,'@ip',"Nobody actually calls them "+det.nick+", source?",null,'u'],[1,'$1',"The federation's website and "+pick(RC_PUBS)+" both use it. I've added a second source to the infobox.",4],[2,'@ip',"ok fair enough",20,'u']]);
-    if(rk[n]&&rk6[n]&&rk[n]!==rk6[n])T('IGA ranking in the infobox',when(2046,2046),[[0,'$2',"The infobox still had "+ord(rk[n])+" from last year. The latest table has "+n+" "+ord(rk6[n])+"."],[1,'$1',"{{done}} Thanks. The bot normally updates it after each release.",3]]);
+    if(rk[n]&&rk6[n]&&rk[n]!==rk6[n])T('IGA ranking in the infobox',when(LASTY,LASTY),[[0,'$2',"The infobox still had "+ord(rk[n])+" from last year. The latest table has "+n+" "+ord(rk6[n])+"."],[1,'$1',"{{done}} Thanks. The bot normally updates it after each release.",3]]);
     if(hg&&hg.grounds&&hg.grounds.length>1)T('Home ground',when(Math.max(cy,2030),nowY),[[0,'$3',"The infobox lists "+hg.name+", but several recent qualifiers were played at "+hg.grounds[hg.grounds.length-1].n+" in "+hg.grounds[hg.grounds.length-1].c+". Should both be in the infobox?"],[1,'$1',"I'd keep the national stadium in the infobox and list the others in the Home grounds section, which is what most team articles do.",6],[2,'$3',"Makes sense.",3]]);
     if(A){var ys=Object.keys(A.ap).map(Number).sort(),f=ys[0];
       if(f>2002)T('First World Cup appearance',when(Math.max(cy,f),nowY),[[0,'@ip',"Article says first world cup was "+f+", i thought they played in "+(f-4)+"?"],[1,'$2',"They did not qualify in "+(f-4)+". "+f+" is right, see the [[#iga-wcdebuts|list of debutants]].",5]]);
@@ -235,7 +235,7 @@ function tkGeneric(r,I,R,start){
   else if(I.k==='coach'&&I.m){
     var s=I.m.s[I.m.s.length-1];
     T('Nationality',when(cy,nowY),[[0,'@ip',"what country is "+I.m.n+" from?"],[1,'$1',"Not stated in our sources. The article only says which teams the coach managed.",6]]);
-    if(s[2]<2047)T('Left or sacked?',when(Math.min(2046,s[2]),nowY),[[0,'$2',"The article says the spell with "+s[0]+" ended in "+s[2]+". Was it a resignation or a dismissal?"],[1,'$3',"The federation's statement only says the contract ended. Let's not guess.",9]]);
+    if(s[2]<=LASTY)T('Left or sacked?',when(Math.min(LASTY,s[2]),nowY),[[0,'$2',"The article says the spell with "+s[0]+" ended in "+s[2]+". Was it a resignation or a dismissal?"],[1,'$3',"The federation's statement only says the contract ended. Let's not guess.",9]]);
   }
   else if(I.k==='stadium'&&I.s){
     T('Capacity',when(cy,nowY),[[0,'$1',"Is "+I.s.cap.toLocaleString('en-US')+" the capacity for gridiron or for other sports? Some stadiums have different figures."],[1,'$2',"It is the figure the IGA uses for international matches.",7]]);
@@ -275,7 +275,7 @@ function viewTalk(r){
   h+=tkBanners(r,I,size);
   if(I.k==='ctrv')h+=tkNote('This article covers a disputed decision. Please keep discussion to what reliable sources say, attribute opinions to the people who hold them, and read the neutral point of view policy before making large changes.','cs');
   if(r==='Palestine'||ctr&&ctr[1]==='palestine')h+=tkNote('Discussion on this page is limited to the article\u2019s subject: Palestine\u2019s membership of the IGA, its venues and results. Comments on wider political matters will be removed.','cs');
-  var itn={'iga-wc2046':'20 July 2046','iga-wc2042':'21 July 2042','iga-wc2038':'19 July 2038','ctrv-sapporo-2046':'7 July 2046','ctrv-mgc-2045-qualifying':'12 December 2045','ctrv-presidential-elections':'23 May 2045','Australia':'20 July 2046'};
+  var itn={'iga-wc2050':'20 July 2050','ctrv-heat-2050':'20 June 2050','iga-wc2046':'20 July 2046','iga-wc2042':'21 July 2042','iga-wc2038':'19 July 2038','ctrv-sapporo-2046':'7 July 2046','ctrv-mgc-2045-qualifying':'12 December 2045','ctrv-presidential-elections':'23 May 2045','Australia':'20 July 2046'};
   if(itn[r])h+=tkNote('A news item involving this article was featured on IGAwiki\u2019s Main Page in the <b>In the news</b> section on '+itn[r]+'.','itn');
   if(I.k==='stadium'&&I.s&&R()<.4)h+=tkNote('A fact from this article appeared on IGAwiki\u2019s Main Page in the <b>Did you know</b> column on '+rcDay(start+Math.floor(R()*((now-start)/864e5))*864e5)+'. The text of the entry was: <i>Did you know \u2026 that '+esc(I.s.n)+' has hosted '+I.s.m+' international matches?</i>','dyk');
   if(I.k==='player'&&I.p&&I.p.e.length===1&&R()<.3)h+=tkNote('This article was nominated for deletion on '+rcDay(start+Math.floor(R()*200)*864e5)+'. The result of the discussion was <b>keep</b>.','afd');

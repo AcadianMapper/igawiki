@@ -1,21 +1,22 @@
 /* ---------------- views ---------------- */
 function viewHome(){
-  var N8=EX.next46.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3];
+  var N8=EX.next50.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3];
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var h='<h1 class="t" style="display:none">Main Page</h1><div class="mp">';
   h+='<div class="banner"><div><h1>Welcome to <a href="#iga">IGAwiki</a>,</h1>the encyclopedia of the International Gridiron Association that anyone can read.<br><small><a href="#iga-members">'+nowTeams().length+' member federations</a> in nine confederations</small></div>';
   h+='<ul><li><a href="#iga">About the IGA</a></li><li><a href="#iga-rules">Laws of play</a></li><li><a href="#iga-wchist">World Cup</a></li><li><a href="#iga-ranking">IGA ranking</a></li><li><a href="#iga-history">History</a></li><li><a href="#iga-changes">Recent changes</a></li></ul></div>';
   // featured article
-  h+='<div class="bx"><h2>From today\u2019s featured article</h2><div class="in"><p>The <b><a href="#iga-wc2046">2046 IGA World Cup</a></b>, the twelfth edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+', who reached the knockout stage only as one of the best third-placed teams, beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final to win their first title. The tournament was overshadowed by a <a href="#ctrv-wc2046-hosting">disputed hosting vote</a>, the early exit of the holders, '+T(EX.next42.wc.champ)+', and a <a href="#ctrv-sapporo-2046">protested win</a> over the hosts in the round of 16.</p>';
-  h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. <small>(<a href="#iga-wc2046">Full article...</a>)</small></p>';
-  h+='<p class="more">Recently featured: <a href="#iga-wc2046-qual">2046 qualifying</a> \u00b7 '+(PO.aw['2046']?'<a href="#wcaw-2046">2046 awards</a> \u00b7 <a href="#wcsq-2046">2046 squads</a> \u00b7 ':'')+'<a href="#iga-wcrecords">World Cup records</a></p></div></div>';
+  h+='<div class="bx"><h2>From today\u2019s featured article</h2><div class="in"><p>The <b><a href="#iga-wc2050">2050 IGA World Cup</a></b>, the thirteenth edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+', knocked out at home by the same opponents four years earlier, beat the holders, '+T(N8.runner)+', '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final in Madrid to win their first title. The hosts finished '+(N8.thirdTeam===N8.host?'third':'fourth')+', the debutants '+T('Madagascar')+' reached the quarter-finals, and a <a href="#ctrv-heat-2050">dispute over midday kick-offs</a> in the summer heat led to a new Player Welfare Committee.</p>';
+  h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. <small>(<a href="#iga-wc2050">Full article...</a>)</small></p>';
+  h+='<p class="more">Recently featured: <a href="#iga-wc2050-qual">2050 qualifying</a> \u00b7 '+(PO.aw['2050']?'<a href="#wcaw-2050">2050 awards</a> \u00b7 <a href="#wcsq-2050">2050 squads</a> \u00b7 ':'')+'<a href="#iga-wc2046">2046 World Cup</a> \u00b7 <a href="#iga-wcrecords">World Cup records</a></p></div></div>';
   // in the news
-  var ic=XC.ic[XC.ic.length-1],gc=XC.gc[XC.gc.length-1],cups=DATA.corder.filter(function(c){return c!=='NONE'&&EX.next46.cups[c]});
+  var ic=XC.ic[XC.ic.length-1],gc=XC.gc[XC.gc.length-1],cups=DATA.corder.filter(function(c){return c!=='NONE'&&EX.next50.cups[c]});
   h+='<div class="bx b"><h2>In the news</h2><div class="in"><ul>';
-  h+='<li>'+T(N8.champ)+' win the <a href="#iga-wc2046">World Cup</a> for the first time, beating '+T(N8.runner)+' in the final.</li>';
+  h+='<li>'+T(N8.champ)+' win the <a href="#iga-wc2050">World Cup</a> for the first time, beating '+T(N8.runner)+' in the final in Madrid.</li>';
+  h+='<li>The IGA sets up a Player Welfare Committee after the <a href="#ctrv-heat-2050">heat dispute</a> at the World Cup.</li>';
   if(ic&&ic.champ)h+='<li>'+T(ic.champ)+' win the <a href="#ic-'+ic.year+'">'+ic.year+' Intercontinental Cup</a> in '+esc(ic.host)+'.</li>';
   if(gc&&gc.champ)h+='<li>'+T(gc.champ)+' win the <a href="#gc-'+gc.year+'">'+gc.year+' Global Challenge</a>.</li>';
-  h+='<li>2044 confederation champions: '+cups.map(function(c){return T(EX.next46.cups[c].champ)+' (<a href="#cup2044-'+c+'">'+c+'</a>)'}).join(', ')+'.</li>';
+  h+='<li>2048 confederation champions: '+cups.map(function(c){return T(EX.next50.cups[c].champ)+' (<a href="#cup2048-'+c+'">'+c+'</a>)'}).join(', ')+'.</li>';
   h+='</ul><p class="more"><a href="#year-'+LASTY+'">'+LASTY+' in the IGA</a> \u00b7 <a href="#iga-controversies">Controversies</a> \u00b7 <a href="#iga-gov">Congresses</a></p></div></div>';
   // did you know
   h+='<div class="bx c"><h2>Did you know\u2026</h2><div class="in">'+didYouKnow()+'</div></div>';
@@ -32,8 +33,8 @@ function viewHome(){
   h+='</table><p class="more"><a href="#iga-ranking">Full ranking</a> \u00b7 <a href="#iga-h2h">Head-to-head</a></p></div></div>';
   // confederations
   var wcN={};N8.teams.forEach(function(t){var c=TEAM[t].cur;wcN[c]=(wcN[c]||0)+1});
-  h+='<div class="bx b"><h2>Confederations</h2><div class="in"><table class="wt"><tr><th>Confederation</th><th>Members</th><th>2046 WC</th><th>2044 champion</th></tr>';
-  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next46.cups[c];
+  h+='<div class="bx b"><h2>Confederations</h2><div class="in"><table class="wt"><tr><th>Confederation</th><th>Members</th><th>2050 WC</th><th>2048 champion</th></tr>';
+  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next50.cups[c];
     h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?T(cu.champ):'\u2013')+'</td></tr>';
   });
   h+='</table><p class="more">The <a href="#conf-UAFA">UAFA</a> governed African gridiron until it split into the UGOA and the EAGU in 2031.</p></div></div>';

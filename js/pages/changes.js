@@ -1,5 +1,12 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','The 2050 World Cup: Japan win in Spain',[
+ ['The 2050 World Cup in Spain, the thirteenth edition. Japan win their first title with eight wins out of eight, beating the holders Australia 17–14 in the final in Madrid; the hosts finish third and the debutants Madagascar reach the quarter-finals.','iga-wc2050','2050 World Cup'],
+ ['Two new controversy articles: the 2050 World Cup heat dispute and the proposed 64-team World Cup; the 2049 presidential election is added to the elections article.','iga-controversies','IGA controversies'],
+ ['2049 qualifying in all nine confederations, with eight debutants and Palestine qualifying for the second time.','iga-wc2050-qual','2050 qualifying'],
+ ['Friendlies, friendly series, annual championships and regional tournaments for 2047 to 2050, the 2048 confederation championships, the 2047 Global Challenge and the 2049 Intercontinental Cup.','year-2048','2048 in the IGA'],
+ ['The IGA ranking, year pages, domestic league seasons and territorial championships now run to 2050.','iga-ranking','IGA ranking'],
+ ['2050 squads, per-match scoring and awards, the Player Welfare Committee, congresses, rulings and head coaches to 2050.','wcaw-2050','2050 awards']]],
 ['2026-12-19','Domestic club leagues',[
  ['Every member with a population now has a national club league: 246 leagues and about 4,200 clubs, from the American Gridiron League (founded 1920) to the three-atoll Tokelau league.','iga-leagues','Domestic leagues'],
  ['Each league has its history, format, current clubs, list of champions and records, with a page for every season (standings, playoffs, promotion and relegation).','league-Germany','Example: Gridiron-Bundesliga'],

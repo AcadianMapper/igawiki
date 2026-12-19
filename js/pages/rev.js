@@ -1,10 +1,10 @@
 /* ---------------- older revisions and diffs with text ----------------
-   IGAwiki's clock runs in the world's time: the recent changes log is dated December 2046
+   IGAwiki's clock runs in the world's time: the recent changes log is dated December 2050
    (the site update days moved forward RC_SHIFT years), and every page has an older history
    going back to its creation, built deterministically from the page's own subject.
    Diffs rebuild the article's current text as wikitext and work out a believable earlier
    version from the edit summary. */
-var RC_SHIFT=20,RC_T0=Date.UTC(2004,0,1),RCO={},RCWT={},RCNEW={};
+var RC_SHIFT=24,RC_T0=Date.UTC(2004,0,1),RCO={},RCWT={},RCNEW={};
 function rcShiftD(s){return (+s.slice(0,4)+RC_SHIFT)+s.slice(4)}
 function rcHash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rcWin(){if(rcWin.v)return rcWin.v;var ds=CHANGES.map(function(c){return rcShiftD(c[0])}).sort();return rcWin.v=[Date.parse(ds[0]+'T00:00:00Z'),Date.parse(ds[ds.length-1]+'T00:00:00Z')]}
@@ -14,12 +14,12 @@ var RC_ADMIN=['Gridiron Archivist','Hermes1907','Statto Lucía'];
 function rcAllUsers(){return RC_USERS.concat(RC_OLDU)}
 /* the regular editors of a page: they make many of its edits and take part on its talk page */
 function rcRegulars(r){var R=rcRand(rcHash('reg:'+r)),A=rcAllUsers(),o=[];while(o.length<3){var u=A[Math.floor(R()*A.length)];if(o.indexOf(u)<0)o.push(u)}return o}
-function rcYearOf(s){var m=String(s).match(/(19[89]\d|20[0-4]\d)/);return m?+m[1]:null}
+function rcYearOf(s){var m=String(s).match(/(19[89]\d|20[0-5]\d)/);return m?+m[1]:null}
 /* what a page is about, when it was created and which years were busy */
 function rcInfo(r){
   var I={k:rcKind(r),c:2004,ev:[],imp:2,base:1.2,size:3000},m,t,A;
   if(BYSLUG[r]){t=BYSLUG[r];I.k='team';I.t=t;A=wcAll().T[t.name];
-    var rk=(RANKY[2045]||{})[t.name]||RANK[t.name]||200;I.imp=rk<=16?4:rk<=50?3:rk<=130?2:1;
+    var rk=(RANKY[LASTY-1]||{})[t.name]||RANK[t.name]||200;I.imp=rk<=16?4:rk<=50?3:rk<=130?2:1;
     I.c=t.born?2035:Math.max(2004,Math.min(2009,(t.aff||1998)+6));if(isNew(t))I.c=Math.max(I.c,2030);
     I.base=[1.5,3,5.5,9][I.imp-1];I.size=[2500,4500,7000,11000][I.imp-1];
     if(A)Object.keys(A.ap).forEach(function(y){I.ev.push({y:+y,m:5,len:50,n:3+I.imp*3,tag:'wc'});I.ev.push({y:+y-1,m:8,len:90,n:1+I.imp,tag:'q'})});
@@ -85,14 +85,14 @@ function rcOld(r){
   var R=rcRand(rcHash(r)),I=rcInfo(r),W=rcWin(),end=W[0]-36e5,title=rcTitle(r,TITLES[r]||r),reg=rcRegulars(r),A=rcAllUsers(),L=[];
   function pick(a){return a[Math.floor(R()*a.length)]}
   var t0=I.at?I.at+Math.floor(60+R()*90)*6e4:Date.UTC(I.c,I.cm!=null?I.cm:Math.floor(R()*12),1+Math.floor(R()*27),Math.floor(R()*24),Math.floor(R()*60));
-  if(I.c>2046||t0>=end){RCO[r]={L:[],size:I.size,I:I};return RCO[r]}
+  if(I.c>LASTY||t0>=end){RCO[r]={L:[],size:I.size,I:I};return RCO[r]}
   var ts=[];
   var y0=new Date(t0).getUTCFullYear();
-  for(var y=y0;y<=2046;y++){
+  for(var y=y0;y<=LASTY;y++){
     var n=Math.floor(I.base*(.5+R())+(R()<I.base%1?1:0));
     for(var j=0;j<n;j++)ts.push({t:Date.UTC(y,0,1)+Math.floor(R()*365*864e2)*1e3,y:y,tag:''});
   }
-  I.ev.forEach(function(e){if(e.y<y0||e.y>2046)return;var n=Math.floor(e.n*(.6+R()*.8));for(var j=0;j<n;j++){var t=Date.UTC(e.y,e.m,1)+Math.floor(R()*e.len*864e2)*1e3;ts.push({t:t,y:e.y,tag:e.tag,team:e.team})}});
+  I.ev.forEach(function(e){if(e.y<y0||e.y>LASTY)return;var n=Math.floor(e.n*(.6+R()*.8));for(var j=0;j<n;j++){var t=Date.UTC(e.y,e.m,1)+Math.floor(R()*e.len*864e2)*1e3;ts.push({t:t,y:e.y,tag:e.tag,team:e.team})}});
   if(I.at){var lv=3+Math.floor(R()*9);for(var j2=0;j2<lv;j2++)ts.push({t:I.at+Math.floor(R()*200)*6e4,y:I.c,tag:'live'})}
   ts=ts.filter(function(x){return x.t>t0&&x.t<end}).sort(function(a,b){return a.t-b.t});
   if(ts.length>420){var k=ts.length/420;ts=ts.filter(function(x,i){return Math.floor(i/k)!==Math.floor((i+1)/k)||i===ts.length-1})}
@@ -100,7 +100,7 @@ function rcOld(r){
   function push(e){if(e.t<=lastT+6e4)e.t=lastT+6e4*(1+Math.floor(R()*3));lastT=e.t;e.r=r;e.title=title;e.id=rcRid(e.t,r);var before=e.n?0:size;e.size=Math.max(e.blank?40:200,before+e.d);e.d=e.size-before;size=e.size;e.prev=prev;e.old=true;prev=e;L.push(e);return e}
   push({t:t0,u:I.k==='match'&&R()<.5?pick(A):pick(reg.concat(A.slice(0,6))),n:true,s:rcCreateSum(title),d:size,tags:[]});
   /* the World Cup pages were moved to their current titles after a requested move */
-  if(I.k==='wc'&&I.y>=2006){var mt=Date.UTC(Math.max(y0,Math.min(2046,I.y-1)),2,10+Math.floor(R()*15),11,20);if(mt>t0&&mt<end)ts.push({t:mt,y:I.y-1,tag:'move'});ts.sort(function(a,b){return a.t-b.t})}
+  if(I.k==='wc'&&I.y>=2006){var mt=Date.UTC(Math.max(y0,Math.min(LASTY,I.y-1)),2,10+Math.floor(R()*15),11,20);if(mt>t0&&mt<end)ts.push({t:mt,y:I.y-1,tag:'move'});ts.sort(function(a,b){return a.t-b.t})}
   var vandals=[];
   ts.forEach(function(x){
     if(x.tag==='move'){push({t:x.t,u:'Gridiron Archivist',s:'Gridiron Archivist moved page [['+I.y+' World Cup (gridiron)]] to [['+title+']]: per [[Talk:'+title+'#Requested move|requested move]]',d:0,m:true,null:'move',tags:[]});return}
@@ -190,7 +190,7 @@ function rcWT(r){
   var IB={team:'national gridiron team',player:'gridiron biography',coach:'gridiron biography',ref:'gridiron official',match:'gridiron match',wc:'international gridiron competition',wcq:'international gridiron competition',stadium:'venue',ctrv:'event',conf:'sports governing body',year:'year in gridiron'};
   var sd={team:'National gridiron federation',player:'Gridiron player',coach:'Gridiron head coach',ref:'Gridiron referee',match:'International gridiron match',wc:'International gridiron tournament',stadium:'Gridiron stadium',ctrv:'Controversy in international gridiron',conf:'Gridiron confederation',year:'Overview of the events of the year in international gridiron'}[I.k]||'IGAwiki article';
   add('{{Short description|'+sd+'}}','tpl');
-  add('{{Use dmy dates|date='+RC_MONTHS[R()*12|0]+' '+Math.max(I.c,2046-Math.floor(R()*3))+'}}','tpl');
+  add('{{Use dmy dates|date='+RC_MONTHS[R()*12|0]+' '+Math.max(I.c,LASTY-Math.floor(R()*3))+'}}','tpl');
   var ib=d.querySelector('.infobox');
   if(ib){add('{{Infobox '+(IB[I.k]||'gridiron')+'','tpl');var cap=ib.querySelector('.cap');add('| name = '+(cap?cap.textContent.trim():title),'ib');
     ib.querySelectorAll('tr').forEach(function(tr){var th=tr.querySelector('th'),td=tr.querySelector('td');if(!th||!td)return;var key=th.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');if(!key)return;var v=rcInline(td).trim();if(v)add('| '+key+' = '+v,'ib')});add('}}','tpl')}
@@ -203,7 +203,7 @@ function rcWT(r){
       if(tg==='H2'){L.push({t:'',k:'b'});add('== '+c.textContent.trim()+' ==','h')}
       else if(tg==='H3'){L.push({t:'',k:'b'});add('=== '+c.textContent.trim()+' ===','h')}
       else if(tg==='P'){var x=rcInline(c).trim();if(!x||/^Loading/.test(x))return;
-        if(R()<.55&&/\.$/.test(x)){var y=rcYearOf(x.match(/(19[89]\d|20[0-4]\d)(?!.*(19[89]\d|20[0-4]\d))/)?RegExp.$1:'')||Math.max(I.c,2046-Math.floor(R()*10));var ct=rcCite(r,pi,y,R);L.push({t:x+ct.txt('dmy'),k:'p',ref:ct,base:x})}else add(x,'p');
+        if(R()<.55&&/\.$/.test(x)){var y=rcYearOf(x.match(/(19[89]\d|20[0-5]\d)(?!.*(19[89]\d|20[0-5]\d))/)?RegExp.$1:'')||Math.max(I.c,LASTY-Math.floor(R()*10));var ct=rcCite(r,pi,y,R);L.push({t:x+ct.txt('dmy'),k:'p',ref:ct,base:x})}else add(x,'p');
         L.push({t:'',k:'b'});pi++}
       else if(tg==='UL'||tg==='OL'){[].forEach.call(c.children,function(li){var x=rcInline(li).trim();if(x)add((tg==='OL'?'# ':'* ')+x,'li')})}
       else if(tg==='TABLE'&&tables<5&&!/infobox/.test(cl)){tables++;add('{| class="wikitable'+(/sortable/.test(cl)?' sortable':'')+'"','tpl');var n=0;
@@ -217,7 +217,7 @@ function rcWT(r){
   var cd=document.createElement('div');try{cd.innerHTML=catsFor(r)||''}catch(err){}
   cd.querySelectorAll('a').forEach(function(a){add('[[Category:'+a.textContent.trim()+']]','cat')});
   if(!cd.querySelector('a'))add('[[Category:International gridiron]]','cat');
-  var hy=0;L.forEach(function(x){var m=x.t.match(/(?:19[89]\d|20[0-4]\d)/g),own=m?Math.max.apply(null,m.map(Number)):0;if(x.k==='h'){hy=x.t.indexOf('== ')===0&&x.t.indexOf('=== ')!==0?own:Math.max(own,hy)}x.y=Math.max(own,x.k==='h'?0:hy)});
+  var hy=0;L.forEach(function(x){var m=x.t.match(/(?:19[89]\d|20[0-5]\d)/g),own=m?Math.max.apply(null,m.map(Number)):0;if(x.k==='h'){hy=x.t.indexOf('== ')===0&&x.t.indexOf('=== ')!==0?own:Math.max(own,hy)}x.y=Math.max(own,x.k==='h'?0:hy)});
   var out={L:L,loading:loading};
   if(!loading)RCWT[r]=out;
   return out;
@@ -228,7 +228,7 @@ var RC_CE=[[' won ',' managed to win '],[' beat ',' defeated '],[' after ',' fol
 var RC_PUFF=['famous','legendary','incredible','historic','dominant','brilliant','shocking','superb'];
 var RC_VAND=['!!!! BEST TEAM EVER !!!!','lol','hi mum','this page is wrong','GO {T}!!!','Jayden was here','{T} are rubbish','I LOVE THIS TEAM','who even watches this','6-7'];
 var RC_CLAIM={team:'It is widely considered one of the most passionate supporter bases in international gridiron.',player:'{S} is widely regarded as one of the best players of their generation.',coach:'{S} is known for a famously strict training regime.',match:'Many observers called it the greatest match ever played.',wc:'It is considered by many to be the best World Cup ever held.',stadium:'The stadium is said to be the loudest in the confederation.',ctrv:'Most fans believe the decision was made before the meeting even started.',year:'Many consider this the most important year in IGA history.'};
-function rcYearsOk(t,y){var m=t.match(/(?:19[89]\d|20[0-4]\d)/g);return !m||m.every(function(x){return +x<=y})}
+function rcYearsOk(t,y){var m=t.match(/(?:19[89]\d|20[0-5]\d)/g);return !m||m.every(function(x){return +x<=y})}
 function rcMutate(r,e,W){
   var L=W.L,c=rcClass(e.revert||e),R=rcRand(rcHash('m:'+(e.revert||e).id)),y=new Date((e.revert||e).t).getUTCFullYear();
   var flip=!!e.revert,ev=e.revert||e;
@@ -252,7 +252,7 @@ function rcMutate(r,e,W){
   else if(c==='cat'){var cs=cand(function(x){return x.k==='cat'});i=cs.length?cs[cs.length-1]:-1;if(i>=0)res={at:i,a:[],b:[L[i].t]}}
   else if(c==='rmclaim'){i=one(cand(function(x){return x.k==='p'}));if(i>=0){var cl=(RC_CLAIM[I.k]||RC_CLAIM.year).replace('{S}',S);res=rep(i,[L[i].t+' '+cl+'{{citation needed|date='+RC_MONTHS[Math.floor(R()*12)]+' '+y+'}}'])}}
   else if(c==='rank'){i=one(cand(function(x){return x.k==='ib'&&/rank/.test(x.t)&&/\d/.test(x.t)}));if(i<0)i=one(cand(function(x){return (x.k==='ib'||x.k==='tr')&&/\d/.test(x.t)}))}
-  else if(c==='num'){i=one(cand(function(x){return (x.k==='tr'||x.k==='ib')&&/\b\d{1,3}(,\d{3})?\b/.test(x.t.replace(/(19[89]\d|20[0-4]\d)/g,''))}))}
+  else if(c==='num'){i=one(cand(function(x){return (x.k==='tr'||x.k==='ib')&&/\b\d{1,3}(,\d{3})?\b/.test(x.t.replace(/(19[89]\d|20[0-5]\d)/g,''))}))}
   else if(c==='ib'){var ibs=cand(function(x){return x.k==='ib'&&!/^\| name =/.test(x.t)});var want=((ev.s||'')+' '+(ev.sec||'')).toLowerCase().match(/birthplace|height|nationality|coordinates|capacity|referee|attendance|kit|current team/);
       if(want){var wk={birthplace:'born',height:'height',nationality:'nation',coordinates:'city',capacity:'capacity',referee:'referee',attendance:'attendance',kit:'kit',current_team:'team'}[want[0].replace(' ','_')];var hit=ibs.filter(function(j){return L[j].t.indexOf(wk)>=0});if(hit.length)ibs=hit}
       i=one(ibs);if(i>=0)res=R()<.6?{at:i,a:[],b:[L[i].t]}:rep(i,[L[i].t.replace(/= .*/,'= ')])}
@@ -260,7 +260,7 @@ function rcMutate(r,e,W){
   else if(c==='section'||c==='new'){var hs=cand(function(x){return x.k==='h'&&!/References/.test(x.t)});
       if(hs.length){i=hs[Math.floor(R()*hs.length)];var j=i+1;while(j<L.length&&L[j].k!=='h'&&j-i<14)j++;if(L[j-1]&&L[j-1].k==='b')j--;var blk=L.slice(i-1>=0&&L[i-1].k==='b'?i-1:i,j).map(function(x){return x.t});res={at:i-1>=0&&L[i-1].k==='b'?i-1:i,a:[],b:blk}}}
   else if(c==='trivia'){i=one(cand(function(x){return x.k==='h'&&/References/.test(x.t)}));if(i<0)i=L.length-1;var tv=['','== Trivia ==','* '+(I.k==='player'?S+' has a pet dog called Blitz.':'The team mascot is a cartoon '+['eagle','bear','lion','shark','falcon'][Math.floor(R()*5)]+' called '+['Spike','Rocky','Gus','Toby'][Math.floor(R()*4)]+'.'),'* '+['Fans sing the same song after every touchdown.','The kit was once printed with the wrong flag.','A dog ran onto the field during the second quarter.'][Math.floor(R()*3)],'* '+['It rained for the whole match.','Tickets sold out in eleven minutes.','The match ball is kept at the federation museum.'][Math.floor(R()*3)]];res={at:i-1,a:tv,b:[],trv:1}}
-  if((c==='rank'||c==='num')&&i>=0){cur=L[i].t;var nums=[];cur.replace(/(^|[^\d.,\u2032])(\d{1,3}(?:,\d{3})*)(?![\d.,\u2032\u2033]\d?)/g,function(m,pre,num,off){if(!/^(19[89]\d|20[0-4]\d)$/.test(num))nums.push([num,off+pre.length])});if(nums.length){var nm=nums[Math.floor(R()*nums.length)],v=+nm[0].replace(/,/g,''),nv=Math.max(0,v+(R()<.5?-1:1)*(1+Math.floor(R()*(v>100?v*.02:2))));var ns=v>=1000?nv.toLocaleString('en-US'):String(nv);if(ns===nm[0])ns=String(v+1);res=rep(i,[cur.slice(0,nm[1])+ns+cur.slice(nm[1]+nm[0].length)])}}
+  if((c==='rank'||c==='num')&&i>=0){cur=L[i].t;var nums=[];cur.replace(/(^|[^\d.,\u2032])(\d{1,3}(?:,\d{3})*)(?![\d.,\u2032\u2033]\d?)/g,function(m,pre,num,off){if(!/^(19[89]\d|20[0-5]\d)$/.test(num))nums.push([num,off+pre.length])});if(nums.length){var nm=nums[Math.floor(R()*nums.length)],v=+nm[0].replace(/,/g,''),nv=Math.max(0,v+(R()<.5?-1:1)*(1+Math.floor(R()*(v>100?v*.02:2))));var ns=v>=1000?nv.toLocaleString('en-US'):String(nv);if(ns===nm[0])ns=String(v+1);res=rep(i,[cur.slice(0,nm[1])+ns+cur.slice(nm[1]+nm[0].length)])}}
   if(c==='vand'){var vi=one(cand(function(x){return x.k==='p'||x.k==='ib'}));if(vi<0)return null;var tn=(I.t&&I.t.name)||title2(r);
     if(ev.vk==='blank'){var j2=vi;while(j2<L.length&&L[j2].k!=='h'&&j2-vi<6)j2++;res={at:vi,a:L.slice(vi,j2).map(function(x){return x.t}),b:[RC_VAND[Math.floor(R()*RC_VAND.length)].replace('{T}',tn)]};res={at:vi,a:res.a,b:res.b,vf:1}}
     else if(ev.vk==='num'&&/\d/.test(L[vi].t)){cur=L[vi].t;res={at:vi,a:[cur],b:[cur.replace(/\b(\d{1,3})\b/,function(m){return String(+m+7+Math.floor(R()*40))})],vf:1}}

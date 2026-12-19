@@ -180,3 +180,12 @@ function viewRcDiff(id){
   h+='<div class="note">IGAwiki keeps the edit log but not the old text of each revision, so the line-by-line comparison is not available.</div>';
   return h+footer();
 }
+/* talk pages: every article has an empty talk page, as on a new wiki */
+var TITLES={};
+function viewTalk(r){
+  var t=TITLES[r]||rcTitle(r,r);
+  var h='<h1 class="t">Talk:'+esc(t)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+  h+='<div class="notice">This is the <b>talk page</b> for discussing improvements to the <a href="#'+r+'">'+esc(t)+'</a> article. It is not a forum for general discussion of the subject.</div>';
+  h+='<p>No discussion has been started on this page yet. Changes to the article are listed in its <a href="#rchist-'+r+'">revision history</a> and in <a href="#iga-changes">recent changes</a>.</p>';
+  return h+footer();
+}

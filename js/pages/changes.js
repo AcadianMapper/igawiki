@@ -1,5 +1,12 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','The 2046 World Cup: Australia win in Japan',[
+ ['The 2046 World Cup in Japan, the twelfth edition. Australia win their first title, beating the United States 23–16 after overtime, after scraping through their group in third place and knocking out the hosts.','iga-wc2046','2046 World Cup'],
+ ['Four new controversy articles: the 2046 hosting vote, New Zealand\'s 2045 qualifying exit, the French squad dispute and the Sapporo protest; the 2045 presidential election is added to the elections article.','iga-controversies','IGA controversies'],
+ ['2045 qualifying in all nine confederations, with five debutants and New Zealand missing out on points difference.','iga-wc2046-qual','2046 qualifying'],
+ ['Friendlies, friendly series, annual championships and regional tournaments for 2043 to 2046, the 2044 confederation championships, the 2043 Global Challenge and the 2045 Intercontinental Cup.','year-2044','2044 in the IGA'],
+ ['The IGA ranking, year pages and rating charts now run to 2046.','iga-ranking','IGA ranking'],
+ ['2046 squads, per-match scoring and awards, the Match Review Panel, congresses, rulings and head coaches to 2046.','wcaw-2046','2046 awards']]],
 ['2026-12-17','The 2042 World Cup and a record 20 debutants',[
  ['The 2042 World Cup in Portugal, the eleventh edition, with 20 first-time teams, the most at any World Cup (the old record was 17, in 2010).','iga-wc2042','2042 World Cup'],
  ['France win the 2042 final against the Netherlands; Belgium and Kazakhstan complete a top four never seen before, with three teams in the semi-finals for the first time.','iga-wc2042','2042 World Cup'],

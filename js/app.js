@@ -18,12 +18,15 @@ function route(){
   else if(/^cup2032-\w+$/.test(hsh)&&EX.next.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8),2032);
   else if(/^cup2036-\w+$/.test(hsh)&&EX.next38.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8),2036);
   else if(/^cup2040-\w+$/.test(hsh)&&EX.next42.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8),2040);
+  else if(/^cup2044-\w+$/.test(hsh)&&EX.next46.cups[hsh.slice(8)])h=viewCup32(hsh.slice(8),2044);
   else if(/^cup\d{4}-[A-Z]+$/.test(hsh)&&EX.early.cups[hsh.slice(8)])h=viewCupEd(hsh.slice(8),+hsh.slice(3,7));
   else if(hsh==='iga-wc2034')h=viewWC2034();
   else if(hsh==='iga-wc2038')h=viewWC2038();
   else if(hsh==='iga-wc2038-qual')h=viewWC2038Qual();
   else if(hsh==='iga-wc2042')h=viewWC2042();
   else if(hsh==='iga-wc2042-qual')h=viewWC2042Qual();
+  else if(hsh==='iga-wc2046')h=viewWC2046();
+  else if(hsh==='iga-wc2046-qual')h=viewWC2046Qual();
   else if(hsh==='iga-wcdebuts')h=viewWCDebuts();
   else if(hsh==='iga-wc2034-qual')h=viewWC2034Qual();
   else if(/^wc-\d{4}$/.test(hsh))h=viewWCEd(+hsh.slice(3));
@@ -108,7 +111,7 @@ function search(){
   DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
   ['UGOA','EAGU'].forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
-  Object.keys(EX.next42.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2040-'+c])});
+  Object.keys(EX.next46.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2044-'+c])});
   s.innerHTML=pages.map(function(p){return '<a href="#'+p[1]+'">'+esc(p[0])+'</a>'}).join('')+r.map(function(t){return '<a href="#'+t.slug+'">'+flagImg(t.flag)+esc(t.name)+'</a>'}).join('')+pl.map(function(i){var p=PO.p[i];return '<a href="#opl-'+i+'">'+esc(p.n)+' <span style="color:var(--muted)">('+esc(p.t)+', '+p.e.map(function(e){return e[0]}).join(', ')+')</span></a>'}).join('')||'<a>No results</a>';
   var q=$('#q').getBoundingClientRect();s.style.left=q.left+'px';s.style.top=(q.bottom+window.scrollY)+'px';s.style.display='block';
 }
@@ -121,7 +124,7 @@ $('#q').addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
 $('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
-Promise.all([fetch('data/members-and-wc2034.json').then(function(r){return r.json()}),fetch('data/flags.json').then(function(r){return r.json()}),fetch('data/matches-2026-2042.json').then(function(r){return r.json()}),fetch('data/wc2034-details.json').then(function(r){return r.json()}),fetch('data/match-index.json').then(function(r){return r.json()}),fetch('data/home-stadiums.json').then(function(r){return r.json()}),fetch('data/matches-1998-2025.json').then(function(r){return r.json()}),fetch('data/players.json').then(function(r){return r.json()}),fetch('data/governance.json').then(function(r){return r.json()}),fetch('data/cross-confederation.json').then(function(r){return r.json()}),fetch('data/venues-and-officials.json').then(function(r){return r.json()}),fetch('data/coaches.json').then(function(r){return r.json()}),fetch('data/match-scorers.json').then(function(r){return r.json()}),fetch('data/match-dates.json').then(function(r){return r.json()})]).then(function(x){
+Promise.all([fetch('data/members-and-wc2034.json').then(function(r){return r.json()}),fetch('data/flags.json').then(function(r){return r.json()}),fetch('data/matches-2026-2046.json').then(function(r){return r.json()}),fetch('data/wc2034-details.json').then(function(r){return r.json()}),fetch('data/match-index.json').then(function(r){return r.json()}),fetch('data/home-stadiums.json').then(function(r){return r.json()}),fetch('data/matches-1998-2025.json').then(function(r){return r.json()}),fetch('data/players.json').then(function(r){return r.json()}),fetch('data/governance.json').then(function(r){return r.json()}),fetch('data/cross-confederation.json').then(function(r){return r.json()}),fetch('data/venues-and-officials.json').then(function(r){return r.json()}),fetch('data/coaches.json').then(function(r){return r.json()}),fetch('data/match-scorers.json').then(function(r){return r.json()}),fetch('data/match-dates.json').then(function(r){return r.json()})]).then(function(x){
   DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];DX.idx=x[4];DX.home=x[5];
   (function(P){
     EX.friendlies=P.friendlies.concat(EX.friendlies);

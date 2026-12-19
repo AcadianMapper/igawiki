@@ -1,5 +1,5 @@
 /* ---------------- all-time World Cup pages ---------------- */
-var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038,2042],WCA=null;
+var WCYEARS=[2002,2006,2010,2014,2018,2022,2026,2030,2034,2038,2042,2046],WCA=null;
 function wcGames(y){
   var out=[];
   if(y===2030){DATA.games.forEach(function(g,i){out.push({y:y,st:g.stage==='Group'?'Group '+g.group:g.stage,a:g.a,b:g.b,pa:g.pa,pb:g.pb,ot:g.ot,lk:'match-'+i})});return out}
@@ -52,7 +52,7 @@ function viewWCTeam(t){
   if(!r){return h+'<p>'+T(n)+' has not yet qualified for an <a href="#iga-wchist">IGA World Cup</a>.</p>'+footer()}
   var ys=WCYEARS.filter(function(y){return r.ap[y]}),G=A.G.filter(function(g){return g.a===n||g.b===n});
   h+=box(esc(n)+' at the World Cup',flagImg(t.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),[['Appearances',ys.length+' of '+WCYEARS.length],['First',ys[0]],['Latest',ys[ys.length-1]],['Best finish',r.best?esc(r.best.f)+' ('+r.best.y+')':'\u2013'],['Titles',r.g||'None'],['Record','W'+r.w+' L'+r.l],['Points','For '+r.pf+', against '+r.pa]]);
-  var nw=['no','one','two','three','four','five','six','seven','eight','nine','ten'],s;
+  var nw=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'],s;
   if(ys.length===1)s=T(n)+' has played at one <a href="#iga-wchist">IGA World Cup</a>, in '+ys[0]+', '+finPhrase(r.best.f)+'. ';
   else s=T(n)+' has played at '+(ys.length===WCYEARS.length?'all '+nw[ys.length]:nw[ys.length]+' of the '+nw[WCYEARS.length])+' <a href="#iga-wchist">IGA World Cups</a>, first in '+ys[0]+' and most recently in '+ys[ys.length-1]+'. '+(r.g?'The team has won the title '+(r.g===1?'once':r.g===2?'twice':nw[r.g]+' times')+'. ':'Its best finish came in '+r.best.y+', '+finPhrase(r.best.f)+'. ');
   s+='Across '+r.p+' matches it has won '+r.w+' and lost '+r.l+', scoring '+r.pf+' points and conceding '+r.pa+'.';

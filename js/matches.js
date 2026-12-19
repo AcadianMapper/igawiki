@@ -5,12 +5,13 @@ function buildAll(){
   function dkey(link,comp){var m;
     if(m=link.match(/^reg-(\d+)$/))return 'reg'+m[1];
     if(m=link.match(/^wc-(\d{4})$/))return 'wc'+m[1];
-    if(m=link.match(/^iga-wc(2034|2038|2042)$/))return 'wc'+m[1];
-    if(m=link.match(/^cup(2032|2036|2040)-(\w+)$/))return 'cup'+m[1]+m[2];
+    if(m=link.match(/^iga-wc(2034|2038|2042|2046)$/))return 'wc'+m[1];
+    if(m=link.match(/^cup(2032|2036|2040|2044)-(\w+)$/))return 'cup'+m[1]+m[2];
     if(m=link.match(/^(ic|gc)-(\d{4})$/))return m[1]+m[2];
     if(link==='iga-wc2034-qual')return 'qual2033'+comp.split(' ')[0];
     if(link==='iga-wc2038-qual')return 'qual2037'+comp.split(' ')[0];
     if(link==='iga-wc2042-qual')return 'qual2041'+comp.split(' ')[0];
+    if(link==='iga-wc2046-qual')return 'qual2045'+comp.split(' ')[0];
     return null}
   function push(date,comp,link,a,b,pa,pb,ot,kind,pre){var dk=dkey(link,comp);if(dk&&DATES[dk]){var di=DCN[dk]||0;DCN[dk]=di+1;if(DATES[dk][di])date=DATES[dk][di];else dk=null}if(!dk&&date.length===10&&!/^20(30)-/.test(date)||(!dk&&date.length===10)){var ck=comp,cn=DCN[ck]||0;DCN[ck]=cn+1;var hh=0;for(var ci=0;ci<comp.length;ci++)hh=(hh*31+comp.charCodeAt(ci))>>>0;hh=((hh^Math.imul(cn+1,2654435761))>>>0)%40;var dd=new Date(date+'T00:00:00Z');var nd=new Date(dd.getTime()+hh*86400000);if(nd.getUTCFullYear()!==dd.getUTCFullYear())nd=new Date(dd.getTime()-hh*86400000);date=nd.toISOString().slice(0,10)}ALLM.push({d:date,comp:comp,link:link,a:a,b:b,pa:pa,pb:pb,ot:!!ot,k:kind,pre:!!pre||date<'2026-01-01'})}
   DATA.order.forEach(function(c){
@@ -42,8 +43,11 @@ function buildAll(){
   Object.keys(EX.next38.qual).forEach(function(c){EX.next38.qual[c].groups.forEach(function(g){g.res.forEach(function(x){push('2037-03-15',c+' 2038 World Cup qualifying','iga-wc2038-qual',x[0],x[1],x[2],x[3],x[4],'q')})})});
   (function(){var N=EX.next38.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2038-06-10','2038 World Cup','iga-wc2038',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2038-07-05','2038 World Cup','iga-wc2038',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2038-07-12','2038 World Cup','iga-wc2038',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
   Object.keys(EX.next42.cups).forEach(function(c){var cp=EX.next42.cups[c],nm=cupName(c)+' 2040';cp.ko.forEach(function(k){k.games.forEach(function(x){push('2040-08-01',nm,'cup2040-'+c,x[0],x[1],x[2],x[3],x[4],'c')})})});
+  Object.keys(EX.next46.cups).forEach(function(c){var cp=EX.next46.cups[c],nm=cupName(c)+' 2044';cp.ko.forEach(function(k){k.games.forEach(function(x){push('2044-08-01',nm,'cup2044-'+c,x[0],x[1],x[2],x[3],x[4],'c')})})});
   Object.keys(EX.next42.qual).forEach(function(c){EX.next42.qual[c].groups.forEach(function(g){g.res.forEach(function(x){push('2041-03-15',c+' 2042 World Cup qualifying','iga-wc2042-qual',x[0],x[1],x[2],x[3],x[4],'q')})})});
+  Object.keys(EX.next46.qual).forEach(function(c){EX.next46.qual[c].groups.forEach(function(g){g.res.forEach(function(x){push('2045-03-15',c+' 2046 World Cup qualifying','iga-wc2046-qual',x[0],x[1],x[2],x[3],x[4],'q')})})});
   (function(){var N=EX.next42.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2042-06-10','2042 World Cup','iga-wc2042',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2042-07-05','2042 World Cup','iga-wc2042',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2042-07-12','2042 World Cup','iga-wc2042',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
+  (function(){var N=EX.next46.wc;N.groups.forEach(function(g){g.res.forEach(function(x){push('2046-06-10','2046 World Cup','iga-wc2046',x[0],x[1],x[2],x[3],x[4],'w')})});N.ko.forEach(function(k){k.games.forEach(function(x){push('2046-07-05','2046 World Cup','iga-wc2046',x[0],x[1],x[2],x[3],x[4],'w')})});var t3=N.third;push('2046-07-12','2046 World Cup','iga-wc2046',t3[0],t3[1],t3[2],t3[3],t3[4],'w')})();
   ALLM.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
   var E={},K={f:12,s:14,a:14,r:16,c:24,q:24,w:36};
   DATA.teams.forEach(function(t){E[t.name]=t.rating});
@@ -54,9 +58,9 @@ function buildAll(){
   });
   DATA.teams.forEach(function(t){AFTER[t.name]=Math.round(E[t.name])});
   DATA.teams.slice().sort(function(a,b){return AFTER[b.name]-AFTER[a.name]}).forEach(function(t,i){RANK2[t.name]=i+1});
-  // full replay with year-end snapshots (2026 to 2042)
+  // full replay with year-end snapshots (2026 to LASTY)
   var E2={},GONE={};DATA.teams.forEach(function(t){E2[t.name]=t.rating;HR[t.name]=[t.rating]});EX.split.teams.forEach(function(t){E2[t.name]=t.rating;HR[t.name]=[t.rating];GONE[t.born]=1});var ALLT=DATA.teams.concat(EX.split.teams);
-  SNY=[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042];
+  SNY=[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046];
   var si=0;
   function snap(){ALLT.forEach(function(t){HR[t.name].push(Math.round(E2[t.name]))})}
   ALLM.forEach(function(m){
@@ -89,9 +93,11 @@ function honours(){
   add(EX.next.wc.champ,'wc','2034 IGA World Cup');
   add(EX.next38.wc.champ,'wc','2038 IGA World Cup');
   add(EX.next42.wc.champ,'wc','2042 IGA World Cup');
+  add(EX.next46.wc.champ,'wc','2046 IGA World Cup');
   Object.keys(EX.next.cups).forEach(function(c){add(EX.next.cups[c].champ,'cup',cupName(c)+' 2032')});
   Object.keys(EX.next38.cups).forEach(function(c){add(EX.next38.cups[c].champ,'cup',cupName(c)+' 2036')});
   Object.keys(EX.next42.cups).forEach(function(c){add(EX.next42.cups[c].champ,'cup',cupName(c)+' 2040')});
+  Object.keys(EX.next46.cups).forEach(function(c){add(EX.next46.cups[c].champ,'cup',cupName(c)+' 2044')});
   DATA.order.forEach(function(c){EX.early.cups[c].forEach(function(e){add(e.champ,'cup',DATA.cups[c].name+' '+e.year)})});
   DATA.order.forEach(function(c){add(DATA.cups[c].champ,'cup',DATA.cups[c].name+' 2028')});
   DATA.order.forEach(function(c){var M=EX.more[c];add(M.nl.champ,'cup',c+' Nations League');if(M.challenge)add(M.challenge.champ,'cup',M.challenge.name+' '+M.challenge.year);add(M.supercup.winner,'cup',M.supercup.name+' '+M.supercup.year)});
@@ -137,9 +143,10 @@ function wcEds(){
   var N=EX.next.wc,nf=N.ko[N.ko.length-1].games[0];r.push({y:2034,host:N.host,n:48,champ:N.champ,runner:N.runner,third:N.thirdTeam,f:nf,link:'iga-wc2034'});
   var N8=EX.next38.wc,nf8=N8.ko[N8.ko.length-1].games[0];r.push({y:2038,host:N8.host,n:48,champ:N8.champ,runner:N8.runner,third:N8.thirdTeam,f:nf8,link:'iga-wc2038'});
   var N2=EX.next42.wc,nf2=N2.ko[N2.ko.length-1].games[0];r.push({y:2042,host:N2.host,n:48,champ:N2.champ,runner:N2.runner,third:N2.thirdTeam,f:nf2,link:'iga-wc2042'});
+  var N6=EX.next46.wc,nf6=N6.ko[N6.ko.length-1].games[0];r.push({y:2046,host:N6.host,n:48,champ:N6.champ,runner:N6.runner,third:N6.thirdTeam,f:nf6,link:'iga-wc2046'});
   return r;
 }
-function wcOf(y){return y===2042?EX.next42.wc:y===2038?EX.next38.wc:y===2034?EX.next.wc:EX.early.wc.filter(function(x){return x.year===y})[0]}
+function wcOf(y){return y===2046?EX.next46.wc:y===2042?EX.next42.wc:y===2038?EX.next38.wc:y===2034?EX.next.wc:EX.early.wc.filter(function(x){return x.year===y})[0]}
 function wcTeams(y){return y===2030?DATA.teams.filter(function(t){return t.wc}).map(function(t){return t.name}):wcOf(y).teams}
 function wcDebuts(){var seen={},o={};WCYEARS.forEach(function(y){o[y]=wcTeams(y).filter(function(t){return !seen[t]});wcTeams(y).forEach(function(t){seen[t]=1})});return o}
 function wcApps(name){var n=0,ti=0,ru=0;wcEds().forEach(function(e){var in_=false;if(e.y===2030)in_=!!TEAM[name].wc;else in_=wcOf(e.y).teams.indexOf(name)>=0;if(in_)n++;if(e.champ===name)ti++;if(e.runner===name)ru++});return {n:n,ti:ti,ru:ru}}
@@ -151,6 +158,7 @@ function cupHist(c){
   var n=EX.next.cups[c];if(n)rows.push({y:2032,champ:n.champ,runner:n.runner,f:n.final,link:'cup2032-'+c});
   var n6=EX.next38.cups[c];if(n6)rows.push({y:2036,champ:n6.champ,runner:n6.runner,f:n6.final,link:'cup2036-'+c});
   var n0=EX.next42.cups[c];if(n0)rows.push({y:2040,champ:n0.champ,runner:n0.runner,f:n0.final,link:'cup2040-'+c});
+  var n4=EX.next46.cups[c];if(n4)rows.push({y:2044,champ:n4.champ,runner:n4.runner,f:n4.final,link:'cup2044-'+c});
   return '<table class="wt"><tr><th>Year</th><th>Champions</th><th>Score</th><th>Runners-up</th></tr>'+rows.map(function(r){return '<tr><td class="c">'+(r.link?'<a href="#'+r.link+'">'+r.y+'</a>':r.y)+'</td><td class="l">'+T(r.champ)+'</td><td class="c">'+sc(Math.max(r.f[2],r.f[3]),Math.min(r.f[2],r.f[3]),r.f[4])+'</td><td class="l">'+T(r.runner)+'</td></tr>'}).join('')+'</table>';
 }
 function histRows(y){
@@ -179,11 +187,15 @@ function histRows(y){
   R.push(['2040','The tenth round of <a href="#iga-cups">confederation championships</a>: '+Object.keys(EX.next42.cups).map(function(c){return esc(c)+' ('+TL(EX.next42.cups[c].champ)+')'}).join(', ')+'.']);
   R.push(['2041','<a href="#iga-wc2042-qual">World Cup qualifying</a> is played in all nine confederations, and '+EX.next42.debuts.length+' teams qualify for the first time.']);
   R.push(['2042','The eleventh <a href="#iga-wc2042">IGA World Cup</a> is held in '+T(EX.next42.wc.host)+', with a record '+EX.next42.debuts.length+' debutants. '+TL(EX.next42.wc.champ)+' win the title.']);
+  R.push(['2043','The 2046 World Cup is awarded to '+T(EX.next46.wc.host)+' after a second ballot; the losing bid, '+T('Spain')+', alleges vote trading (see <a href="#ctrv-wc2046-hosting">2046 World Cup hosting vote</a>). The '+GCN(2043)+' is played.']);
+  R.push(['2044','The eleventh round of <a href="#iga-cups">confederation championships</a>: '+Object.keys(EX.next46.cups).map(function(c){return esc(c)+' ('+TL(EX.next46.cups[c].champ)+')'}).join(', ')+'.']);
+  R.push(['2045','<a href="#iga-wc2046-qual">World Cup qualifying</a> is played in all nine confederations. The presidential election is decided by two votes after a candidate is disqualified.']);
+  R.push(['2046','The twelfth <a href="#iga-wc2046">IGA World Cup</a> is held in '+T(EX.next46.wc.host)+'. '+TL(EX.next46.wc.champ)+' win their first title.']);
   R.push(['2035','Two territories are divided into separate members: the <a href="#Caribbean-Netherlands">Caribbean Netherlands</a> becomes Bonaire, Sint Eustatius and Saba, and <a href="#Saint-Helena-Ascension-and-Tristan-da-Cunha">Saint Helena, Ascension and Tristan da Cunha</a> becomes Saint Helena, Ascension Island and Tristan da Cunha. The IGA now has 250 members.']);
   R.sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
   return R;
 }
-function ordw(n){return ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][n]}
+function ordw(n){return ['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth'][n]}
 function GCN(y){return '<a href="#gc-'+y+'">'+y+' Global Challenge</a>'}
 
 function viewWC2034(){
@@ -208,7 +220,7 @@ function viewWC2034Qual(){
   return h+footer();
 }
 function viewWCHist(){
-  var E=wcEds(),h='<h1 class="t">IGA World Cup history</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA World Cup</b> has been played every four years since 2002. It began with 16 teams, grew to 32 in 2010 and to 48 in 2030, 2034 was the first played with nine confederations, 2038 saw Palestine qualify for the first time, and 2042 had a record '+EX.next42.debuts.length+' debutants. Editions before 2030 are recorded by group tables and knockout results only; the <a href="#iga-wc2030">2030 edition</a> is covered in full.</p>';
+  var E=wcEds(),h='<h1 class="t">IGA World Cup history</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p><p>The <b>IGA World Cup</b> has been played every four years since 2002. It began with 16 teams, grew to 32 in 2010 and to 48 in 2030, 2034 was the first played with nine confederations, 2038 saw Palestine qualify for the first time, 2042 had a record '+EX.next42.debuts.length+' debutants, and 2046 was won by '+T(EX.next46.wc.champ)+' after one of the most turbulent tournaments in its history. Editions before 2030 are recorded by group tables and knockout results only; the <a href="#iga-wc2030">2030 edition</a> is covered in full.</p>';
   h+='<table class="wt"><tr><th>Year</th><th>Host</th><th>Teams</th><th>Champions</th><th>Score</th><th>Runners-up</th><th>Third place</th></tr>'+E.map(function(e){return '<tr><td class="c"><a href="#'+e.link+'">'+e.y+'</a></td><td class="l">'+T(e.host)+'</td><td class="c">'+e.n+'</td><td class="l"><b>'+T(e.champ)+'</b></td><td class="c">'+sc(Math.max(e.f[2],e.f[3]),Math.min(e.f[2],e.f[3]),e.f[4])+'</td><td class="l">'+T(e.runner)+'</td><td class="l">'+T(e.third)+'</td></tr>'}).join('')+'</table>';
   var by={};E.forEach(function(e){var a=by[e.champ]=by[e.champ]||{w:[],r:0};a.w.push(e.y)});E.forEach(function(e){var a=by[e.runner]=by[e.runner]||{w:[],r:0};a.r++});
   h+='<h2>Results by team</h2><table class="wt"><tr><th>Team</th><th>Titles</th><th>Years won</th><th>Runners-up</th></tr>'+Object.keys(by).sort(function(a,b){return by[b].w.length-by[a].w.length||by[b].r-by[a].r}).map(function(t){return '<tr><td class="l">'+T(t)+'</td><td class="c">'+by[t].w.length+'</td><td class="l">'+by[t].w.join(', ')+'</td><td class="c">'+by[t].r+'</td></tr>'}).join('')+'</table>';
@@ -220,9 +232,10 @@ function compSpec(key){
   function addG(gs){gs.forEach(function(g){g.res.forEach(function(r){G.push({st:'Group '+g.name,r:r})})})}
   function addK(ko){ko.forEach(function(rd){rd.games.forEach(function(r){G.push({st:rd.round,r:r})})})}
   if(m=key.match(/^wc(\d{4})$/)){var y=+m[1];if(y===2030)return null;var w=wcOf(y);if(!w)return null;addG(w.groups);addK(w.ko);G.push({st:'Third place',r:w.third});title=y+' IGA World Cup';link=wcLink(y)}
-  else if(m=key.match(/^cup(2032|2036|2040)(\w+)$/)){var cu=(m[1]==='2040'?EX.next42.cups:m[1]==='2036'?EX.next38.cups:EX.next.cups)[m[2]];if(!cu)return null;addK(cu.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
+  else if(m=key.match(/^cup(2032|2036|2040|2044)(\w+)$/)){var cu=(m[1]==='2044'?EX.next46.cups:m[1]==='2040'?EX.next42.cups:m[1]==='2036'?EX.next38.cups:EX.next.cups)[m[2]];if(!cu)return null;addK(cu.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
   else if(m=key.match(/^qual2037(\w+)$/)){var q7=EX.next38.qual[m[1]];if(!q7)return null;addG(q7.groups);title='2037 '+m[1]+' World Cup qualifying';link='iga-wc2038-qual'}
   else if(m=key.match(/^qual2041(\w+)$/)){var q1=EX.next42.qual[m[1]];if(!q1)return null;addG(q1.groups);title='2041 '+m[1]+' World Cup qualifying';link='iga-wc2042-qual'}
+  else if(m=key.match(/^qual2045(\w+)$/)){var q5=EX.next46.qual[m[1]];if(!q5)return null;addG(q5.groups);title='2045 '+m[1]+' World Cup qualifying';link='iga-wc2046-qual'}
   else if(m=key.match(/^cup(\d{4})([A-Z]+)$/)){var ce=(EX.early.cups[m[2]]||[]).filter(function(x){return x.year===+m[1]})[0];if(!ce)return null;addK(ce.ko);title=m[1]+' '+cupName(m[2]);link='cup'+m[1]+'-'+m[2]}
   else if(m=key.match(/^fr(\d{4})$/)){EX.friendlies.filter(function(f){return f[0].slice(0,4)===m[1]}).forEach(function(f){G.push({st:'Friendly',r:[f[1],f[2],f[3],f[4],f[5]]})});title=m[1]+' international friendlies';link='iga-friendlies-'+m[1]}
   else if(m=key.match(/^sr(\d{4})$/)){EX.series.filter(function(s){return s.year===+m[1]}).forEach(function(s){s.matches.forEach(function(x,i){G.push({st:'Game '+(i+1),r:[s.a,s.b,x.pa,x.pb,x.ot],ti:s.name+' '+s.year,lk:'series-'+s.id})})});title=m[1]+' friendly series';link='iga-series'}
@@ -307,7 +320,7 @@ function viewCupEd(c,y){
   return h+'<p><a href="#conf-'+c+'">'+esc(cname(c))+'</a> \u00b7 <a href="#iga-cups">All confederation cups</a></p>'+footer();
 }
 function viewCup32(c,Y){
-  Y=Y||2032;var cu=(Y===2040?EX.next42.cups:Y===2036?EX.next38.cups:EX.next.cups)[c],f=cu.final,key='cup'+Y+c,nm=cupName(c),host=null,wcl='<a href="#'+wcLink(Y+2)+'">'+(Y+2)+' World Cup</a>';
+  Y=Y||2032;var cu=(Y===2044?EX.next46.cups:Y===2040?EX.next42.cups:Y===2036?EX.next38.cups:EX.next.cups)[c],f=cu.final,key='cup'+Y+c,nm=cupName(c),host=null,wcl='<a href="#'+wcLink(Y+2)+'">'+(Y+2)+' World Cup</a>';
   var h='<h1 class="t">'+esc(nm)+' '+Y+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   h+=box(esc(nm)+' '+Y,'',[['Confederation',C(c)],['Year',Y],['Teams',cu.size],['Champions',T(cu.champ)],['Runners-up',T(cu.runner)],['Final',T(f[0])+' '+sc(f[2],f[3],f[4])+' '+T(f[1])]]);
   h+='<p>The <b>'+esc(nm)+' '+Y+'</b> was the confederation championship of the '+C(c)+', played by '+cu.size+' teams in a single-elimination format. '+T(cu.champ)+' won the title, beating '+T(cu.runner)+' '+sc(Math.max(f[2],f[3]),Math.min(f[2],f[3]),f[4])+' in the final. The winners and finalists helped decide places for the '+wcl+'.</p>';
@@ -319,7 +332,7 @@ function viewCup32(c,Y){
 
 var POSN={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',OL:'offensive lineman',K:'kicker',P:'punter',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety'};
 var POSO=['QB','RB','WR','TE','OL','K','P','DL','LB','CB','S'];
-function wcLink(y){y=+y;return y===2030?'iga-wc2030':y===2034?'iga-wc2034':y===2038?'iga-wc2038':y===2042?'iga-wc2042':'wc-'+y}
+function wcLink(y){y=+y;return y===2030?'iga-wc2030':y===2034?'iga-wc2034':y===2038?'iga-wc2038':y===2042?'iga-wc2042':y===2046?'iga-wc2046':'wc-'+y}
 function OP(i){var p=PO.p[i];return '<a href="#opl-'+i+'">'+esc(p.n)+'</a>'}
 function opBorn(p){if(p.p30!==null&&DET.players&&DET.players[p.p30])return +DET.players[p.p30].born.slice(0,4);return p.b}
 function opCareer(p){var r={g:0,pts:0,td:0,fg:0,ptd:0,ds:0};p.e.forEach(function(e){r.g+=e[2];r.pts+=e[3];r.td+=e[4];r.fg+=e[5];r.ptd+=e[6];r.ds+=e[7]});return r}

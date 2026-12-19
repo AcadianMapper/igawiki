@@ -56,3 +56,9 @@ Brackets (Dec 2026): bkLay() in js/core.js lines up rounds whose sizes do not ha
 - Eight championships, odd years 1999-2045: Union Cup (home nations + British territories), Coupe des Outre-mer (France), Stars and Stripes Cup (US), Kingdom Cup (Netherlands), Danish Realm Cup, New Zealand Realm Cup, Australian Territories Shield, Interport Cup (China, Hong Kong, Macau).
 - Ratings come from tools/ratings_by_year.json (rat() for every team and year, plus each team's first and last match year). The matches carry nr:true in ALLM and are skipped by all three Elo replays in js/matches.js, so they do not change any rating or ranking.
 - Pages and hand-written background text: js/pages/terr.js (TERTXT). Team pages, honours, year pages, search, breadcrumbs and the year strip pick them up.
+
+## Player biographies (Dec 2026)
+- js/pages/bio.js holds viewOPlayer (route opl-<i>): a full biography for every World Cup player (infobox, early life, club career, international career, style of play, legacy, statistics, honours, records). It replaces the short player page that was in js/matches.js.
+- Built at view time from players.json, LG.pc club spells, the per-country league files (loaded on demand: home league for birthplace and youth club, plus each club spell's league), match-scorers.json and the awards. Nothing is stored; text is deterministic from the player index (bioR).
+- Stars (any World Cup award, Hall of Fame, top 250 career scorers or a nation's leading scorer) get the longest article with sub-sections and a legacy section; depth players get a short one.
+- Birthplace, youth and college years, club appearances, caps after 2030 and the post-career line are invented but consistent with the records. 2030 players keep born/debut/caps from wc2034-details.json. bioCats(i) supplies the categories for chrome.js.

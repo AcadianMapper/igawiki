@@ -127,7 +127,7 @@ function catsFor(hsh){
   else if(m=hsh.match(/^gm-qual(\d{4})/)){c.push(['World Cup qualifying matches',+m[1]===2045?'iga-wc2046-qual':+m[1]===2041?'iga-wc2042-qual':+m[1]===2037?'iga-wc2038-qual':'iga-wc2034-qual'])}
   else if(m=hsh.match(/^gm-(fr|sr|ic|gc|reg)(\d+)-/)){c.push([{fr:'International friendlies',sr:'Friendly series',ic:'Intercontinental Cup',gc:'Global Challenge',reg:'Regional tournaments'}[m[1]],{fr:'iga-friendlies',sr:'iga-series',ic:'iga-cross',gc:'iga-cross',reg:'iga-regional'}[m[1]]])}
   else if(m=hsh.match(/^year-(\d{4})$/))c.push(['Years in the IGA','iga-history']);
-  else if(/^opl-/.test(hsh)){var op=PO.p[+hsh.slice(4)];c.push(['IGA World Cup players','iga-wcrecords']);c.push([op.t+' players','wcteam-'+TEAM[op.t].slug])}
+  else if(/^opl-/.test(hsh)){bioCats(+hsh.slice(4)).forEach(function(x){c.push(x)})}
   else if(/^stad-/.test(hsh))c.push(['Stadiums','iga-venues']);
   else if(/^ref-/.test(hsh))c.push(['Referees','iga-referees']);
   else if(/^mgr-/.test(hsh))c.push(['Head coaches','iga-managers']);

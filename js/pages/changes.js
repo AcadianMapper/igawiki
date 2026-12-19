@@ -1,5 +1,10 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','Domestic club leagues',[
+ ['Every member with a population now has a national club league: 246 leagues and about 4,200 clubs, from the American Gridiron League (founded 1920) to the three-atoll Tokelau league.','iga-leagues','Domestic leagues'],
+ ['Each league has its history, format, current clubs, list of champions and records, with a page for every season (standings, playoffs, promotion and relegation).','league-Germany','Example: Gridiron-Bundesliga'],
+ ['Every club has a page with its crest, stadium, colours, season-by-season record, honours and World Cup players.','league-Palestine','Example: Palestine'],
+ ['World Cup players now have club careers, at home or abroad, shown on their pages.','iga-leagues','Domestic leagues']]],
 ['2026-12-19','The 2046 World Cup: Australia win in Japan',[
  ['The 2046 World Cup in Japan, the twelfth edition. Australia win their first title, beating the United States 23–16 after overtime, after scraping through their group in third place and knocking out the hosts.','iga-wc2046','2046 World Cup'],
  ['Four new controversy articles: the 2046 hosting vote, New Zealand\'s 2045 qualifying exit, the French squad dispute and the Sapporo protest; the 2045 presidential election is added to the elections article.','iga-controversies','IGA controversies'],

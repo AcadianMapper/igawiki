@@ -350,9 +350,11 @@ function viewOPlayer(i){
   var ht=dp?dp.ht:p.ht,wt=dp?dp.wt:p.wt,hand=dp?dp.hand:(p.h==='L'?'Left':'Right'),born=opBorn(p);
   var rows=[['Nationality',T(p.t)],['Position',POSN[p.pos]],['Born',dp?fdate(dp.born):born],['Height',(ht/100).toFixed(2)+' m ('+inch(ht)+')'],['Weight',wt+' kg'],['Handedness',hand],{h:'World Cup career'},['Tournaments',ys.join(', ')],['Matches',c.g],['Points',c.pts],['Touchdowns',c.td]];
   if(c.fg)rows.push(['Field goals',c.fg]);if(c.ptd)rows.push(['TD passes',c.ptd]);if(c.ds)rows.push(['Defensive scores',c.ds]);
+  rows=rows.concat(lgPlayerRows(i));
   if(hon.length){rows.push({h:'Honours'});rows.push(['Awards',hon.length+' ('+hon.slice(0,3).map(function(x){return esc(x.replace(' World Cup',''))}).join('; ')+(hon.length>3?'…':'')+')'])}
   h+=box(esc(p.n),flagImg(tm.flag).replace('class="fl"','class="fl" style="width:72px;height:54px"'),rows);
   h+='<p><b>'+esc(p.n)+'</b> (born '+born+') is a '+POSN[p.pos]+' who played for <a href="#'+tm.slug+'">'+esc(p.t)+'</a> at '+(ys.length>1?ys.length+' IGA World Cups, between '+ys[0]+' and '+ys[ys.length-1]:'the '+ys[0]+' IGA World Cup')+'. '+(c.pts===0?'The player made '+c.g+' appearance'+(c.g===1?'':'s')+' in the finals'+(p.d?' as a member of the squad beyond the eleven key players':'')+' and did not score':'Over '+c.g+' matches the player scored '+c.pts+' points')+(c.td?', including '+c.td+' touchdowns':'')+(c.fg?(c.td?' and ':', including ')+c.fg+' field goals':'')+'.'+(c.ptd?' As quarterback '+esc(p.n)+' threw '+c.ptd+' touchdown passes.':'')+'</p>';
+  h+=lgPlayerText(i);
   if(hon.length)h+='<h2>Honours</h2><ul>'+hon.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
   h+='<h2>World Cup record</h2><table class="wt full"><tr><th>Tournament</th><th>Team result</th><th>No.</th><th>Matches</th><th>Points</th><th>TD</th><th>FG</th><th>TD passes</th></tr>'+p.e.map(function(e){var y=e[0],lk=wcLink(y);return '<tr><td class="c"><a href="#'+lk+'">'+y+'</a></td><td class="l">'+esc(opFinish(p.t,y))+'</td><td class="c">'+e[1]+'</td><td class="c">'+e[2]+'</td><td class="c">'+e[3]+'</td><td class="c">'+e[4]+'</td><td class="c">'+e[5]+'</td><td class="c">'+e[6]+'</td></tr>'}).join('')+'</table>';
   h+='<p>Squads: '+ys.map(function(y){return '<a href="#wcsq-'+y+'-'+tm.slug+'">'+y+'</a>'}).join(' \u00b7 ')+'.</p>';

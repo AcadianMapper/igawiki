@@ -20,6 +20,7 @@ function crumbOf(hsh){
   function tm(n){var t=TEAM[n];return t?[t.name,t.slug]:[n,'home']}
   if(hsh==='home')return [];
   var m;
+  if(lgCrumb(hsh,A))return H;
   if(/^(rchist|contribs|rcdiff)-/.test(hsh)){A('Recent changes','iga-changes');A(/^rchist/.test(hsh)?'Revision history':/^contribs/.test(hsh)?'User contributions':'Difference between revisions',null);return H}
   if(BYSLUG[hsh]){var t=BYSLUG[hsh];A('Member federations','iga-members');A(t.cur,'conf-'+t.cur);A(t.name,null)}
   else if(hsh.indexOf('conf-')===0){A('Member federations','iga-members');A(hsh.slice(5)==='NONE'?'Unassigned':hsh.slice(5),null)}

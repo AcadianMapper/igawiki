@@ -87,6 +87,7 @@ function route(){
   else if(hsh==='iga-random'){var t=DATA.teams[Math.floor(Math.random()*DATA.teams.length)];location.hash=t.slug;return}
   else if(hsh.indexOf('conf-')===0&&DATA.confeds[hsh.slice(5)])h=viewConf(hsh.slice(5));
   else if(hsh.indexOf('cup-')===0&&DATA.cups[hsh.slice(4)])h=viewCup(hsh.slice(4));
+  else if((h=lgRoute(hsh))){}
   else if(BYSLUG[hsh])h=BYSLUG[hsh].born?viewBorn(BYSLUG[hsh]):viewTeam(BYSLUG[hsh]);
   else h='<h1 class="t">No article</h1><p>There is no page with this title. Try the search box or the <a href="#home">main page</a>.</p>';
   $('#main').innerHTML=h;
@@ -112,7 +113,7 @@ function search(){
   EX.series.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'series-'+r.id])});
   EX.regional.forEach(function(r){if(r.name.toLowerCase().indexOf(v)>=0)pages.push([r.name+' '+r.year,'reg-'+r.id])});
   DATA.stadiums.forEach(function(x){if(x.name.toLowerCase().indexOf(v)>=0||x.city.toLowerCase().indexOf(v)>=0)pages.push([x.name,'stadium-'+x.slug])});
-  DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
+  DRAMA.articles.forEach(function(a){if(a.title.toLowerCase().indexOf(v)>=0)pages.push([a.title,'ctrv-'+a.id])});lgSearch(v,pages);if('controversies'.indexOf(v)===0)pages.push(['IGA controversies','iga-controversies']);
   ['UGOA','EAGU'].forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   Object.keys(EX.next46.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2044-'+c])});
@@ -128,7 +129,7 @@ $('#q').addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){if(!e.target.closest('#sug')&&e.target.id!=='q')$('#sug').style.display='none'});
 $('#sug').addEventListener('click',function(){$('#sug').style.display='none';$('#q').value=''});
-Promise.all([fetch('data/members-and-wc2034.json').then(function(r){return r.json()}),fetch('data/flags.json').then(function(r){return r.json()}),fetch('data/matches-2026-2046.json').then(function(r){return r.json()}),fetch('data/wc2034-details.json').then(function(r){return r.json()}),fetch('data/match-index.json').then(function(r){return r.json()}),fetch('data/home-stadiums.json').then(function(r){return r.json()}),fetch('data/matches-1998-2025.json').then(function(r){return r.json()}),fetch('data/players.json').then(function(r){return r.json()}),fetch('data/governance.json').then(function(r){return r.json()}),fetch('data/cross-confederation.json').then(function(r){return r.json()}),fetch('data/venues-and-officials.json').then(function(r){return r.json()}),fetch('data/coaches.json').then(function(r){return r.json()}),fetch('data/match-scorers.json').then(function(r){return r.json()}),fetch('data/match-dates.json').then(function(r){return r.json()})]).then(function(x){
+Promise.all([fetch('data/members-and-wc2034.json').then(function(r){return r.json()}),fetch('data/flags.json').then(function(r){return r.json()}),fetch('data/matches-2026-2046.json').then(function(r){return r.json()}),fetch('data/wc2034-details.json').then(function(r){return r.json()}),fetch('data/match-index.json').then(function(r){return r.json()}),fetch('data/home-stadiums.json').then(function(r){return r.json()}),fetch('data/matches-1998-2025.json').then(function(r){return r.json()}),fetch('data/players.json').then(function(r){return r.json()}),fetch('data/governance.json').then(function(r){return r.json()}),fetch('data/cross-confederation.json').then(function(r){return r.json()}),fetch('data/venues-and-officials.json').then(function(r){return r.json()}),fetch('data/coaches.json').then(function(r){return r.json()}),fetch('data/match-scorers.json').then(function(r){return r.json()}),fetch('data/match-dates.json').then(function(r){return r.json()}),fetch('data/leagues/index.json').then(function(r){return r.json()})]).then(function(x){
   DATA=x[0];FLAGS=x[1];EX=x[2];DET=x[3];DX.idx=x[4];DX.home=x[5];
   (function(P){
     EX.friendlies=P.friendlies.concat(EX.friendlies);
@@ -145,6 +146,7 @@ Promise.all([fetch('data/members-and-wc2034.json').then(function(r){return r.jso
   DATA.teams.slice().sort(function(a,b){return b.rating-a.rating}).forEach(function(t,i){RANK[t.name]=i+1});
   buildAll();
   EX.split.teams.forEach(function(n){DATA.teams.push(n);TEAM[n.name]=n;BYSLUG[n.slug]=n;var p=TEAM[n.born];p.gone=EX.split.year;(p.into=p.into||[]).push(n.name)});
+  lgInit(x[14]);
   $('#sideconf').innerHTML=DATA.corder.map(function(c){return '<a href="#conf-'+c+'"><span class="sw" style="background:'+ccol(c)+';width:10px;height:10px"></span>'+esc(c==='NONE'?'Unassigned':c)+'</a>'}).join('')+'<a href="#conf-UAFA" title="Until 2030">UAFA (old)</a>';
   window.addEventListener('hashchange',route);route();
 }).catch(function(e){$('#main').innerHTML='<p>Could not load data: '+esc(e)+'</p>'});

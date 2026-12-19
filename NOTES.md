@@ -29,6 +29,8 @@ Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.jso
 Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> homegrounds.py -> hist_agg.py
 Home grounds (Dec 2026): tools/homegrounds.py adds a 'grounds' list (main, second, then grounds in other cities from its CITIES table) to data/home-stadiums.json and spreads home friendlies, qualifiers and series games over them; in hosted cups and regional tournaments only games at the host's second ground move. Deterministic and safe to re-run. Any venue generator above resets venues to the two capital grounds, so run homegrounds.py and then hist_agg.py after it. Edit CITIES to add or change grounds.
 
+Domestic leagues (Dec 2026): tools/leagues.py writes data/leagues/index.json (league summaries, club names, players' club spells in `pc`, aligned with players.json) and data/leagues/<Slug>.json (clubs and every season). Deterministic and safe to re-run; needs `pip install geonamescache` for place names. Pages are in js/pages/leagues.js (routes iga-leagues, league-<Slug>, league-<Slug>-<year>, club-<Slug>-<n>); per-country files load on demand. Club numbers change if the generator logic changes, so links to club-<Slug>-<n> are only stable for a given run.
+
 ## Known limits
 - Regional ids are unique: the 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 456-527 (Dec 2026 fix). New editions must take max(id)+1 across both regional lists. Every match file's quarter totals equal the listed score; re-check with a scan after any data change.
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
@@ -38,3 +40,4 @@ Home grounds (Dec 2026): tools/homegrounds.py adds a 'grounds' list (main, secon
 ## Pictures, logos and charts
 - `js/media.js` draws every logo, diagram and chart as SVG at page load from the data; no image files to regenerate except the map.
 - `tools/confed_map.js` redraws `img/confederation-map.svg` (safe: it only reads data). Run with `NODE_MODULES=<folder with world-atlas, d3-geo, topojson-client, i18n-iso-countries> node tools/confed_map.js`.
+- Domestic leagues store standings and playoff results only, not every regular-season game. Club players are only the World Cup players; squads are not generated.

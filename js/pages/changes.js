@@ -1,5 +1,9 @@
 /* ---------------- recent changes ---------------- */
 var CHANGES=[
+['2026-12-19','Continental club championships',[
+ ['Each confederation now has an annual club championship fed by its domestic leagues, from 1999 to 2046: ten competitions, 379 editions and about 20,000 matches, including the UAFA\'s African Club Champions Cup until 2030.','iga-clubs','Continental club championships'],
+ ['Every competition has its history, format, finals, records and association ranking; every edition has its entrants, qualifying rounds, groups, bracket and final; every match has its own page.','ccc-AGU','Example: AGU Champions League'],
+ ['Club and league pages now show their continental record.','league-Germany','Example: Gridiron-Bundesliga']]],
 ['2026-12-19','Domestic club leagues',[
  ['Every member with a population now has a national club league: 246 leagues and about 4,200 clubs, from the American Gridiron League (founded 1920) to the three-atoll Tokelau league.','iga-leagues','Domestic leagues'],
  ['Each league has its history, format, current clubs, list of champions and records, with a page for every season (standings, playoffs, promotion and relegation).','league-Germany','Example: Gridiron-Bundesliga'],

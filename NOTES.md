@@ -30,6 +30,7 @@ Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_
 Home grounds (Dec 2026): tools/homegrounds.py adds a 'grounds' list (main, second, then grounds in other cities from its CITIES table) to data/home-stadiums.json and spreads home friendlies, qualifiers and series games over them; in hosted cups and regional tournaments only games at the host's second ground move. Deterministic and safe to re-run. Any venue generator above resets venues to the two capital grounds, so run homegrounds.py and then hist_agg.py after it. Edit CITIES to add or change grounds.
 
 ## Known limits
+- Regional ids are unique: the 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 456-527 (Dec 2026 fix). New editions must take max(id)+1 across both regional lists. Every match file's quarter totals equal the listed score; re-check with a scan after any data change.
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
 - Head coach spells ending 2047 mean "present" (LASTY+1; LASTY=2046 is set in js/core.js). Ratings for 1998-2025 are a reconstructed replay. Names are invented.

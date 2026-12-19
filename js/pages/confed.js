@@ -249,12 +249,20 @@ document.addEventListener('click',function(e){
   b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
   tb.querySelectorAll('tr[data-pos]').forEach(function(r){r.style.display=(pos==='all'||r.getAttribute('data-pos')===pos)?'':'none'});
 });
+function homeGrounds(n,hg){
+  var G=hg.grounds,cities=[];G.forEach(function(g){if(cities.indexOf(g.c)<0)cities.push(g.c)});
+  var st=function(g){var id=STID[g.n+'|'+g.c];return id?HIST.s[id-1]:null};
+  var oth=cities.filter(function(c){return c!==hg.city}).map(esc);
+  var h='<h2 id="hs">Home stadiums</h2><p>'+esc(n)+' plays its home matches at '+G.length+' grounds'+(cities.length>1?' in '+cities.length+' cities':', both in '+esc(hg.city))+'. '+esc(hg.name)+' is the main ground and stages most qualifiers'+(oth.length?'; friendlies and series games are also taken to '+(oth.length>1?oth.slice(0,-1).join(', ')+' and '+oth[oth.length-1]:oth[0]):'')+'.</p>';
+  h+='<div class="scroll"><table class="wt"><tr><th>Stadium</th><th>City</th><th>Capacity</th><th>Matches</th><th>In use</th></tr>'+G.map(function(g,i){var s=st(g);return '<tr><td class="l">'+stadLink(g.n,g.c)+(i===0?' <small>(main)</small>':'')+'</td><td class="l">'+esc(g.c)+'</td><td class="c">'+g.cap.toLocaleString('en-US')+'</td><td class="c">'+(s?s.m:0)+'</td><td class="c">'+(s?(s.f===s.l?s.f:s.f+'–'+s.l):'–')+'</td></tr>'}).join('')+'</table></div>';
+  return h;
+}
 function viewTeam(t){
   var rk=RANK[t.name],h='<h1 class="t">'+esc(t.name)+' national gridiron federation</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   var rows=[['Confederation',C(t.cur)+'<br><small>'+esc(cname(t.cur))+(isNew(t)?'; unassigned until 2030':t.cur!==t.confed?'; until 2030: '+C(t.confed):'')+'</small>'],['Status',esc(t.status)],['IGA ranking',(RANK34[t.name]?ord(RANK34[t.name])+' ('+AFTER34[t.name]+' points)<br><small>2030: '+ord(RANK2[t.name])+' ('+AFTER[t.name]+') \u00b7 2026 start: '+ord(rk)+' ('+t.rating+')</small>':'\u2013')]];
   var dt=DET.teams&&DET.teams[t.name];
   if(dt){rows.push(['Nickname',esc(dt.nick)]);rows.push(['Kit colours',swatch(dt.kitHex[0],dt.kit[0])+'<br>'+swatch(dt.kitHex[1],dt.kit[1])])}
-  var hg=DX.home[t.name];if(hg){rows.push(['Home ground',esc(hg.name)+'<br><small>'+esc(hg.city)+', capacity '+hg.cap.toLocaleString('en-US')+'</small>'])}
+  var hg=DX.home[t.name];if(hg){var hgn=(hg.grounds||[]).length;rows.push([hgn>1?'Home grounds':'Home ground',esc(hg.name)+'<br><small>'+esc(hg.city)+', capacity '+hg.cap.toLocaleString('en-US')+(hgn>1?'<br><a href="#'+hsh_()+'" data-sc="hs">and '+(hgn-1)+' other'+(hgn>2?'s':'')+'</a>':'')+'</small>'])}
   if(t.note)rows.push(['Notes',esc(t.note)]);
   if(t.gone)rows.push(['Succeeded by',t.into.map(function(n){return T(n)}).join('<br>')+'<br><small>from 2035</small>']);
   rows.push(['Affiliated to IGA',t.aff]);
@@ -286,6 +294,7 @@ function viewTeam(t){
   if((ANNT[t.name]||[]).length)items.push(['an','Annual friendly championships']);
   if((SERT[t.name]||[]).length)items.push(['se','Friendly series']);
   if((FRT[t.name]||[]).length)items.push(['fr','International friendlies']);
+  if(hg&&hg.grounds)items.push(['hs','Home stadiums']);
   if(DATA.coaches[t.name])items.push(['sq','Squad']);
   var pl=DATA.awards,star=[].concat(pl.topPts,pl.topTd,pl.topQb).filter(function(p){return p.team===t.name});
   h+=toc(items);
@@ -328,6 +337,7 @@ function viewTeam(t){
   var se=SERT[t.name]||[];
   if(se.length){var sw=se.filter(function(r){return (r.a===t.name?r.wa>r.wb:r.wb>r.wa)}).length;h+='<h2 id="se">Friendly series</h2><p>'+esc(t.name)+' has taken part in '+se.length+' series, winning '+sw+' and losing '+(se.length-sw)+'.</p>'+collapse('Show all '+se.length+' series','<table class="wt full"><tr><th>Trophy</th><th>Year</th><th>Opponent</th><th>Result</th></tr>'+se.map(function(r){var me=r.a===t.name,opp=me?r.b:r.a,mw=me?r.wa:r.wb,ow=me?r.wb:r.wa;return '<tr><td class="l"><a href="#series-'+r.id+'">'+esc(r.name)+'</a></td><td class="c">'+r.year+'</td><td class="l">'+T(opp)+'</td><td class="c">'+(mw>ow?'Won ':'Lost ')+mw+'\u2013'+ow+'</td></tr>'}).join('')+'</table>',se.length<=6)}
   if(fr.length){var rc=frRec(t.name);h+='<h2 id="fr">International friendlies</h2><p>'+esc(t.name)+' played '+rc.n+' friendlies between '+fr.reduce(function(m,f){return Math.min(m,+f.d.slice(0,4))},9999)+' and '+fr.reduce(function(m,f){return Math.max(m,+f.d.slice(0,4))},0)+', winning '+rc.W+' and losing '+rc.L+' ('+rc.PF+' points for, '+rc.PA+' against).</p>'+collapse('Show all '+fr.length+' friendlies','<table class="wt full"><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Result</th><th>Stadium</th></tr>'+fr.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(f){var hg2=DX.home[f.home?t.name:f.o];return '<tr><td class="nw">'+fdate(f.d)+'</td><td class="c">'+(f.home?'Home':'Away')+'</td><td class="l">'+T(f.o)+'</td><td class="c nw" style="font-weight:'+(f.pf>f.pa?700:400)+'">'+(f.pf>f.pa?'W ':'L ')+sc(f.pf,f.pa,f.ot)+'</td><td class="l"><small>'+(hg2?esc(hg2.name)+', '+esc(hg2.city):'')+'</small></td></tr>'}).join('')+'</table>',fr.length<=6)}
+  if(hg&&hg.grounds)h+=homeGrounds(t.name,hg);
   h+=dmLinks({t:t.name},'Controversies and politics');
   if(DATA.coaches[t.name]){
     var dc2=DET.coaches&&DET.coaches[t.name],cr=dc2?coachRec(t.name,dc2.since):null,capt=DATA.players.filter(function(p){return p.team===t.name&&p.pos==='QB'})[0];

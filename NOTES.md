@@ -28,6 +28,8 @@ Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.jso
 2043-2046 additions (run once, in this order): wc46.py (2045 qualifying + 2046 World Cup in Japan, won by Australia; seed search for the storylines; safe to re-run), ext46.py (2043-2046 friendlies, series, annual, regional, 2044 cups, GC 2043, IC 2045; appends, so restore data from git before re-running), venues46.py (match details and dates for 2043+ only; safe), hist_agg.py, players46.py (2046 squads, scoring, awards; runs once), gov46.py (congresses, 2045 election, Match Review Panel, 2046 rulings, coaches to 2046; runs once). tools/ratings2042.json is the year-end 2042 rating table. The 2046 storyline text (WC46TEXT in js/pages/n46.js and the controversy articles in js/pages/drama.js) quotes the generated results, so re-check it if the data change.
 Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> hist_agg.py
 
+Domestic leagues (Dec 2026): tools/leagues.py writes data/leagues/index.json (league summaries, club names, players' club spells in `pc`, aligned with players.json) and data/leagues/<Slug>.json (clubs and every season). Deterministic and safe to re-run; needs `pip install geonamescache` for place names. Pages are in js/pages/leagues.js (routes iga-leagues, league-<Slug>, league-<Slug>-<year>, club-<Slug>-<n>); per-country files load on demand. Club numbers change if the generator logic changes, so links to club-<Slug>-<n> are only stable for a given run.
+
 ## Known limits
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
@@ -36,3 +38,4 @@ Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_
 ## Pictures, logos and charts
 - `js/media.js` draws every logo, diagram and chart as SVG at page load from the data; no image files to regenerate except the map.
 - `tools/confed_map.js` redraws `img/confederation-map.svg` (safe: it only reads data). Run with `NODE_MODULES=<folder with world-atlas, d3-geo, topojson-client, i18n-iso-countries> node tools/confed_map.js`.
+- Domestic leagues store standings and playoff results only, not every regular-season game. Club players are only the World Cup players; squads are not generated.

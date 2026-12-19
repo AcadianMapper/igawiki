@@ -61,6 +61,7 @@ function viewYear(y){
   var an=EX.annual.map(function(a){var e=a.editions.filter(function(x){return x.year===y})[0];return e?[a,e]:null}).filter(Boolean);
   if(an.length)cp+='<li>Annual friendly championships: '+an.map(function(x){return '<a href="#ann-'+x[0].id+'">'+esc(x[0].name)+'</a> ('+T(x[1].champ)+')'}).join(', ')+'.</li>';
   cp+=terYear(y);
+  cp+=ccYear(y);
   if(fr.length)cp+='<li><a href="#iga-friendlies-'+y+'">'+fr.length+' international friendlies</a> were played.</li>';
   if(cp)h+='<h2 id="comp">Competitions</h2><ul>'+cp+'</ul>';
   h+=dmLinks({y:y});

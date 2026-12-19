@@ -74,15 +74,16 @@ function bkLay(R){
 }
 function bkBye(lab){return '<div class="m by"><div><span>'+lab+'</span><b>bye</b></div></div>'}
 function bracket(ko,third,pre){
-  var h='<div class="bk">',off=[],o=0;ko.forEach(function(r){off.push(o);o+=r.games.length});
+  /* pre: {key,off} links matches to gm-<key>-<n>; pre.href(n) gives another link and pre.nm(x) draws a non-national side (clubs) */
+  var NM=pre&&pre.nm||T,h='<div class="bk">',off=[],o=0;ko.forEach(function(r){off.push(o);o+=r.games.length});
   function mk(g,bi){
-    var wa=g[2]>g[3],gh=pre?'#gm-'+pre.key+'-'+(pre.off+bi):null,sa=function(x){return gh?'<a href="'+gh+'" title="Match details">'+x+'</a>':x};
-    return '<div class="m"><div class="'+(wa?'w':'l')+'"><span>'+T(g[0])+'</span><b>'+sa(g[2]+(g[4]&&wa?' OT':''))+'</b></div><div class="'+(wa?'l':'w')+'"><span>'+T(g[1])+'</span><b>'+sa(g[3]+(g[4]&&!wa?' OT':''))+'</b></div></div>';
+    var wa=g[2]>g[3],gh=pre?(pre.href?pre.href(pre.off+bi):'#gm-'+pre.key+'-'+(pre.off+bi)):null,sa=function(x){return gh?'<a href="'+gh+'" title="Match details">'+x+'</a>':x};
+    return '<div class="m"><div class="'+(wa?'w':'l')+'"><span>'+NM(g[0])+'</span><b>'+sa(g[2]+(g[4]&&wa?' OT':''))+'</b></div><div class="'+(wa?'l':'w')+'"><span>'+NM(g[1])+'</span><b>'+sa(g[3]+(g[4]&&!wa?' OT':''))+'</b></div></div>';
   }
   var L=bkLay(ko.map(function(r){return r.games.map(function(g){return {w:g[2]>g[3]?g[0]:g[1],ts:[g[0],g[1]]}})}));
   ko.forEach(function(r,k){
     var ent=L?L[k]:r.games.map(function(g,i){return {i:i}}),nx=ko[k+1],nl=nx?(L?L[k+1].length:nx.games.length):0,pair=nx&&ent.length>1&&ent.length===2*nl;
-    var one=function(e){return e.sp?'<div class="m sp"></div>':e.bye!=null?bkBye(T(e.bye)):mk(r.games[e.i],off[k]+e.i)};
+    var one=function(e){return e.sp?'<div class="m sp"></div>':e.bye!=null?bkBye(NM(e.bye)):mk(r.games[e.i],off[k]+e.i)};
     h+='<div class="rd'+(pair?' hc':'')+(nx?'':' last')+'"><h5>'+esc(r.round)+'</h5><div class="mm">';
     if(pair){for(var i=0;i<ent.length;i+=2)h+='<div class="pr'+(ent[i].sp&&ent[i+1].sp?' e':'')+'">'+one(ent[i])+one(ent[i+1])+'</div>'}
     else ent.forEach(function(e){h+='<div class="sg">'+one(e)+'</div>'});

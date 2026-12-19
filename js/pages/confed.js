@@ -109,6 +109,7 @@ function viewConfModern(c){
     if(M2.challenge)h+='<tr><td class="l"><a href="#cc-'+c+'">'+esc(M2.challenge.name)+'</a></td><td class="l">Second-tier cup, '+M2.challenge.teams.length+' teams</td><td class="l">'+T(M2.challenge.champ)+'</td></tr>';
     h+='<tr><td class="l"><a href="#sc-'+c+'">'+esc(M2.supercup.name)+'</a></td><td class="l">One match: championship vs Nations League winner</td><td class="l">'+T(M2.supercup.winner)+'</td></tr>';
   }
+  h+=ccConfRow(c);
   var rl=EX.regional.filter(function(r){return r.confed===c||(c==='UGOA'||c==='EAGU')&&members(c).some(function(t){return r.teams&&r.teams.indexOf(t.name)>=0})});
   h+='<tr><td class="l"><a href="#iga-regional">Regional tournaments</a></td><td class="l">Played between neighbouring members</td><td class="l">'+rl.length+' editions</td></tr></table>';
   h+='<h3>Championship history</h3>'+collapse('Show previous winners',cupHist(c),false);

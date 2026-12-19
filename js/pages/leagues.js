@@ -110,6 +110,7 @@ function viewLeague(t){
   F.clubs.forEach(function(c,i){if(!most||st[i].top>st[most].top)most=i});
   var unb=S.filter(function(s){return s.t1[0][2]===0}).length;
   h+='<h2 id="lr">Records</h2><table class="wt full"><tr><th>Record</th><th>Detail</th></tr><tr><td class="l">Most titles</td><td class="l">'+CLB(t.name,rec)+', '+st[rec].ti+'</td></tr><tr><td class="l">Most seasons in the top division</td><td class="l">'+CLB(t.name,most)+', '+st[most].top+'</td></tr><tr><td class="l">Biggest winning margin in a final</td><td class="l">'+SEA(t.name,big[0].y)+': '+CLB(t.name,big[1].w)+' '+big[1].ws+'\u2013'+big[1].ls+' '+CLB(t.name,big[1].l)+'</td></tr><tr><td class="l">Highest-scoring final</td><td class="l">'+SEA(t.name,hi[0].y)+': '+CLB(t.name,hi[1].w)+' '+hi[1].ws+'\u2013'+hi[1].ls+' '+CLB(t.name,hi[1].l)+'</td></tr><tr><td class="l">Best regular season</td><td class="l">'+SEA(t.name,best[0].y)+': '+CLB(t.name,best[0].t1[0][0])+', '+best[0].t1[0][1]+'\u2013'+best[0].t1[0][2]+'</td></tr><tr><td class="l">Unbeaten regular seasons</td><td class="l">'+unb+'</td></tr></table>';
+  h+=ccLeagueSection(t.name);
   /* players */
   var tix=LG.order.indexOf(t.name),pl=[];LG.pc.forEach(function(sts,pi){sts.forEach(function(s){if(s[0]===tix)pl.push([pi,s])})});
   var fo2=pl.filter(function(x){return PO.p[x[0]].t!==t.name});
@@ -174,6 +175,7 @@ function viewClub(t,i){
     h+='<h2 id="cs">Season by season</h2><p>'+lgPlural(st.top,'season')+' in the top division'+(F.t2n?' and '+lgPlural(st.t2,'season')+' in the '+esc(F.t2n):'')+'; top-division regular-season record '+tw+'\u2013'+tl+'.</p>'+collapse('Show all '+sea.length+' seasons','<table class="wt full"><tr><th>Season</th><th>Division</th><th>Pos</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Playoffs</th></tr>'+sea.slice().reverse().map(function(x){var pr=x.d===1?lgPoRes(x.s,i):(x.s.pro&&x.s.pro.indexOf(i)>=0?'Promoted':'\u2013'),rl=x.s.rel&&x.s.rel.indexOf(i)>=0;return '<tr'+(pr==='Champions'?' class="adv"':rl?' class="rel"':'')+'><td class="c">'+SEA(t.name,x.s.y)+'</td><td class="l">'+(x.d===1?'Top division':esc(F.t2n))+'</td><td class="c">'+ord(x.p+1)+'</td><td class="c">'+x.r[1]+'</td><td class="c">'+x.r[2]+'</td><td class="c">'+x.r[3]+'</td><td class="c">'+x.r[4]+'</td><td class="l">'+(pr||'Playoffs')+(rl?' <small>(relegated)</small>':'')+'</td></tr>'}).join('')+'</table>',sea.length<=15);
   }
   if(st.ti)h+='<h2 id="ch">Honours</h2><ul><li>'+esc(F.fin)+' ('+st.ti+'): '+st.ys.map(function(y){return SEA(t.name,y)}).join(', ')+'</li>'+(st.ru?'<li>Runners-up ('+st.ru+')</li>':'')+(st.rs?'<li>Regular-season leaders ('+st.rs+')</li>':'')+'</ul>';
+  h+=ccClubSection(t.name,i);
   var tix=LG.order.indexOf(t.name),pl=[];LG.pc.forEach(function(sts,pi){sts.forEach(function(s){if(s[0]===tix&&s[1]===i)pl.push([pi,s])})});
   if(pl.length){pl.sort(function(a,b){return a[1][2]-b[1][2]});h+='<h2 id="cp">Notable players</h2><p>Players who appeared at an IGA World Cup while at the club or during their career:</p><table class="wt full"><tr><th>Player</th><th>Pos.</th><th>Nationality</th><th>At the club</th><th>World Cups</th></tr>'+pl.map(function(x){var p=PO.p[x[0]];return '<tr><td class="l">'+OP(x[0])+'</td><td class="c">'+esc(p.pos)+'</td><td class="l">'+T(p.t)+'</td><td class="c nw">'+x[1][2]+'\u2013'+x[1][3]+'</td><td class="l">'+p.e.map(function(e){return e[0]}).join(', ')+'</td></tr>'}).join('')+'</table>'}
   return h+'<p>See also: '+LGL(t.name,F.n)+' \u00b7 '+T(t.name)+'</p>'+footer();
@@ -190,6 +192,7 @@ function lgTeamSection(t){
   else{
     h+='<div class="hatnote">Main article: '+LGL(t.name)+'</div><p>The national club competition is the '+LGL(t.name,L.n)+', '+(L.e?'played from '+L.f+' to '+L.e:'first played in '+L.f)+'. It is '+(L.lvl==='Amateur'?'an amateur':'a '+L.lvl.toLowerCase())+' league with '+L.nc+' clubs'+(L.t2?' and a second division below it':'')+'. '+(L.e?'The last champions were ':'The '+L.ch[0]+' champions are ')+CLB(t.name,L.ch[1])+'; '+CLB(t.name,L.tt[0][0])+' have won the most titles ('+L.tt[0][1]+').</p>';
   }
+  if(!L.none)h+=ccTeamLine(t.name);
   if(home+abroad)h+='<p>Of the club spells of the federation\u2019s World Cup players, '+home+' were at home and '+abroad+' abroad'+(wk.length?', mostly in '+wk.map(function(n){return LGL(n,lgOf(n).n)+' ('+where[n]+')'}).join(', '):'')+'.</p>';
   return h;
 }

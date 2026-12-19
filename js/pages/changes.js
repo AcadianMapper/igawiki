@@ -7,6 +7,10 @@ var CHANGES=[
  ['Friendlies, friendly series, annual championships and regional tournaments for 2047 to 2050, the 2048 confederation championships, the 2047 Global Challenge and the 2049 Intercontinental Cup.','year-2048','2048 in the IGA'],
  ['The IGA ranking, year pages, domestic league seasons and territorial championships now run to 2050.','iga-ranking','IGA ranking'],
  ['2050 squads, per-match scoring and awards, the Player Welfare Committee, congresses, rulings and head coaches to 2050.','wcaw-2050','2050 awards']]],
+['2026-12-19','Continental club championships',[
+ ['Each confederation now has an annual club championship fed by its domestic leagues, from 1999 to 2046: ten competitions, 379 editions and about 20,000 matches, including the UAFA\'s African Club Champions Cup until 2030.','iga-clubs','Continental club championships'],
+ ['Every competition has its history, format, finals, records and association ranking; every edition has its entrants, qualifying rounds, groups, bracket and final; every match has its own page.','ccc-AGU','Example: AGU Champions League'],
+ ['Club and league pages now show their continental record.','league-Germany','Example: Gridiron-Bundesliga']]],
 ['2026-12-19','Domestic club leagues',[
  ['Every member with a population now has a national club league: 246 leagues and about 4,200 clubs, from the American Gridiron League (founded 1920) to the three-atoll Tokelau league.','iga-leagues','Domestic leagues'],
  ['Each league has its history, format, current clubs, list of champions and records, with a page for every season (standings, playoffs, promotion and relegation).','league-Germany','Example: Gridiron-Bundesliga'],

@@ -65,28 +65,29 @@ var RC_CORE=['Gridiron Archivist','Statto Lucía','Hermes1907','Midfield Stripe'
 function rcIP(R){var b=R();if(b<.4)return '203.0.113.'+Math.floor(R()*250+2);if(b<.7)return '198.51.100.'+Math.floor(R()*250+2);return '2001:db8:'+Math.floor(R()*65535).toString(16)+':'+Math.floor(R()*65535).toString(16)+'::'+Math.floor(R()*4000+1).toString(16)}
 function rcBuild(){
   if(RC)return RC;
-  var R=rcRand(20421217),pool=rcPool(),E=[],size={},rev=1000400,last={};
+  var R=rcRand(20421217),pool=rcPool(),E=[],size={},rev=0,last={};
   function pick(a){return a[Math.floor(R()*a.length)]}
   function page(){var x=R()*pool.tot,i=0;while(x>pool.W[i]){x-=pool.W[i];i++}return pick(pool.P[i])}
-  function sz(r){if(!(r in size))size[r]=Math.floor(4000+R()*R()*90000);return size[r]}
-  function push(e){e.id=++rev;e.title=e.title||rcTitle(e.r);var before=e.n?0:sz(e.r);e.size=Math.max(40,before+e.d);e.d=e.size-before;size[e.r]=e.size;e.prev=last[e.r]||null;last[e.r]=e;E.push(e);return e}
-  var days=CHANGES.map(function(c){return c[0]}).sort();
-  var d0=Date.parse(days[0]+'T00:00:00Z'),d1=Date.parse(days[days.length-1]+'T00:00:00Z');
-  var real={};CHANGES.forEach(function(c){(real[c[0]]=real[c[0]]||[]).push(c)});
+  function sz(r){if(!(r in size)){if(RCNEW[r]){size[r]=0;last[r]=null}else{var O=rcOld(r);size[r]=O.size;last[r]=O.L[O.L.length-1]||null}}return size[r]}
+  function push(e){sz(e.r);rev=Math.max(rev+1,rcRid(e.t,null));e.id=rev;e.title=e.title||rcTitle(e.r);var before=e.n?0:sz(e.r);e.size=Math.max(40,before+e.d);e.d=e.size-before;size[e.r]=e.size;e.prev=last[e.r]||null;last[e.r]=e;E.push(e);return e}
+  var W=rcWin(),d0=W[0],d1=W[1];
+  var real={};CHANGES.forEach(function(c){var k=rcShiftD(c[0]);(real[k]=real[k]||[]).push(c)});
+  var newp=PO.p.map(function(p,i){return i}).filter(function(i){var p=PO.p[i];return i%3===1&&p.e[p.e.length-1][0]===2046});
   for(var day=d0;day<=d1;day+=864e5){
     var key=new Date(day).toISOString().slice(0,10),evs=[],j;
     // the site's own updates, during the working day
     (real[key]||[]).forEach(function(c,ci){var who=RC_CORE[(ci+day/864e5)%RC_CORE.length|0];c[2].forEach(function(x,xi){
-      var isNew=/^(New |IGAwiki launched)/.test(x[0]);
-      evs.push({t:day+(10+ci*3)*36e5+xi*7*6e4+Math.floor(R()*5)*6e4,r:x[1],title:rcTitle(x[1],x[2]),u:who,s:x[0],n:isNew,d:isNew?Math.floor(9000+R()*30000):Math.floor(800+R()*R()*24000),tags:R()<.3?['Visual edit']:[]})})});
+      var isNew=/^New /.test(x[0]);if(isNew)RCNEW[x[1]]=1;
+      evs.push({t:day+(10+ci*3)*36e5+xi*7*6e4+Math.floor(R()*5)*6e4,r:x[1],title:rcTitle(x[1],x[2]),u:who,s:x[0]==='IGAwiki launched.'?'New Main Page design':x[0],n:isNew,real:true,d:isNew?Math.floor(9000+R()*30000):Math.floor(800+R()*R()*24000),tags:R()<.3?['Visual edit']:[]})})});
     var cnt=day===d0?60:70+Math.floor(R()*40);
     for(j=0;j<cnt;j++){
       var t=day+Math.floor(R()*86340)*1e3,p=page(),k=R(),e;
       if(k<.09){var b=pick(RC_BOT);e={t:t,r:p.r,u:b[0],s:b[1],bot:true,m:true,d:Math.floor((R()-.35)*300)}}
       else if(k<.27){e={t:t,r:p.r,u:rcIP(R),ip:true,s:R()<.5?'':pick(RC_SUM[p.k]).filter(Boolean).join(': '),d:Math.floor((R()-.3)*400),tags:R()<.6?['Mobile edit','Mobile web edit']:[]};
         if(R()<.3){e.vand=true;e.s='';e.d=R()<.5?-Math.floor(200+R()*2500):Math.floor(10+R()*90)}}
-      else if(k<.3){var nk=pick(['coach','stadium','player']),np=page();e={t:t,r:np.r,u:pick(RC_USERS),n:true,s:'Created page with \u2018\u0027\u0027\u0027'+rcTitle(np.r).replace(/ \(.*/,'')+'\u0027\u0027\u0027 is\u2026\u2019',d:Math.floor(1500+R()*6000),tags:[]};if(size[np.r])e.n=false,e.s='Expanded stub',e.d=Math.floor(800+R()*3000)}
+      else if(k<.3&&newp.length){var npr='opl-'+newp.splice(Math.floor(R()*newp.length),1)[0];RCNEW[npr]=1;e={t:t,r:npr,u:pick(RC_USERS),n:true,s:rcCreateSum(rcTitle(npr)),d:Math.floor(1500+R()*6000),tags:[]}}
       else{var sm=pick(RC_SUM[p.k]),mi=R()<.35;e={t:t,r:p.r,u:pick(RC_USERS),sec:sm[0],s:sm[1],m:mi,d:mi?Math.floor((R()-.4)*40):Math.floor((R()-.25)*1800),tags:R()<.25?['Visual edit']:R()<.1?['Mobile edit','Mobile web edit']:[]}}
+      if(e.vand)e.vk=e.d<-150?'blank':'ins';else if(!e.n)e.d=rcDelta(e,R,0);
       evs.push(e);
       if(e.vand){var fx=pick(RC_USERS);evs.push({t:t+Math.floor(1+R()*25)*6e4,r:e.r,u:fx,revert:e,m:true,tags:[R()<.6?'Rollback':'Undo']});e.tags=(e.tags||[]).concat(['Reverted'])}
     }
@@ -151,16 +152,24 @@ function viewChanges(q){
   setTimeout(function(){var b=document.getElementById('rcgo');if(b)b.onclick=function(){location.hash=rcHref(o,{type:$('#rctype').value,tag:$('#rctag').value}).slice(1)}},0);
   return h+footer();
 }
-function viewPageHist(r){
-  var X=rcBuild(),L=X.E.filter(function(e){return e.r===r});
-  var t=rcTitle(r,null);
+function viewPageHist(q){
+  var r=q.replace(/\?.*$/,''),o={o:0,l:50};(q.split('?')[1]||'').split('&').forEach(function(kv){var p=kv.split('=');if(p[0]==='o'||p[0]==='l')o[p[0]]=Math.max(0,+p[1]||0)});
+  if([20,50,100,250,500].indexOf(o.l)<0)o.l=50;
+  var L=rcPageRevs(r),t=pgTitle(r),n=L.length;
   var h='<h1 class="t">'+esc(t)+': Revision history</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<p><a href="#'+r+'">View the current version</a> \u00b7 <a href="#iga-changes">Recent changes</a></p>';
-  if(!L.length)return h+'<p>No edits to this page are listed in the recent changes log. Older revisions are not kept here.</p>'+footer();
-  h+='<p>For any version listed below, \u201ccur\u201d shows the current page and \u201cprev\u201d the change from the version before it. <abbr class="rc-f">m</abbr> marks a minor edit.</p><ul class="rc-list rc-hist">';
-  L.forEach(function(e,i){h+='<li>('+(i?'<a href="#'+r+'">cur</a>':'cur')+' | '+(e.n?'prev':'<a href="#rcdiff-'+e.id+'">prev</a>')+') <span class="rc-tm">'+rcTime(e.t)+', '+rcDay(e.t)+'</span> '+rcUL(e.u)+' '+rcFlags(e)+' <span class="rc-sep">. .</span> ('+rcNum(e.size)+' bytes) '+rcBytes(e.d)+' <span class="rc-sep">. .</span>'+rcSummary(e)+rcTagsHtml(e)+'</li>'});
-  return h+'</ul>'+footer();
+  h+='<p><a href="#'+r+'">View the current version</a> \u00b7 <a href="#talk-'+r+'">Talk page</a> \u00b7 <a href="#iga-changes">Recent changes</a></p>';
+  if(!n)return h+'<p>There is no revision history for this page.</p>'+footer();
+  var first=L[n-1],eds={};L.forEach(function(e){eds[e.u]=1});
+  h+='<div class="rc-hinfo">'+rcNum(n)+' revisions since '+rcDay(first.t)+' by '+rcNum(Object.keys(eds).length)+' editors. Page created by '+rcUL(first.u)+'. Latest edit '+rcTime(L[0].t)+', '+rcDay(L[0].t)+'.</div>';
+  h+='<p>For any version listed below, \u201ccur\u201d shows the difference with the current version and \u201cprev\u201d the difference with the version before it. <abbr class="rc-f">m</abbr> marks a minor edit.</p>';
+  function hl(oo,ll,lab){return '<a href="#rchist-'+r+(oo||ll!==50?'?o='+oo+(ll!==50?'&l='+ll:''):'')+'">'+lab+'</a>'}
+  var nav='<p class="rc-hnav">('+(o.o?hl(0,o.l,'newest'):'newest')+' | '+(o.o+o.l<n?hl(Math.max(0,n-o.l),o.l,'oldest'):'oldest')+') View ('+(o.o?hl(Math.max(0,o.o-o.l),o.l,'newer '+o.l):'newer '+o.l)+' | '+(o.o+o.l<n?hl(o.o+o.l,o.l,'older '+o.l):'older '+o.l)+') ('+[20,50,100,250,500].map(function(x){return x===o.l?'<b>'+x+'</b>':hl(o.o,x,x)}).join(' | ')+')</p>';
+  h+=nav+'<ul class="rc-list rc-hist">';
+  L.slice(o.o,o.o+o.l).forEach(function(e,i){var top=o.o+i===0;
+    h+='<li>('+(top||e.null?'cur':'<a href="#'+r+'">cur</a>')+' | '+(e.n?'prev':'<a href="'+rcDiffHref(e)+'">prev</a>')+') <span class="rc-tm">'+rcTime(e.t)+', '+rcDay(e.t)+'</span> '+rcUL(e.u)+' '+rcFlags(e)+' <span class="rc-sep">. .</span> ('+rcNum(e.size)+' bytes) '+rcBytes(e.d)+' <span class="rc-sep">. .</span>'+rcSummary(e)+rcTagsHtml(e)+(top?' <span class="rc-cur">(current)</span>':'')+'</li>'});
+  return h+'</ul>'+nav+footer();
 }
+function rcDiffHref(e){return '#rcdiff-'+e.id+(e.old?'/'+e.r:'')}
 function viewContribs(slug){
   var X=rcBuild(),u=decodeURIComponent(slug).replace(/_/g,' '),L=X.users[u];
   var anon=/^[\d:]|^2001/.test(u);
@@ -171,21 +180,16 @@ function viewContribs(slug){
   L.forEach(function(e){h+='<li><span class="rc-tm">'+rcTime(e.t)+', '+rcDay(e.t)+'</span> ('+(e.n?'diff':'<a href="#rcdiff-'+e.id+'">diff</a>')+' | <a href="#rchist-'+e.r+'">hist</a>) <span class="rc-sep">. .</span> '+rcBytes(e.d)+' <span class="rc-sep">. .</span> '+rcFlags(e)+' <a href="#'+e.r+'" class="rc-pg">'+esc(e.title)+'</a>'+rcSummary(e)+rcTagsHtml(e)+'</li>'});
   return h+'</ul>'+footer();
 }
-function viewRcDiff(id){
-  var X=rcBuild(),e=X.E.filter(function(x){return x.id===id})[0];
+function viewRcDiff(id,page){
+  var X=rcBuild(),e=page?rcOld(page).L.filter(function(x){return x.id===id})[0]:X.E.filter(function(x){return x.id===id})[0];
   if(!e)return null;
-  var p=e.prev,h='<h1 class="t">'+esc(e.title)+': Difference between revisions</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<div class="scroll"><table class="rc-diff"><tr><td>'+(p?'<b>Revision as of '+rcTime(p.t)+', '+rcDay(p.t)+'</b><br>'+rcUL(p.u)+rcSummary(p)+'<br>'+rcNum(p.size)+' bytes':'<i>Earlier revision</i><br>not listed in recent changes<br>'+rcNum(e.size-e.d)+' bytes')+'</td><td><b>Revision as of '+rcTime(e.t)+', '+rcDay(e.t)+'</b> '+rcFlags(e)+'<br>'+rcUL(e.u)+rcSummary(e)+rcTagsHtml(e)+'<br>'+rcNum(e.size)+' bytes '+rcBytes(e.d)+'</td></tr></table></div>';
-  h+='<p>(<a href="#rchist-'+e.r+'">View history</a>) \u00b7 <a href="#'+e.r+'">View the current version of '+esc(e.title)+'</a></p>';
-  h+='<div class="note">IGAwiki keeps the edit log but not the old text of each revision, so the line-by-line comparison is not available.</div>';
+  var r=e.r,L=rcPageRevs(r),ix=L.indexOf(e),p=e.prev,nx=ix>0?L[ix-1]:null;
+  var h='<h1 class="t">'+esc(e.title)+': Difference between revisions</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
+  h+='<div class="scroll"><table class="rc-diff"><tr><td>'+(p?'<b><a href="'+rcDiffHref(p)+'">Revision as of '+rcTime(p.t)+', '+rcDay(p.t)+'</a></b><br>'+rcUL(p.u)+rcSummary(p)+'<br>'+rcNum(p.size)+' bytes'+(p.prev?'<br><a href="'+rcDiffHref(p)+'">\u2190 Previous edit</a>':''):'<i>No earlier revision</i>')+'</td><td><b>'+(ix===0?'Latest revision as of ':'Revision as of ')+rcTime(e.t)+', '+rcDay(e.t)+'</b> '+rcFlags(e)+'<br>'+rcUL(e.u)+rcSummary(e)+rcTagsHtml(e)+'<br>'+rcNum(e.size)+' bytes '+rcBytes(e.d)+(nx?'<br><a href="'+rcDiffHref(nx)+'">Next edit \u2192</a>':'')+'</td></tr></table></div>';
+  var W=rcWT(r);
+  if(W.loading){var mm=r.match(/^gm-(\w+)-\d+$/),me=location.hash;if(mm)loadComp(mm[1],function(){if(location.hash===me)route()});h+='<p>Loading the page text\u2026</p>'}
+  else h+='<div class="scroll">'+rcDiffTable(W,rcMutate(r,e,W))+'</div>';
+  h+='<p>(<a href="#rchist-'+r+'">View history</a>) \u00b7 <a href="#'+r+'">View the current version of '+esc(e.title)+'</a> \u00b7 <a href="#talk-'+r+'">Talk</a></p>';
   return h+footer();
 }
-/* talk pages: every article has an empty talk page, as on a new wiki */
-var TITLES={};
-function viewTalk(r){
-  var t=TITLES[r]||rcTitle(r,r);
-  var h='<h1 class="t">Talk:'+esc(t)+'</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
-  h+='<div class="notice">This is the <b>talk page</b> for discussing improvements to the <a href="#'+r+'">'+esc(t)+'</a> article. It is not a forum for general discussion of the subject.</div>';
-  h+='<p>No discussion has been started on this page yet. Changes to the article are listed in its <a href="#rchist-'+r+'">revision history</a> and in <a href="#iga-changes">recent changes</a>.</p>';
-  return h+footer();
-}
+

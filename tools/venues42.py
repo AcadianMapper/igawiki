@@ -58,6 +58,7 @@ for y, fs in by.items():
             if (f[1], d) not in busy and (f[2], d) not in busy: break
         busy.add((f[1], d)); busy.add((f[2], d)); f[0] = iso(d)
 X['friendlies'].sort(key=lambda f: f[0])
+for fs in by.values(): fs.sort(key=lambda f: f[0])  # match files follow the dated order of the friendly list
 for s in X['series']:
     if s['year'] < FROM: continue
     r = random.Random('srd%d-%d' % (s['year'], s['id']))

@@ -183,7 +183,7 @@ function figTitles(){
 function figWCPoints(){
   var pts=WCYEARS.map(function(y){var g=wcGames(y),t=g.reduce(function(s,x){return s+x.pa+x.pb},0);return [y,+(t/g.length).toFixed(1),y+': '+(t/g.length).toFixed(1)+' points per match over '+g.length+' matches']});
   var lo=Math.floor(Math.min.apply(null,pts.map(function(p){return p[1]}))/5)*5-5,hi=Math.ceil(Math.max.apply(null,pts.map(function(p){return p[1]}))/5)*5+5,yt=[];for(var v=lo;v<=hi;v+=5)yt.push(v);
-  return fig(lineChart([{n:'Points per match',c:'#2a6ab0',pts:pts}],{w:440,h:230,x0:2000,x1:2044,y0:lo,y1:hi,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:yt,label:'Average points per World Cup match'}),'Average combined points per match at each World Cup.','',540);
+  return fig(lineChart([{n:'Points per match',c:'#2a6ab0',pts:pts}],{w:440,h:230,x0:2000,x1:2048,y0:lo,y1:hi,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:yt,label:'Average points per World Cup match'}),'Average combined points per match at each World Cup.','',540);
 }
 function figWCConf(){
   var by={};wcEds().forEach(function(e){var t=TEAM[e.champ],c=t?t.cur:'';by[c]=(by[c]||0)+1});
@@ -194,7 +194,7 @@ function figFinish(n){
   var ORD=['Champions','Runners-up','Third place','Fourth place','Quarter-finals','Round of 16','Round of 32','Group stage','Did not qualify'];
   var pts=[],A=wcAll(),r=A.T[n];if(!r)return '';
   WCYEARS.forEach(function(y){var f=r.ap[y]?opFinish(n,y):'Did not qualify';var k=ORD.indexOf(f);if(k<0)return;pts.push([y,8-k,y+': '+f])});
-  var W=560,H=250,L=104,s=lineChart([{n:n,c:'#2a6ab0',pts:pts}],{w:W,h:H,l:L,x0:2000,x1:2044,y0:0,y1:8,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:[0,1,2,3,4,5,6,7,8],yf:function(v){return ORD[8-v]},label:n+' World Cup finishes by edition'});
+  var W=560,H=250,L=104,s=lineChart([{n:n,c:'#2a6ab0',pts:pts}],{w:W,h:H,l:L,x0:2000,x1:2048,y0:0,y1:8,xt:WCYEARS.filter(function(y,i){return i%2===0}),yt:[0,1,2,3,4,5,6,7,8],yf:function(v){return ORD[8-v]},label:n+' World Cup finishes by edition'});
   return fig(s,'Finishing position of '+esc(n)+' at each World Cup. The 32-team round began in 2010 and was the first knockout round from then on.','wide');
 }
 function figConfRatings(y){
@@ -237,6 +237,7 @@ function mediaFor(h){
   if(h==='iga-wc2034')return logoWC(2034,EX.next.wc.host);
   if(h==='iga-wc2038')return logoWC(2038,EX.next38.wc.host);
   if(h==='iga-wc2042')return logoWC(2042,EX.next42.wc.host);
+  if(h==='iga-wc2046')return logoWC(2046,EX.next46.wc.host);
   if((m=h.match(/^wc-(\d{4})$/))){var e=wcEds().filter(function(x){return x.y===+m[1]})[0];if(e)return logoWC(e.y,e.host)}
   if((m=h.match(/^cup-(\w+)$/))&&DATA.confeds[m[1]])return logoCup(m[1],2028);
   if((m=h.match(/^cup(\d{4})-(\w+)$/))&&DATA.confeds[m[2]])return logoCup(m[2],+m[1]);

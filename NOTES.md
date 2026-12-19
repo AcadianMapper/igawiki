@@ -10,7 +10,7 @@
 - Team slugs are capitalised with hyphens, e.g. Canada, United-States.
 
 ## Code layout (scripts load in this order)
-core, views, matches, then js/pages/ (confed, gov, cross, history, extra, n38, alltime, changes, drama), then chrome, app.
+core, views, matches, then js/pages/ (confed, gov, cross, history, extra, n38, n42, n46, alltime, changes, drama), then chrome, app.
 - js/pages/drama.js: controversies (routes iga-controversies and ctrv-<id>). Article text is in the DRAMA object at the top; [[Team]] links a team, [[#route|label]] links a page, '''bold'''. dmLinks({y}|{t}|{gov}) lists related articles on year, team and governance pages.
 - js/app.js: loads every file in data/ (see README for what each holds) and route().
 - js/matches.js: buildAll() builds ALLM (every match) and the Elo replay; rat(name, year); honours(); compSpec(key) for match pages.
@@ -25,13 +25,14 @@ Safe to re-run (deterministic): past98.py, venues_past.py, players_old.py, venue
 Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.json, governance.json and coaches.json from commit 9a5e5ac (old flat names inside that commit), so it is safe to re-run from the repo root; do not run players_old.py, scorers.py, gov.py or mgr.py again, they would drop this work.
 2035-2038 additions: wc38.py (2037 qualifying + 2038 World Cup, Palestine's rating arc), ext38.py (friendlies, series, annual, regional, 2036 cups, GC 2035, IC 2037), wc38_venues.py (match details), redate.py / redate_d.py (match dates).
 2039-2042 additions (run once, in this order): wc42.py (2041 qualifying + 2042 World Cup; record 20 debutants via the IGA Forward rating lift; safe to re-run), ext42.py (2039-2042 friendlies, series, annual, regional, 2040 cups, GC 2039, IC 2041; appends, so restore data from git before re-running), venues42.py (match details and dates for 2039+ only; safe), hist_agg.py, players42.py (2042 squads, scoring, awards; runs once), gov42.py (congresses, rulings, IGA Forward Committee, coaches to 2042; runs once). tools/ratings2038.json is the year-end 2038 rating table they start from.
+2043-2046 additions (run once, in this order): wc46.py (2045 qualifying + 2046 World Cup in Japan, won by Australia; seed search for the storylines; safe to re-run), ext46.py (2043-2046 friendlies, series, annual, regional, 2044 cups, GC 2043, IC 2045; appends, so restore data from git before re-running), venues46.py (match details and dates for 2043+ only; safe), hist_agg.py, players46.py (2046 squads, scoring, awards; runs once), gov46.py (congresses, 2045 election, Match Review Panel, 2046 rulings, coaches to 2046; runs once). tools/ratings2042.json is the year-end 2042 rating table. The 2046 storyline text (WC46TEXT in js/pages/n46.js and the controversy articles in js/pages/drama.js) quotes the generated results, so re-check it if the data change.
 Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> hist_agg.py
 
 ## Known limits
-- Regional ids are unique: 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 384-455 (Dec 2026 fix). New editions must take max(id)+1. Every match file's quarter totals now equal the listed score; re-check with a scan after any data change.
+- Regional ids are unique: the 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 456-527 (Dec 2026 fix). New editions must take max(id)+1 across both regional lists. Every match file's quarter totals equal the listed score; re-check with a scan after any data change.
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
-- Head coach spells ending 2043 mean "present" (LASTY+1; LASTY=2042 is set in js/core.js). Ratings for 1998-2025 are a reconstructed replay. Names are invented.
+- Head coach spells ending 2047 mean "present" (LASTY+1; LASTY=2046 is set in js/core.js). Ratings for 1998-2025 are a reconstructed replay. Names are invented.
 
 ## Pictures, logos and charts
 - `js/media.js` draws every logo, diagram and chart as SVG at page load from the data; no image files to regenerate except the map.

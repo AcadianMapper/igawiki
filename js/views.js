@@ -2,14 +2,14 @@
 function viewHome(){
   var h='<h1 class="t">Main Page</h1><p class="sub">From IGAwiki, the free gridiron encyclopedia</p>';
   h+='<p><b>Welcome to IGAwiki</b>, the encyclopedia of the <b>International Gridiron Association</b> (IGA), the world governing body of gridiron football. The IGA has <b>'+nowTeams().length+' member federations</b> in nine confederations (eight until the UAFA split in two in 2031). Two territories were divided into separate members in 2035.</p>';
-  var N8=EX.next42.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3],DB=EX.next42.debuts;
-  h+='<h2>Featured: 2042 IGA World Cup</h2>';
-  h+='<p>The <a href="#iga-wc2042">2042 IGA World Cup</a>, the eleventh edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+' beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final, and '+T(N8.thirdTeam)+' finished third. A record <a href="#iga-wcdebuts">'+DB.length+' teams made their debut</a>, among them the hosts. See also the <a href="#iga-wc2042-qual">qualifying competition</a>'+(PO.aw['2042']?', the <a href="#wcaw-2042">awards</a> and the <a href="#wcsq-2042">squads</a>':'')+'.</p>';
+  var N8=EX.next46.wc,f8=N8.ko[N8.ko.length-1].games[0],E=wcEds(),pv=E[E.length-2],pv2=E[E.length-3];
+  h+='<h2>Featured: 2046 IGA World Cup</h2>';
+  h+='<p>The <a href="#iga-wc2046">2046 IGA World Cup</a>, the twelfth edition, was played in '+T(N8.host)+' with 48 teams. '+T(N8.champ)+', who reached the knockout stage only as one of the best third-placed teams, beat '+T(N8.runner)+' '+sc(Math.max(f8[2],f8[3]),Math.min(f8[2],f8[3]),f8[4])+' in the final to win their first title. The tournament was overshadowed by a <a href="#ctrv-wc2046-hosting">disputed hosting vote</a>, the early exit of the holders, '+T(EX.next42.wc.champ)+', and a <a href="#ctrv-sapporo-2046">protested win</a> over the hosts in the round of 16. See also the <a href="#iga-wc2046-qual">qualifying competition</a>'+(PO.aw['2046']?', the <a href="#wcaw-2046">awards</a> and the <a href="#wcsq-2046">squads</a>':'')+'.</p>';
   h+='<p>Previous editions were won by '+T(pv.champ)+' in <a href="#'+pv.link+'">'+pv.y+'</a> and '+T(pv2.champ)+' in <a href="#'+pv2.link+'">'+pv2.y+'</a>. All '+E.length+' finals are listed in the <a href="#iga-wchist">World Cup history</a>, and team and player records are in <a href="#iga-wcrecords">World Cup records and statistics</a>.</p>';
   var wcN={};N8.teams.forEach(function(t){var c=TEAM[t].cur;wcN[c]=(wcN[c]||0)+1});
-  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>2042 World Cup teams</th><th>2040 championship winner</th></tr>';
-  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next42.cups[c];
-    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?'<a href="#cup2040-'+c+'">'+esc(cupName(c))+'</a>: '+T(cu.champ):'\u2013')+'</td></tr>';
+  h+='<h2>Confederations</h2><table class="wt"><tr><th>Confederation</th><th>Name</th><th>Members</th><th>2046 World Cup teams</th><th>2044 championship winner</th></tr>';
+  DATA.corder.forEach(function(c){if(c==='NONE')return;var cu=EX.next46.cups[c];
+    h+='<tr><td class="l"><span class="sw" style="background:'+ccol(c)+'"></span>'+C(c)+'</td><td class="l">'+esc(cname(c))+'</td><td class="c">'+members(c).length+'</td><td class="c">'+(wcN[c]||0)+'</td><td class="l">'+(cu?'<a href="#cup2044-'+c+'">'+esc(cupName(c))+'</a>: '+T(cu.champ):'\u2013')+'</td></tr>';
   });
   h+='</table><p>The <a href="#conf-UAFA">Union Africaine de Football Am\u00e9ricain</a> (UAFA) governed African gridiron until 2030. It split into the UGOA and the EAGU in 2031.</p>';
   h+='<h2>Top of the IGA ranking (end of '+LASTY+')</h2><table class="wt"><tr><th>Rank</th><th>Team</th><th>Confederation</th><th>Points</th></tr>';

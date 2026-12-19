@@ -61,6 +61,7 @@ function route(){
   else if(/^iga-changes(\?|$)/.test(hsh)){h=viewChanges(hsh.slice(11));hsh='iga-changes'}
   else if(hsh==='iga-updates')h=viewUpdates();
   else if(/^rchist-.+/.test(hsh))h=viewPageHist(hsh.slice(7));
+  else if(/^talk-.+/.test(hsh))h=viewTalk(hsh.slice(5));
   else if(/^contribs-.+/.test(hsh))h=viewContribs(hsh.slice(9));
   else if(/^rcdiff-\d+$/.test(hsh)&&(h=viewRcDiff(+hsh.slice(7)))){}
   else if(hsh==='iga-annual')h=viewAnnIndex();
@@ -117,7 +118,7 @@ function search(){
   DATA.order.forEach(function(c){if(c.toLowerCase().indexOf(v)>=0||cname(c).toLowerCase().indexOf(v)>=0)pages.push([cname(c),'conf-'+c])});
   Object.keys(EX.next46.cups).forEach(function(c){if(cupName(c).toLowerCase().indexOf(v)>=0)pages.push([cupName(c),'cup2044-'+c])});
   s.innerHTML=pages.map(function(p){return '<a href="#'+p[1]+'">'+esc(p[0])+'</a>'}).join('')+r.map(function(t){return '<a href="#'+t.slug+'">'+flagImg(t.flag)+esc(t.name)+'</a>'}).join('')+pl.map(function(i){var p=PO.p[i];return '<a href="#opl-'+i+'">'+esc(p.n)+' <span style="color:var(--muted)">('+esc(p.t)+', '+p.e.map(function(e){return e[0]}).join(', ')+')</span></a>'}).join('')||'<a>No results</a>';
-  var q=$('#q').getBoundingClientRect();s.style.left=q.left+'px';s.style.top=(q.bottom+window.scrollY)+'px';s.style.display='block';
+  s.style.display='block';
 }
 $('#q').addEventListener('input',search);
 $('#q').addEventListener('keydown',function(e){

@@ -177,12 +177,20 @@ function spy(){
   var cur=null;box._hs.forEach(function(h){if(h.getBoundingClientRect().top<90)cur=h.id});
   box.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a.dataset.sc===cur)});
 }
+function tabsFor(hsh){
+  var m=hsh.match(/^(talk|rchist)-(.+)$/),base=m?m[2]:hsh,mode=m?m[1]:'read',special=/^(iga-changes|contribs-|rcdiff-|iga-random)/.test(base);
+  if(special){$('#tabs').innerHTML='<a class="on">Special page</a>';$('#tabs2').innerHTML='';return}
+  $('#tabs').innerHTML='<a href="#'+base+'"'+(mode!=='talk'?' class="on"':'')+'>'+(base==='home'?'Main Page':'Article')+'</a><a href="#talk-'+base+'" class="new'+(mode==='talk'?' on':'')+'" title="Discussion about this page (page does not exist)">Talk</a>';
+  $('#tabs2').innerHTML='<a href="#'+base+'"'+(mode==='read'?' class="on"':'')+'>Read</a><a href="#rchist-'+base+'" class="opt'+(mode==='rchist'?' on':'')+'">View history</a>';
+}
 function chrome(hsh){
   var main=$('#main'),extra='';
-  var cr=crumbOf(hsh);
-  if(cr.length){main.insertAdjacentHTML('afterbegin','<div id="crumbs">'+cr.map(function(c,i){return (c[1]?'<a href="#'+c[1]+'">'+esc(c[0])+'</a>':'<span style="margin:0;color:var(--ink)">'+esc(c[0])+'</span>')+(i<cr.length-1?'<span>›</span>':'')}).join('')+'</div>')}
+  tabsFor(hsh);
   if(BYSLUG[hsh]){var t=BYSLUG[hsh];var sub=main.querySelector('p.sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="hatnote">This article is about a national federation. For the confederation, see <a href="#conf-'+t.cur+'">'+esc(cname(t.cur))+'</a>.</div>')}
   var sb=stripFor(hsh);if(sb){var sub2=main.querySelector('p.sub');if(sub2)sub2.insertAdjacentHTML('afterend',sb)}
+  var cr=/^(talk|rchist)-/.test(hsh)?[]:crumbOf(hsh);var sub0=main.querySelector('p.sub')||main.querySelector('h1');
+  var cl=cr.slice(1,-1).filter(function(c){return c[1]});
+  if(cl.length){(sub0||main).insertAdjacentHTML(sub0?'afterend':'afterbegin','<div id="crumbs">&lt; '+cl.map(function(c){return '<a href="#'+c[1]+'">'+esc(c[0])+'</a>'}).join('<span>›</span>')+'</div>')}
   (function(){
     var ib=main.querySelector('.infobox');
     if(!ib){var nb=newBox(hsh);if(nb){var an=main.querySelector('.estrip')||main.querySelector('p.sub');if(an)an.insertAdjacentHTML('afterend',nb);ib=main.querySelector('.infobox')}}
@@ -191,10 +199,11 @@ function chrome(hsh){
   extra+=pagerFor(hsh);
   if(BYSLUG[hsh])extra+=confNavbox(BYSLUG[hsh].cur);
   if(hsh.indexOf('conf-')===0&&hsh!=='conf-NONE')extra+=confNavbox(hsh.slice(5));
-  extra+=ctxNavbox(hsh)+igaNavbox()+catsFor(hsh);
+  if(!/^talk-/.test(hsh))extra+=ctxNavbox(hsh)+igaNavbox()+catsFor(hsh);
   var f=main.querySelector('footer');
   if(f)f.insertAdjacentHTML('beforebegin',extra);else main.insertAdjacentHTML('beforeend',extra);
   var h1b=main.querySelector('h1.t');document.title=(h1b?h1b.textContent:'IGAwiki')+' – IGAwiki';
+  if(h1b&&!/^(talk|rchist)-/.test(hsh))TITLES[hsh]=hsh==='home'?'Main Page':h1b.textContent;
   buildToc();sortable(main);
   main.querySelectorAll('table.wt').forEach(function(tb){if(tb.closest('.scroll'))return;var w=document.createElement('div');w.className='scroll';tb.parentNode.insertBefore(w,tb);w.appendChild(tb)});
   spy();

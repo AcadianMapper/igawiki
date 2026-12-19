@@ -32,6 +32,6 @@ NOTES.md              working notes: test method, which generators are safe to r
 | `match-index.json` | Index of every competition match file |
 | `match-dates.json` | Per-match dates |
 | `match-scorers.json` | Per-match scorers |
-| `home-stadiums.json` | Each team's home stadiums |
+| `home-stadiums.json` | Each team's home grounds: main and second ground in the capital, plus `grounds` (all grounds, including other cities; see tools/homegrounds.py) |
 | `leagues/index.json` | Domestic league summaries, club names and players' club careers |
 | `leagues/<Slug>.json` | One domestic league: clubs and every season |

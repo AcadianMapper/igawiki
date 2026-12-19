@@ -28,6 +28,7 @@ Gap fill (Dec 2026): tools/gaps.py rebuilds data/players.json, match-scorers.jso
 Order after changing data: redate.py -> fs_past.py -> cross_venues.py -> redate_d.py -> hist_agg.py
 
 ## Known limits
+- Regional ids are unique: 1999-2007 editions keep 103-174 and the 2035-2038 editions were moved to 384-455 (Dec 2026 fix). New editions must take max(id)+1. Every match file's quarter totals now equal the listed score; re-check with a scan after any data change.
 - Squads have 28 players (11 key + 17 depth, flag d=1). For 2002-2034 only the 11 key players carry scoring; depth players show appearances only. 2038 scoring is fully per match and matches player totals.
 - Per-match scorers for 2002-2034 (scorers.json) are not reconciled with tournament totals in players.json.
 - Head coach spells ending 2043 mean "present" (LASTY+1; LASTY=2042 is set in js/core.js). Ratings for 1998-2025 are a reconstructed replay. Names are invented.

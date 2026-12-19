@@ -58,7 +58,11 @@ function route(){
   else if(hsh==='iga-honours')h=viewHonours();
   else if(hsh==='iga-timeline')h=viewTimeline();
   else if(hsh==='iga-glossary')h=viewGlossary();
-  else if(hsh==='iga-changes')h=viewChanges();
+  else if(/^iga-changes(\?|$)/.test(hsh)){h=viewChanges(hsh.slice(11));hsh='iga-changes'}
+  else if(hsh==='iga-updates')h=viewUpdates();
+  else if(/^rchist-.+/.test(hsh))h=viewPageHist(hsh.slice(7));
+  else if(/^contribs-.+/.test(hsh))h=viewContribs(hsh.slice(9));
+  else if(/^rcdiff-\d+$/.test(hsh)&&(h=viewRcDiff(+hsh.slice(7)))){}
   else if(hsh==='iga-annual')h=viewAnnIndex();
   else if(/^ann-\d+$/.test(hsh)&&EX.annual.some(function(x){return x.id===+hsh.slice(4)}))h=viewAnn(+hsh.slice(4));
   else if(hsh==='iga-series')h=viewSeriesIndex();
